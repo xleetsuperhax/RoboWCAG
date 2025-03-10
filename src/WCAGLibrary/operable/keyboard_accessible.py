@@ -14,6 +14,8 @@ import re
 import logging
 from bs4 import BeautifulSoup
 from typing import Dict, List, Tuple, Optional, Any, Union
+from robot.api.deco import keyword, not_keyword
+
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
@@ -34,7 +36,7 @@ class KeyboardAccessibilityChecker:
         self.url = url
         self.soup = BeautifulSoup(html_content, 'html.parser') if html_content else None
         self.issues = []
-        
+
     def set_content(self, html_content: str, url: str = ""):
         """
         Set or update the HTML content to analyze.
@@ -392,6 +394,10 @@ class KeyboardAccessibilityChecker:
                 })
                 
         return problematic
+
+def test_function():
+    """Simple test function to verify module loading"""
+    return "Test successful"
 
 def analyze_keyboard_accessibility(html_content: str, url: str = "") -> Dict[str, List[Dict[str, Any]]]:
     """
