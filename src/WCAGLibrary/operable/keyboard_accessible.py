@@ -1,0 +1,459 @@
+#!/usr/bin/env python3
+"""
+keyboard_accessible.py - Module for analyzing keyboard accessibility requirements in WCAG 2.1
+
+This module provides functionality to evaluate web content against the keyboard accessibility 
+success criteria defined in WCAG 2.1, including:
+- 2.1.1: Keyboard (Level A)
+- 2.1.2: No Keyboard Trap (Level A)
+- 2.1.3: Keyboard (No Exception) (Level AAA)
+- 2.1.4: Character Key Shortcuts (Level A)
+"""
+
+import re
+import logging
+from bs4 import BeautifulSoup
+from typing import Dict, List, Tuple, Optional, Any, Union
+
+# Configure logging
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+logger = logging.getLogger(__name__)
+
+class KeyboardAccessibilityChecker:
+    """Analyzes web content for compliance with WCAG 2.1 keyboard accessibility requirements."""
+    
+    def __init__(self, html_content: str = "", url: str = ""):
+        """
+        Initialize the KeyboardAccessibilityChecker.
+        
+        Args:
+            html_content: HTML content to analyze
+            url: URL of the web page (for reference)
+        """
+        self.html_content = html_content
+        self.url = url
+        self.soup = BeautifulSoup(html_content, 'html.parser') if html_content else None
+        self.issues = []
+        
+    def set_content(self, html_content: str, url: str = ""):
+        """
+        Set or update the HTML content to analyze.
+        
+        Args:
+            html_content: HTML content to analyze
+            url: URL of the web page (optional)
+        """
+        self.html_content = html_content
+        self.url = url if url else self.url
+        self.soup = BeautifulSoup(html_content, 'html.parser')
+        
+    def check_keyboard_operable(self) -> List[Dict[str, Any]]:
+        """
+        Check SC 2.1.1 Keyboard (Level A)
+        All functionality is operable through a keyboard interface without requiring 
+        specific timings for individual keystrokes.
+        
+        Returns:
+            List of issues found
+        """
+        issues = []
+        
+        # Check for elements that typically cause keyboard accessibility issues
+        if not self.soup:
+            logger.warning("No HTML content provided to analyze")
+            return issues
+            
+        # Check for event handlers that may indicate mouse-only functionality
+        mouse_only_elements = []
+        
+        # Check elements with mouse-specific event handlers but no keyboard equivalents
+        elements_with_onclick = self.soup.select('[onclick], [onmousedown], [onmouseup], [onmouseover]')
+        for element in elements_with_onclick:
+            # Check if the element lacks keyboard event handlers
+            has_keyboard_handler = (
+                element.has_attr('onkeydown') or 
+                element.has_attr('onkeyup') or 
+                element.has_attr('onkeypress')
+            )
+            
+            # Check if the element is naturally keyboard accessible
+            is_naturally_keyboard_accessible = (
+                element.name in ['a', 'button', 'input', 'select', 'textarea'] and
+                (not element.has_attr('tabindex') or element['tabindex'] != '-1')
+            )
+            
+            if not has_keyboard_handler and not is_naturally_keyboard_accessible:
+                mouse_only_elements.append({
+                    'element': str(element)[:100] + ('...' if len(str(element)) > 100 else ''),
+                    'reason': 'Element has mouse event handlers but no keyboard equivalents'
+                })
+        
+        # Check for elements that may not be keyboard accessible
+        problematic_elements = self._find_problematic_elements()
+        
+        # Combine issues
+        for element in mouse_only_elements:
+            issues.append({
+                'criterion': '2.1.1',
+                'criterion_name': 'Keyboard',
+                'level': 'A',
+                'element_info': element['element'],
+                'issue': element['reason'],
+                'recommendation': 'Add keyboard event handlers or convert to a naturally keyboard-accessible element'
+            })
+            
+        for element in problematic_elements:
+            issues.append({
+                'criterion': '2.1.1',
+                'criterion_name': 'Keyboard',
+                'level': 'A',
+                'element_info': element['element'],
+                'issue': element['reason'],
+                'recommendation': element['recommendation']
+            })
+            
+        return issues
+        
+    def check_no_keyboard_trap(self) -> List[Dict[str, Any]]:
+        """
+        Check SC 2.1.2 No Keyboard Trap (Level A)
+        Ensure that keyboard focus can be moved away from a component using the keyboard.
+        
+        Note: This check provides guidance but requires manual testing to confirm.
+        
+        Returns:
+            List of issues found
+        """
+        issues = []
+        
+        if not self.soup:
+            logger.warning("No HTML content provided to analyze")
+            return issues
+            
+        # Check for potential keyboard traps (elements that might trap focus)
+        potential_traps = []
+        
+        # Check custom widgets that manage focus
+        custom_widgets = self.soup.select('[role="dialog"], [role="alertdialog"], [aria-modal="true"]')
+        for widget in custom_widgets:
+            # Check if there's an explicit way to dismiss the dialog
+            has_dismiss_button = bool(widget.select('button[aria-label*="close"], button[aria-label*="dismiss"], [role="button"][aria-label*="close"]'))
+            
+            if not has_dismiss_button:
+                potential_traps.append({
+                    'element': str(widget)[:100] + ('...' if len(str(widget)) > 100 else ''),
+                    'reason': 'Modal dialog may lack keyboard dismissal method',
+                    'recommendation': 'Ensure modal dialogs can be closed using Escape key and have a visible close button accessible via keyboard'
+                })
+        
+        # Add warning about JavaScript-based widgets that need manual testing
+        if self.soup.find_all('script'):
+            issues.append({
+                'criterion': '2.1.2',
+                'criterion_name': 'No Keyboard Trap',
+                'level': 'A',
+                'element_info': 'JavaScript detected',
+                'issue': 'JavaScript-based components may create keyboard traps that require manual testing',
+                'recommendation': 'Manually test all interactive components to ensure focus can be moved to and away from them using keyboard only'
+            })
+        
+        # Add potential trap issues
+        for trap in potential_traps:
+            issues.append({
+                'criterion': '2.1.2',
+                'criterion_name': 'No Keyboard Trap',
+                'level': 'A',
+                'element_info': trap['element'],
+                'issue': trap['reason'],
+                'recommendation': trap['recommendation']
+            })
+            
+        return issues
+    
+    def check_keyboard_no_exception(self) -> List[Dict[str, Any]]:
+        """
+        Check SC 2.1.3 Keyboard (No Exception) (Level AAA)
+        All functionality is available via keyboard with no exceptions.
+        
+        Returns:
+            List of issues found
+        """
+        # This builds on 2.1.1 but is more stringent (no exceptions)
+        keyboard_issues = self.check_keyboard_operable()
+        
+        # Convert Level A issues to AAA for this criterion
+        aaa_issues = []
+        for issue in keyboard_issues:
+            aaa_issue = issue.copy()
+            aaa_issue['criterion'] = '2.1.3'
+            aaa_issue['criterion_name'] = 'Keyboard (No Exception)'
+            aaa_issue['level'] = 'AAA'
+            aaa_issues.append(aaa_issue)
+            
+        # Additional checks specific to 2.1.3
+        if not self.soup:
+            return aaa_issues
+            
+        # Check for elements that might rely on path-based input (like drawing)
+        canvas_elements = self.soup.find_all('canvas')
+        for canvas in canvas_elements:
+            aaa_issues.append({
+                'criterion': '2.1.3',
+                'criterion_name': 'Keyboard (No Exception)',
+                'level': 'AAA',
+                'element_info': str(canvas)[:100] + ('...' if len(str(canvas)) > 100 else ''),
+                'issue': 'Canvas element may require path-based input that is not keyboard accessible',
+                'recommendation': 'Provide keyboard-accessible alternatives for any path-based input methods'
+            })
+            
+        return aaa_issues
+    
+    def check_character_key_shortcuts(self) -> List[Dict[str, Any]]:
+        """
+        Check SC 2.1.4 Character Key Shortcuts (Level A)
+        If a keyboard shortcut uses only letter, punctuation, number, or symbol characters,
+        then at least one of the following is true:
+        - Turn off: A mechanism is available to turn the shortcut off
+        - Remap: A mechanism is available to remap the shortcut
+        - Active only on focus: The keyboard shortcut is only active when the component has focus
+        
+        Returns:
+            List of issues found
+        """
+        issues = []
+        
+        if not self.soup:
+            logger.warning("No HTML content provided to analyze")
+            return issues
+            
+        # Look for potential keyboard shortcut implementations
+        # Note: This requires heuristic detection as implementations vary widely
+        
+        # Check for script elements that might define shortcuts
+        scripts = self.soup.find_all('script')
+        shortcut_patterns = [
+            r'key(down|up|press)',
+            r'addEventListener\([\'"]key',
+            r'shortcut',
+            r'hotkey',
+            r'accelerator',
+            r'keystroke'
+        ]
+        
+        for script in scripts:
+            if script.string:  # Only check inline scripts with content
+                for pattern in shortcut_patterns:
+                    if re.search(pattern, script.string, re.IGNORECASE):
+                        issues.append({
+                            'criterion': '2.1.4',
+                            'criterion_name': 'Character Key Shortcuts',
+                            'level': 'A',
+                            'element_info': 'Script potentially implementing keyboard shortcuts',
+                            'issue': 'Potential single-character keyboard shortcuts detected',
+                            'recommendation': 'Ensure single-character shortcuts can be turned off, remapped, or are only active on focus'
+                        })
+                        break  # One finding per script is enough
+        
+        # Check for common libraries and frameworks known for shortcuts
+        shortcut_libraries = ['mousetrap', 'hotkeys', 'keymaster', 'jwerty', 'shortcuts.js']
+        for script in self.soup.find_all('script', src=True):
+            for library in shortcut_libraries:
+                if library in script['src'].lower():
+                    issues.append({
+                        'criterion': '2.1.4',
+                        'criterion_name': 'Character Key Shortcuts',
+                        'level': 'A',
+                        'element_info': f'External script: {script["src"]}',
+                        'issue': f'Detected potential keyboard shortcut library: {library}',
+                        'recommendation': 'If single-character shortcuts are used, ensure they can be turned off, remapped, or are only active on focus'
+                    })
+        
+        return issues
+    
+    def run_all_checks(self) -> Dict[str, List[Dict[str, Any]]]:
+        """
+        Run all keyboard accessibility checks and return consolidated results.
+        
+        Returns:
+            Dictionary with results for each criterion
+        """
+        results = {
+            '2.1.1_Keyboard': self.check_keyboard_operable(),
+            '2.1.2_No_Keyboard_Trap': self.check_no_keyboard_trap(),
+            '2.1.3_Keyboard_No_Exception': self.check_keyboard_no_exception(),
+            '2.1.4_Character_Key_Shortcuts': self.check_character_key_shortcuts()
+        }
+        return results
+    
+    def generate_report(self, include_html: bool = False) -> str:
+        """
+        Generate a human-readable report of all keyboard accessibility issues.
+        
+        Args:
+            include_html: Whether to include HTML formatting in the report
+            
+        Returns:
+            Formatted report as string
+        """
+        results = self.run_all_checks()
+        
+        # Count issues by level
+        issue_count = {'A': 0, 'AA': 0, 'AAA': 0}
+        for criterion, issues in results.items():
+            for issue in issues:
+                issue_count[issue['level']] += 1
+        
+        # Build report
+        if include_html:
+            report = f"<h1>Keyboard Accessibility Report</h1>\n"
+            report += f"<p>URL: {self.url}</p>\n"
+            report += f"<p>Issues found: {sum(issue_count.values())} "
+            report += f"(Level A: {issue_count['A']}, Level AA: {issue_count['AA']}, Level AAA: {issue_count['AAA']})</p>\n"
+            
+            for criterion, issues in results.items():
+                if issues:
+                    criterion_name = criterion.replace('_', ' ')
+                    report += f"<h2>{criterion_name}</h2>\n"
+                    report += "<ul>\n"
+                    for issue in issues:
+                        report += f"<li><strong>{issue['issue']}</strong><br>\n"
+                        report += f"Element: <code>{issue['element_info']}</code><br>\n"
+                        report += f"Recommendation: {issue['recommendation']}</li>\n"
+                    report += "</ul>\n"
+        else:
+            report = "Keyboard Accessibility Report\n"
+            report += "===========================\n\n"
+            report += f"URL: {self.url}\n"
+            report += f"Issues found: {sum(issue_count.values())} "
+            report += f"(Level A: {issue_count['A']}, Level AA: {issue_count['AA']}, Level AAA: {issue_count['AAA']})\n\n"
+            
+            for criterion, issues in results.items():
+                if issues:
+                    criterion_name = criterion.replace('_', ' ')
+                    report += f"{criterion_name}\n"
+                    report += "-" * len(criterion_name) + "\n"
+                    for issue in issues:
+                        report += f"Issue: {issue['issue']}\n"
+                        report += f"Element: {issue['element_info']}\n"
+                        report += f"Recommendation: {issue['recommendation']}\n\n"
+        
+        return report
+    
+    def _find_problematic_elements(self) -> List[Dict[str, Any]]:
+        """
+        Find elements that are likely to cause keyboard accessibility issues.
+        
+        Returns:
+            List of problematic elements with reasons and recommendations
+        """
+        problematic = []
+        
+        if not self.soup:
+            return problematic
+            
+        # Check elements with negative tabindex (removes from tab order)
+        for element in self.soup.select('[tabindex="-1"]'):
+            # Skip if it's a programmatically focused element like a modal
+            if not (element.has_attr('role') and element['role'] in ['dialog', 'alertdialog']):
+                problematic.append({
+                    'element': str(element)[:100] + ('...' if len(str(element)) > 100 else ''),
+                    'reason': 'Element removed from keyboard navigation with tabindex="-1"',
+                    'recommendation': 'Remove negative tabindex or ensure element is accessible through alternative keyboard means'
+                })
+        
+        # Check for potentially inaccessible custom controls
+        custom_controls = self.soup.select('[role="button"], [role="link"], [role="checkbox"], [role="radio"], [role="tab"]')
+        for control in custom_controls:
+            # Check if the control lacks necessary keyboard interaction attributes
+            if not control.has_attr('tabindex') and control.name not in ['a', 'button', 'input']:
+                problematic.append({
+                    'element': str(control)[:100] + ('...' if len(str(control)) > 100 else ''),
+                    'reason': f'Custom control with role="{control["role"]}" may not be keyboard accessible',
+                    'recommendation': 'Add tabindex="0" and appropriate keyboard event handlers for this custom control'
+                })
+                
+        # Check for drag and drop interfaces
+        drag_elements = self.soup.select('[draggable="true"]')
+        for element in drag_elements:
+            problematic.append({
+                'element': str(element)[:100] + ('...' if len(str(element)) > 100 else ''),
+                'reason': 'Draggable element may not have keyboard alternative',
+                'recommendation': 'Provide keyboard alternative for drag and drop functionality'
+            })
+            
+        # Check for interactive elements without keyboard support
+        div_with_click = self.soup.select('div[onclick], span[onclick]')
+        for element in div_with_click:
+            if not element.has_attr('tabindex') and not element.has_attr('role'):
+                problematic.append({
+                    'element': str(element)[:100] + ('...' if len(str(element)) > 100 else ''),
+                    'reason': 'Non-interactive element with click handler but no keyboard access',
+                    'recommendation': 'Add role="button" and tabindex="0" or convert to a <button> element'
+                })
+                
+        return problematic
+
+def analyze_keyboard_accessibility(html_content: str, url: str = "") -> Dict[str, List[Dict[str, Any]]]:
+    """
+    Analyze keyboard accessibility of provided HTML content.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        Dictionary with results for each WCAG 2.1 keyboard accessibility criterion
+    """
+    checker = KeyboardAccessibilityChecker(html_content, url)
+    return checker.run_all_checks()
+
+def generate_accessibility_report(html_content: str, url: str = "", include_html: bool = False) -> str:
+    """
+    Generate a human-readable keyboard accessibility report.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        include_html: Whether to include HTML formatting in the report
+        
+    Returns:
+        Formatted report as string
+    """
+    checker = KeyboardAccessibilityChecker(html_content, url)
+    return checker.generate_report(include_html)
+
+if __name__ == "__main__":
+    import sys
+    import argparse
+    
+    parser = argparse.ArgumentParser(description='Analyze keyboard accessibility of HTML content.')
+    parser.add_argument('input', help='HTML file to analyze or URL (if --fetch is specified)')
+    parser.add_argument('--fetch', action='store_true', help='Fetch HTML from URL instead of reading local file')
+    parser.add_argument('--output', help='Output file for report (defaults to stdout)')
+    parser.add_argument('--html', action='store_true', help='Generate HTML-formatted report')
+    
+    args = parser.parse_args()
+    
+    try:
+        if args.fetch:
+            import requests
+            url = args.input
+            response = requests.get(url)
+            response.raise_for_status()
+            html_content = response.text
+        else:
+            with open(args.input, 'r', encoding='utf-8') as f:
+                html_content = f.read()
+                url = args.input
+                
+        report = generate_accessibility_report(html_content, url, args.html)
+        
+        if args.output:
+            with open(args.output, 'w', encoding='utf-8') as f:
+                f.write(report)
+        else:
+            print(report)
+            
+    except Exception as e:
+        logger.error(f"Error: {e}")
+        sys.exit(1)
