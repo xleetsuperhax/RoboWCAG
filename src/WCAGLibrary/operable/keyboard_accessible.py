@@ -8,6 +8,8 @@ success criteria defined in WCAG 2.1, including:
 - 2.1.2: No Keyboard Trap (Level A)
 - 2.1.3: Keyboard (No Exception) (Level AAA)
 - 2.1.4: Character Key Shortcuts (Level A)
+
+It also provides Robot Framework keywords to test compliance at A, AA, and AAA levels.
 """
 
 import re
@@ -287,6 +289,35 @@ class KeyboardAccessibilityChecker:
         }
         return results
     
+    def check_compliance_level(self, level: str) -> Dict[str, bool]:
+        """
+        Check if the page complies with WCAG keyboard accessibility at the specified level.
+        
+        Args:
+            level: Compliance level to check ('A', 'AA', or 'AAA')
+            
+        Returns:
+            Dictionary with test results for each criterion at the specified level
+        """
+        results = self.run_all_checks()
+        compliance = {}
+        
+        # Define which criteria apply to each level
+        level_criteria = {
+            'A': ['2.1.1_Keyboard', '2.1.2_No_Keyboard_Trap', '2.1.4_Character_Key_Shortcuts'],
+            'AA': ['2.1.1_Keyboard', '2.1.2_No_Keyboard_Trap', '2.1.4_Character_Key_Shortcuts'],
+            'AAA': ['2.1.1_Keyboard', '2.1.2_No_Keyboard_Trap', '2.1.3_Keyboard_No_Exception', '2.1.4_Character_Key_Shortcuts']
+        }
+        
+        # Check compliance for each criterion at the specified level
+        for criterion in level_criteria.get(level, []):
+            compliance[criterion] = len(results[criterion]) == 0
+            
+        # Add overall pass/fail status
+        compliance['overall_pass'] = all(compliance.values())
+        
+        return compliance
+    
     def generate_report(self, include_html: bool = False) -> str:
         """
         Generate a human-readable report of all keyboard accessibility issues.
@@ -338,6 +369,31 @@ class KeyboardAccessibilityChecker:
                         report += f"Issue: {issue['issue']}\n"
                         report += f"Element: {issue['element_info']}\n"
                         report += f"Recommendation: {issue['recommendation']}\n\n"
+        
+        return report
+    
+    def generate_compliance_report(self, level: str) -> str:
+        """
+        Generate a report of compliance with WCAG keyboard accessibility at the specified level.
+        
+        Args:
+            level: Compliance level to check ('A', 'AA', or 'AAA')
+            
+        Returns:
+            Formatted compliance report as string
+        """
+        compliance = self.check_compliance_level(level)
+        
+        report = f"WCAG 2.1 Keyboard Accessibility Level {level} Compliance Report\n"
+        report += "=" * len(report) + "\n\n"
+        report += f"URL: {self.url}\n"
+        report += f"Overall compliance: {'PASS' if compliance['overall_pass'] else 'FAIL'}\n\n"
+        
+        for criterion, passes in compliance.items():
+            if criterion != 'overall_pass':
+                status = "PASS" if passes else "FAIL"
+                criterion_name = criterion.replace('_', ' ')
+                report += f"{criterion_name}: {status}\n"
         
         return report
     
@@ -395,10 +451,9 @@ class KeyboardAccessibilityChecker:
                 
         return problematic
 
-def test_function():
-    """Simple test function to verify module loading"""
-    return "Test successful"
 
+# Robot Framework keywords
+@keyword
 def analyze_keyboard_accessibility(html_content: str, url: str = "") -> Dict[str, List[Dict[str, Any]]]:
     """
     Analyze keyboard accessibility of provided HTML content.
@@ -413,6 +468,7 @@ def analyze_keyboard_accessibility(html_content: str, url: str = "") -> Dict[str
     checker = KeyboardAccessibilityChecker(html_content, url)
     return checker.run_all_checks()
 
+@keyword
 def generate_accessibility_report(html_content: str, url: str = "", include_html: bool = False) -> str:
     """
     Generate a human-readable keyboard accessibility report.
@@ -428,6 +484,71 @@ def generate_accessibility_report(html_content: str, url: str = "", include_html
     checker = KeyboardAccessibilityChecker(html_content, url)
     return checker.generate_report(include_html)
 
+@keyword
+def check_keyboard_accessibility_level_a(html_content: str, url: str = "") -> Dict[str, bool]:
+    """
+    Check if the HTML content passes WCAG 2.1 Level A keyboard accessibility requirements.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        Dictionary with test results for each criterion and overall pass/fail status
+    """
+    checker = KeyboardAccessibilityChecker(html_content, url)
+    return checker.check_compliance_level('A')
+
+@keyword
+def check_keyboard_accessibility_level_aa(html_content: str, url: str = "") -> Dict[str, bool]:
+    """
+    Check if the HTML content passes WCAG 2.1 Level AA keyboard accessibility requirements.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        Dictionary with test results for each criterion and overall pass/fail status
+    """
+    checker = KeyboardAccessibilityChecker(html_content, url)
+    return checker.check_compliance_level('AA')
+
+@keyword
+def check_keyboard_accessibility_level_aaa(html_content: str, url: str = "") -> Dict[str, bool]:
+    """
+    Check if the HTML content passes WCAG 2.1 Level AAA keyboard accessibility requirements.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        Dictionary with test results for each criterion and overall pass/fail status
+    """
+    checker = KeyboardAccessibilityChecker(html_content, url)
+    return checker.check_compliance_level('AAA')
+
+@keyword
+def generate_keyboard_accessibility_compliance_report(html_content: str, url: str = "", level: str = "A") -> str:
+    """
+    Generate a compliance report for WCAG 2.1 keyboard accessibility at the specified level.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        level: Compliance level to check ('A', 'AA', or 'AAA')
+        
+    Returns:
+        Formatted compliance report as string
+    """
+    checker = KeyboardAccessibilityChecker(html_content, url)
+    return checker.generate_compliance_report(level)
+
+def test_function():
+    """Simple test function to verify module loading"""
+    return "Test successful"
+
 if __name__ == "__main__":
     import sys
     import argparse
@@ -437,6 +558,8 @@ if __name__ == "__main__":
     parser.add_argument('--fetch', action='store_true', help='Fetch HTML from URL instead of reading local file')
     parser.add_argument('--output', help='Output file for report (defaults to stdout)')
     parser.add_argument('--html', action='store_true', help='Generate HTML-formatted report')
+    parser.add_argument('--level', choices=['A', 'AA', 'AAA'], default=None, 
+                        help='Check compliance with specific WCAG level')
     
     args = parser.parse_args()
     
@@ -451,8 +574,13 @@ if __name__ == "__main__":
             with open(args.input, 'r', encoding='utf-8') as f:
                 html_content = f.read()
                 url = args.input
-                
-        report = generate_accessibility_report(html_content, url, args.html)
+        
+        checker = KeyboardAccessibilityChecker(html_content, url)
+        
+        if args.level:
+            report = checker.generate_compliance_report(args.level)
+        else:
+            report = checker.generate_report(args.html)
         
         if args.output:
             with open(args.output, 'w', encoding='utf-8') as f:

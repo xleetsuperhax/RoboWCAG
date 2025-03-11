@@ -6,26 +6,34 @@ Library    RequestsLibrary
 Library    ../../src/WCAGLibrary/operable/keyboard_accessible.py
 
 *** Variables ***
-${URL}=    https://broken-workshop.dequelabs.com/
+${URL}=    https://ttbasics.com/4G_example.html
+
+#https://www.york.ac.uk/teaching/cws/wws/webpage1.html
+#https://ttbasics.com/4G_example.html
 
 *** Test Cases ***
-Test Basic functionality
-    New Browser    chromium    headless=False
-    New Page    https://broken-workshop.dequelabs.com/
-    Take Screenshot
-
-Check Keyboard Accessibility
+Test Level A Compliance
     ${html}=    Get HTML Content    ${URL}
-    ${results}=    Analyze Keyboard Accessibility    ${html}    ${URL}
-    Log    ${results}
-    
-    # Or generate a full report
-    ${report}=    Generate Accessibility Report    ${html}    ${URL}    include_html=${FALSE}
-    Log    ${report}
+    ${compliance}=    Check Keyboard Accessibility Level A    ${html}    ${URL}
+    Log    ${compliance}
+    Should Be True    ${compliance}[overall_pass]
 
-Test Module Loading
-    ${result}=    test function
-    Log To Console    ${result}
+Test Level AA Compliance
+    ${html}=    Get HTML Content    ${URL}
+    ${compliance}=    Check Keyboard Accessibility Level AA    ${html}    ${URL}
+    Log    ${compliance}
+    Should Be True    ${compliance}[overall_pass]
+
+Test Level AAA Compliance
+    ${html}=    Get HTML Content    ${URL}
+    ${compliance}=    Check Keyboard Accessibility Level AAA    ${html}    ${URL}
+    Log    ${compliance}
+    Should Be True    ${compliance}[overall_pass]
+
+Generate Compliance Report
+    ${html}=    Get HTML Content    ${URL}
+    ${report}=    Generate Keyboard Accessibility Compliance Report    ${html}    ${URL}    level=A
+    Log    ${report}
 
 *** Keywords ***
 Get HTML Content
