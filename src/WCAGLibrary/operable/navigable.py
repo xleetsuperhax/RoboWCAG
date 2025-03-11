@@ -975,19 +975,19 @@ class NavigableChecker:
         
         # Define WCAG references for each criterion
         wcag_refs = {
-            '2.4.1_Bypass_Blocks': "https://www.w3.org/WAI/WCAG21/Understanding/bypass-blocks.html",
-            '2.4.2_Page_Titled': "https://www.w3.org/WAI/WCAG21/Understanding/page-titled.html",
-            '2.4.3_Focus_Order': "https://www.w3.org/WAI/WCAG21/Understanding/focus-order.html",
-            '2.4.4_Link_Purpose_In_Context': "https://www.w3.org/WAI/WCAG21/Understanding/link-purpose-in-context.html",
-            '2.4.5_Multiple_Ways': "https://www.w3.org/WAI/WCAG21/Understanding/multiple-ways.html",
-            '2.4.6_Headings_and_Labels': "https://www.w3.org/WAI/WCAG21/Understanding/headings-and-labels.html",
-            '2.4.7_Focus_Visible': "https://www.w3.org/WAI/WCAG21/Understanding/focus-visible.html",
-            '2.4.8_Location': "https://www.w3.org/WAI/WCAG21/Understanding/location.html",
-            '2.4.9_Link_Purpose_Link_Only': "https://www.w3.org/WAI/WCAG21/Understanding/link-purpose-link-only.html",
-            '2.4.10_Section_Headings': "https://www.w3.org/WAI/WCAG21/Understanding/section-headings.html",
-            '2.4.11_Focus_Appearance': "https://www.w3.org/WAI/WCAG21/Understanding/focus-appearance.html",
-            '2.4.12_Focus_Not_Obscured_Minimum': "https://www.w3.org/WAI/WCAG21/Understanding/focus-not-obscured-minimum.html",
-            '2.4.13_Focus_Not_Obscured_Enhanced': "https://www.w3.org/WAI/WCAG21/Understanding/focus-not-obscured-enhanced.html"
+            '2.4.1_Bypass_Blocks': "https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html",
+            '2.4.2_Page_Titled': "https://www.w3.org/WAI/WCAG22/Understanding/page-titled.html",
+            '2.4.3_Focus_Order': "https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html",
+            '2.4.4_Link_Purpose_In_Context': "https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html",
+            '2.4.5_Multiple_Ways': "https://www.w3.org/WAI/WCAG22/Understanding/multiple-ways.html",
+            '2.4.6_Headings_and_Labels': "https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels.html",
+            '2.4.7_Focus_Visible': "https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html",
+            '2.4.8_Location': "https://www.w3.org/WAI/WCAG22/Understanding/location.html",
+            '2.4.9_Link_Purpose_Link_Only': "https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-link-only.html",
+            '2.4.10_Section_Headings': "https://www.w3.org/WAI/WCAG22/Understanding/section-headings.html",
+            '2.4.11_Focus_Appearance': "https://www.w3.org/WAI/WCAG22/Understanding/focus-appearance.html",
+            '2.4.12_Focus_Not_Obscured_Minimum': "https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html",
+            '2.4.13_Focus_Not_Obscured_Enhanced': "https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-enhanced.html"
         }
         
         has_issues = False
