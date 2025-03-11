@@ -4,6 +4,7 @@ Documentation     Initial testing to get the tests up and running, will remove t
 Library    Browser
 Library    RequestsLibrary
 Library    ../../src/WCAGLibrary/operable/keyboard_accessible.py
+Library    ../../src/WCAGLibrary/operable/navigable.py
 
 *** Variables ***
 ${URL}=    https://www.york.ac.uk/teaching/cws/wws/webpage1.html
@@ -13,6 +14,18 @@ ${level}=    'A'
 #https://ttbasics.com/4G_example.html
 
 *** Test Cases ***
+Verify Keyboard Compliance
+    Test Keyboard Level A Compliance
+    Test Keyboard Level AA Compliance    
+    Test Keyboard Level AAA Compliance
+    Generate Keyboard Compliance Report
+
+*** Keywords ***
+Get HTML Content
+    [Arguments]    ${url}
+    ${response}=    GET    ${url}
+    [Return]    ${response.text}
+
 Test Keyboard Level A Compliance
     ${html}=    Get HTML Content    ${URL}
     ${compliance}=    Check Keyboard Accessibility Level A    ${html}    ${URL}
@@ -35,9 +48,3 @@ Generate Keyboard Compliance Report
     ${html}=    Get HTML Content    ${URL}
     ${report}=    Generate Keyboard Accessibility Compliance Report    ${html}    ${URL}    ${level}
     Log    ${report}
-
-*** Keywords ***
-Get HTML Content
-    [Arguments]    ${url}
-    ${response}=    GET    ${url}
-    [Return]    ${response.text}
