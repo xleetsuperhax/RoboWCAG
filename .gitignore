@@ -1,0 +1,5 @@
+*.xml
+*.html
+playwright-log.txt
+.png
+playwright-log*
