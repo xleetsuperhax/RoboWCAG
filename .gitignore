@@ -3,4 +3,4 @@
 playwright-log.txt
 *.png
 playwright-log*
-*pyc
+*.pyc
