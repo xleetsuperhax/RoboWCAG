@@ -383,18 +383,58 @@ class KeyboardAccessibilityChecker:
             Formatted compliance report as string
         """
         compliance = self.check_compliance_level(level)
+        results = self.run_all_checks()
         
         report = f"WCAG 2.1 Keyboard Accessibility Level {level} Compliance Report\n"
         report += "=" * len(report) + "\n\n"
         report += f"URL: {self.url}\n"
         report += f"Overall compliance: {'PASS' if compliance['overall_pass'] else 'FAIL'}\n\n"
         
+        # Summary section
+        report += "Summary of Results:\n"
+        report += "-----------------\n"
         for criterion, passes in compliance.items():
             if criterion != 'overall_pass':
                 status = "PASS" if passes else "FAIL"
                 criterion_name = criterion.replace('_', ' ')
                 report += f"{criterion_name}: {status}\n"
         
+        # Detailed issues section
+        report += "\nDetailed Issues:\n"
+        report += "---------------\n"
+        
+        # Define WCAG references for each criterion
+        wcag_refs = {
+            '2.1.1_Keyboard': "https://www.w3.org/WAI/WCAG21/Understanding/keyboard.html",
+            '2.1.2_No_Keyboard_Trap': "https://www.w3.org/WAI/WCAG21/Understanding/no-keyboard-trap.html",
+            '2.1.3_Keyboard_No_Exception': "https://www.w3.org/WAI/WCAG21/Understanding/keyboard-no-exception.html",
+            '2.1.4_Character_Key_Shortcuts': "https://www.w3.org/WAI/WCAG21/Understanding/character-key-shortcuts.html"
+        }
+        
+        has_issues = False
+        for criterion, issues in results.items():
+            # Only show criteria relevant to the requested level
+            if level == 'A' and '2.1.3' in criterion:
+                continue
+            if level == 'AA' and '2.1.3' in criterion:
+                continue
+                
+            if issues:
+                has_issues = True
+                criterion_name = criterion.replace('_', ' ')
+                wcag_link = wcag_refs.get(criterion, "#")
+                
+                report += f"\n{criterion_name} - WCAG Reference: {wcag_link}\n"
+                report += "-" * (len(criterion_name) + 20) + "\n"
+                
+                for idx, issue in enumerate(issues, 1):
+                    report += f"{idx}. Issue: {issue['issue']}\n"
+                    report += f"   Element: {issue['element_info']}\n"
+                    report += f"   Recommendation: {issue['recommendation']}\n\n"
+        
+        if not has_issues:
+            report += "\nNo issues found for the criteria at this level.\n"
+            
         return report
     
     def _find_problematic_elements(self) -> List[Dict[str, Any]]:
@@ -540,7 +580,11 @@ def generate_keyboard_accessibility_compliance_report(html_content: str, url: st
         level: Compliance level to check ('A', 'AA', or 'AAA')
         
     Returns:
-        Formatted compliance report as string
+        Formatted compliance report as string with:
+        - Overall compliance status
+        - Summary of results by criterion
+        - Detailed issues with WCAG references
+        - Recommendations for fixes
     """
     checker = KeyboardAccessibilityChecker(html_content, url)
     return checker.generate_compliance_report(level)

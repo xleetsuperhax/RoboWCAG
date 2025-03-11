@@ -30,7 +30,7 @@ Test Level AAA Compliance
     Log    ${compliance}
     Should Be True    ${compliance}[overall_pass]
 
-Generate Compliance Report
+Generate Detailed Compliance Report
     ${html}=    Get HTML Content    ${URL}
     ${report}=    Generate Keyboard Accessibility Compliance Report    ${html}    ${URL}    level=A
     Log    ${report}
