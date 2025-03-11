@@ -7,7 +7,7 @@ Library    ../../src/WCAGLibrary/operable/keyboard_accessible.py
 
 *** Variables ***
 ${URL}=    https://www.york.ac.uk/teaching/cws/wws/webpage1.html
-${level}=    'AAA'
+${level}=    'A'
 
 #https://www.york.ac.uk/teaching/cws/wws/webpage1.html
 #https://ttbasics.com/4G_example.html
