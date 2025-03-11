@@ -589,10 +589,6 @@ def generate_keyboard_accessibility_compliance_report(html_content: str, url: st
     checker = KeyboardAccessibilityChecker(html_content, url)
     return checker.generate_compliance_report(level)
 
-def test_function():
-    """Simple test function to verify module loading"""
-    return "Test successful"
-
 if __name__ == "__main__":
     import sys
     import argparse
