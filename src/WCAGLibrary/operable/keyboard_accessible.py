@@ -411,6 +411,13 @@ class KeyboardAccessibilityChecker:
             '2.1.4_Character_Key_Shortcuts': "https://www.w3.org/WAI/WCAG21/Understanding/character-key-shortcuts.html"
         }
         
+        # Define which levels are included based on the selected level
+        included_levels = {
+            'A': ['A'],
+            'AA': ['A', 'AA'],
+            'AAA': ['A', 'AA', 'AAA']
+        }.get(level, [])
+        
         has_issues = False
         for criterion, issues in results.items():
             # Only show criteria relevant to the requested level
@@ -418,8 +425,14 @@ class KeyboardAccessibilityChecker:
                 continue
             if level == 'AA' and '2.1.3' in criterion:
                 continue
-                
-            if issues:
+                    
+            # Filter issues to only include those at the appropriate level or below
+            filtered_issues = [
+                issue for issue in issues 
+                if issue['level'] in included_levels
+            ]
+            
+            if filtered_issues:
                 has_issues = True
                 criterion_name = criterion.replace('_', ' ')
                 wcag_link = wcag_refs.get(criterion, "#")
@@ -427,14 +440,15 @@ class KeyboardAccessibilityChecker:
                 report += f"\n{criterion_name} - WCAG Reference: {wcag_link}\n"
                 report += "-" * (len(criterion_name) + 20) + "\n"
                 
-                for idx, issue in enumerate(issues, 1):
+                for idx, issue in enumerate(filtered_issues, 1):
                     report += f"{idx}. Issue: {issue['issue']}\n"
                     report += f"   Element: {issue['element_info']}\n"
-                    report += f"   Recommendation: {issue['recommendation']}\n\n"
+                    report += f"   Recommendation: {issue['recommendation']}\n"
+                    report += f"   Level: {issue['level']}\n\n"
         
         if not has_issues:
             report += "\nNo issues found for the criteria at this level.\n"
-            
+                
         return report
     
     def _find_problematic_elements(self) -> List[Dict[str, Any]]:

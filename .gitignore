@@ -1,5 +1,6 @@
 *.xml
 *.html
 playwright-log.txt
-.png
+*.png
 playwright-log*
+*.pyc
