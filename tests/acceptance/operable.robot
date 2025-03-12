@@ -7,11 +7,12 @@ Library    ../../src/WCAGLibrary/operable/keyboard_accessible.py
 Library    ../../src/WCAGLibrary/operable/navigable.py
 
 *** Variables ***
-${URL}=    https://www.york.ac.uk/teaching/cws/wws/webpage1.html
-${level}=    "AA"
-
+${URL}=    https://ttbasics.com/4G_example.html
 #https://www.york.ac.uk/teaching/cws/wws/webpage1.html
 #https://ttbasics.com/4G_example.html
+
+#IMPORTANT: Do not put quotation marks ("" or '' when defining the level (A, AA or AAA))
+${COMPLIANCE_LEVEL}=    AAA
 
 *** Test Cases ***
 Verify Keyboard Compliance
@@ -56,7 +57,7 @@ Test Keyboard Level AAA Compliance
 
 Generate Keyboard Compliance Report
     ${html}=    Get HTML Content    ${URL}
-    ${report}=    Generate Keyboard Accessibility Compliance Report    ${html}    ${URL}    ${level}
+    ${report}=    Generate Keyboard Accessibility Compliance Report    ${html}    ${URL}    ${COMPLIANCE_LEVEL}
     Log    ${report}
 
 ##                 ##
@@ -83,5 +84,5 @@ Test Navigation Level AAA Compliance
 
 Generate Navigation Compliance Report
     ${html}=    Get HTML Content    ${URL}
-    ${report}=    Generate Navigable Accessibility Compliance Report    ${html}    ${URL}    ${level}
+    ${report}=    Generate Navigable Accessibility Compliance Report    ${html}    ${URL}    ${COMPLIANCE_LEVEL}
     Log    ${report}

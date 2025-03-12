@@ -990,6 +990,13 @@ class NavigableChecker:
             '2.4.13_Focus_Not_Obscured_Enhanced': "https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-enhanced.html"
         }
         
+        # Define which levels are included based on the selected level
+        included_levels = {
+            'A': ['A'],
+            'AA': ['A', 'AA'],
+            'AAA': ['A', 'AA', 'AAA']
+        }.get(level, [])
+        
         has_issues = False
         for criterion, issues in results.items():
             # Skip criteria not relevant to the requested level
@@ -999,10 +1006,18 @@ class NavigableChecker:
                 continue
             
             # Filter out issues that are just warnings for manual testing
-            actual_issues = [issue for issue in issues 
-                            if not ("requires manual testing" in issue['issue'] or 
-                                    "requires manual verification" in issue['issue'])]
-                
+            # Also filter issues to only include those at the appropriate level or below
+            actual_issues = [
+                issue for issue in issues 
+                if (
+                    # Filter out warnings that are just for manual testing
+                    not ("requires manual testing" in issue['issue'] or 
+                        "requires manual verification" in issue['issue'])
+                    # Only include issues where the level matches the current compliance level or below
+                    and issue['level'] in included_levels
+                )
+            ]
+                    
             if actual_issues:
                 has_issues = True
                 criterion_name = criterion.replace('_', ' ')
@@ -1014,7 +1029,8 @@ class NavigableChecker:
                 for idx, issue in enumerate(actual_issues, 1):
                     report += f"{idx}. Issue: {issue['issue']}\n"
                     report += f"   Element: {issue['element_info']}\n"
-                    report += f"   Recommendation: {issue['recommendation']}\n\n"
+                    report += f"   Recommendation: {issue['recommendation']}\n"
+                    report += f"   Level: {issue['level']}\n\n"
         
         if not has_issues:
             report += "\nNo issues found for the criteria at this level (other than those requiring manual verification).\n"
