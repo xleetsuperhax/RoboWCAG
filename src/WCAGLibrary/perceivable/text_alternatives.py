@@ -1,0 +1,744 @@
+#!/usr/bin/env python3
+"""
+text_alternatives.py - Module for analyzing text alternatives for non-text content in WCAG 2.1
+
+This module provides functionality to evaluate web content against the text alternatives
+success criteria defined in WCAG 2.1 Guideline 1.1, including:
+- 1.1.1: Non-text Content (Level A)
+
+It identifies issues with images, multimedia, and other non-text content that lack proper
+text alternatives, and provides Robot Framework keywords to test compliance.
+"""
+
+import re
+import logging
+from bs4 import BeautifulSoup, Tag
+from typing import Dict, List, Tuple, Optional, Any, Union
+from robot.api.deco import keyword, not_keyword
+
+# Import helper modules
+try:
+    from ..utils.element_finder import find_images, find_iframes
+    from ..utils.attribute_validator import validate_alt_text, validate_iframe_title
+    from ..utils.wcag_logger import get_wcag_logger, WCAGCriteria
+except ImportError:
+    # For standalone usage or testing
+    import sys
+    import os
+    sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    try:
+        from utils.element_finder import find_images, find_iframes
+        from utils.attribute_validator import validate_alt_text, validate_iframe_title
+        from utils.wcag_logger import get_wcag_logger, WCAGCriteria
+    except ImportError:
+        # Fallback for direct testing
+        logging.warning("Could not import helper modules. Running with limited functionality.")
+
+# Configure logging
+logger = get_wcag_logger('text_alternatives') if 'get_wcag_logger' in locals() else logging.getLogger('text_alternatives')
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+
+class TextAlternativesChecker:
+    """Analyzes web content for compliance with WCAG 2.1 text alternatives requirements."""
+    
+    def __init__(self, html_content: str = "", url: str = ""):
+        """
+        Initialize the TextAlternativesChecker.
+        
+        Args:
+            html_content: HTML content to analyze
+            url: URL of the web page (for reference)
+        """
+        self.html_content = html_content
+        self.url = url
+        self.soup = BeautifulSoup(html_content, 'html.parser') if html_content else None
+        self.issues = []
+
+    def set_content(self, html_content: str, url: str = ""):
+        """
+        Set or update the HTML content to analyze.
+        
+        Args:
+            html_content: HTML content to analyze
+            url: URL of the web page (optional)
+        """
+        self.html_content = html_content
+        self.url = url if url else self.url
+        self.soup = BeautifulSoup(html_content, 'html.parser')
+
+    def check_image_alt_text(self) -> List[Dict[str, Any]]:
+        """
+        Check that all images have appropriate alt text (SC 1.1.1 Non-text Content).
+        
+        Returns:
+            List of issues found
+        """
+        issues = []
+        
+        if not self.soup:
+            logger.warning("No HTML content provided to analyze")
+            return issues
+        
+        # Find all images using the element_finder helper if available
+        if 'find_images' in globals():
+            images = find_images(self.soup)
+        else:
+            # Fallback implementation if helper module isn't available
+            images = []
+            for img in self.soup.find_all('img'):
+                images.append({
+                    'element': img,
+                    'element_type': 'img',
+                    'alt_text': img.get('alt', None),
+                    'has_alt': img.has_attr('alt'),
+                    'aria_hidden': img.get('aria-hidden') == 'true',
+                    'role': img.get('role', None),
+                    'is_decorative': img.has_attr('alt') and img['alt'] == '',
+                    'src': img.get('src', ''),
+                    'parent_link': img.find_parent('a') is not None
+                })
+            
+            # Add SVG elements
+            for svg in self.soup.find_all('svg'):
+                images.append({
+                    'element': svg,
+                    'element_type': 'svg',
+                    'has_title': svg.find('title') is not None,
+                    'title_text': svg.find('title').get_text() if svg.find('title') else None,
+                    'has_desc': svg.find('desc') is not None,
+                    'desc_text': svg.find('desc').get_text() if svg.find('desc') else None,
+                    'aria_label': svg.get('aria-label', None),
+                    'aria_labelledby': svg.get('aria-labelledby', None),
+                    'aria_hidden': svg.get('aria-hidden') == 'true',
+                    'role': svg.get('role', None)
+                })
+        
+        # Check each image for proper alternative text
+        for img in images:
+            element_type = img['element_type']
+            element = img['element']
+            
+            # Skip decorative images that are properly marked
+            if (element_type == 'img' and img.get('is_decorative', False) and 
+                (img.get('aria_hidden', '') == 'true' or img.get('role', '') == 'presentation')):
+                continue
+                
+            # Skip SVGs that are marked as decorative
+            if (element_type == 'svg' and 
+                (img.get('aria_hidden', '') == 'true' or img.get('role', '') == 'presentation')):
+                continue
+            
+            # Check for alternative text based on element type
+            if element_type == 'img':
+                if not img.get('has_alt', False):
+                    issues.append({
+                        'criterion': '1.1.1',
+                        'criterion_name': 'Non-text Content',
+                        'level': 'A',
+                        'element_info': str(element)[:100] + ('...' if len(str(element)) > 100 else ''),
+                        'issue': 'Image missing alt attribute',
+                        'recommendation': 'Add an alt attribute to the image. Use empty alt (alt="") for decorative images.'
+                    })
+                elif not img.get('alt_text', '') and not img.get('is_decorative', False):
+                    issues.append({
+                        'criterion': '1.1.1',
+                        'criterion_name': 'Non-text Content',
+                        'level': 'A',
+                        'element_info': str(element)[:100] + ('...' if len(str(element)) > 100 else ''),
+                        'issue': 'Image has empty alt text but is not marked as decorative',
+                        'recommendation': 'Add descriptive alt text or mark as decorative with role="presentation" or aria-hidden="true"'
+                    })
+                elif img.get('alt_text') and 'validate_alt_text' in globals():
+                    # Validate quality of alt text if helper is available
+                    validation = validate_alt_text(img['alt_text'])
+                    if validation.get('is_filename', False):
+                        issues.append({
+                            'criterion': '1.1.1',
+                            'criterion_name': 'Non-text Content',
+                            'level': 'A',
+                            'element_info': str(element)[:100] + ('...' if len(str(element)) > 100 else ''),
+                            'issue': f'Image alt text appears to be a filename: "{img["alt_text"]}"',
+                            'recommendation': 'Replace with descriptive alt text that conveys the image\'s purpose'
+                        })
+                    elif validation.get('is_placeholder', False):
+                        issues.append({
+                            'criterion': '1.1.1',
+                            'criterion_name': 'Non-text Content',
+                            'level': 'A',
+                            'element_info': str(element)[:100] + ('...' if len(str(element)) > 100 else ''),
+                            'issue': f'Image alt text appears to be a placeholder: "{img["alt_text"]}"',
+                            'recommendation': 'Replace with descriptive alt text that conveys the image\'s purpose'
+                        })
+            
+            elif element_type == 'svg':
+                has_accessible_name = (
+                    img.get('has_title', False) or 
+                    img.get('has_desc', False) or 
+                    img.get('aria_label', None) or 
+                    img.get('aria_labelledby', None)
+                )
+                
+                if not has_accessible_name:
+                    issues.append({
+                        'criterion': '1.1.1',
+                        'criterion_name': 'Non-text Content',
+                        'level': 'A',
+                        'element_info': str(element)[:100] + ('...' if len(str(element)) > 100 else ''),
+                        'issue': 'SVG lacks accessible name or description',
+                        'recommendation': 'Add title, desc elements, aria-label, or aria-labelledby attributes to the SVG'
+                    })
+            
+            elif element_type == 'canvas':
+                has_fallback = img.get('has_fallback', False)
+                
+                if not has_fallback:
+                    issues.append({
+                        'criterion': '1.1.1',
+                        'criterion_name': 'Non-text Content',
+                        'level': 'A',
+                        'element_info': str(element)[:100] + ('...' if len(str(element)) > 100 else ''),
+                        'issue': 'Canvas element lacks fallback content',
+                        'recommendation': 'Add text content inside the canvas element for non-canvas supporting browsers'
+                    })
+        
+        return issues
+
+    def check_multimedia_alternatives(self) -> List[Dict[str, Any]]:
+        """
+        Check that all multimedia content has appropriate alternatives (SC 1.1.1 Non-text Content).
+        
+        Returns:
+            List of issues found
+        """
+        issues = []
+        
+        if not self.soup:
+            logger.warning("No HTML content provided to analyze")
+            return issues
+        
+        # Check audio elements
+        for audio in self.soup.find_all('audio'):
+            has_transcript = False
+            
+            # Check for transcript link near the audio
+            parent = audio.parent
+            links_near_audio = parent.find_all('a', string=re.compile(r'transcript|text|script', re.IGNORECASE))
+            if links_near_audio:
+                has_transcript = True
+            
+            if not has_transcript:
+                issues.append({
+                    'criterion': '1.1.1',
+                    'criterion_name': 'Non-text Content',
+                    'level': 'A',
+                    'element_info': str(audio)[:100] + ('...' if len(str(audio)) > 100 else ''),
+                    'issue': 'Audio element without apparent transcript',
+                    'recommendation': 'Provide a transcript for audio content'
+                })
+        
+        # Check video elements
+        for video in self.soup.find_all('video'):
+            has_track = bool(video.find('track', attrs={'kind': 'captions'}))
+            has_desc_track = bool(video.find('track', attrs={'kind': 'descriptions'}))
+            
+            if not has_track:
+                issues.append({
+                    'criterion': '1.1.1',
+                    'criterion_name': 'Non-text Content',
+                    'level': 'A',
+                    'element_info': str(video)[:100] + ('...' if len(str(video)) > 100 else ''),
+                    'issue': 'Video element without captions track',
+                    'recommendation': 'Add a captions track element to the video'
+                })
+            
+            # Note for audio descriptions (this is more a 1.2.x requirement but good to mention)
+            if not has_desc_track:
+                issues.append({
+                    'criterion': '1.1.1',
+                    'criterion_name': 'Non-text Content',
+                    'level': 'A',
+                    'element_info': str(video)[:100] + ('...' if len(str(video)) > 100 else ''),
+                    'issue': 'Video element without audio descriptions track',
+                    'recommendation': 'Consider adding audio descriptions for important visual content'
+                })
+        
+        # Check for embedded media (object, embed)
+        for embed in self.soup.find_all(['object', 'embed']):
+            has_text_alternative = False
+            
+            # Check for text near the embed
+            if embed.parent and len(embed.parent.get_text().strip()) > 50:
+                has_text_alternative = True
+            
+            if not has_text_alternative:
+                issues.append({
+                    'criterion': '1.1.1',
+                    'criterion_name': 'Non-text Content',
+                    'level': 'A',
+                    'element_info': str(embed)[:100] + ('...' if len(str(embed)) > 100 else ''),
+                    'issue': f'{embed.name.capitalize()} element without apparent text alternative',
+                    'recommendation': f'Provide a text alternative that describes the content of the {embed.name}'
+                })
+        
+        return issues
+
+    def check_iframe_alternatives(self) -> List[Dict[str, Any]]:
+        """
+        Check that all iframes have appropriate title attributes (SC 1.1.1 Non-text Content).
+        
+        Returns:
+            List of issues found
+        """
+        issues = []
+        
+        if not self.soup:
+            logger.warning("No HTML content provided to analyze")
+            return issues
+        
+        # Find all iframes using the element_finder helper if available
+        if 'find_iframes' in globals():
+            iframes = find_iframes(self.soup)
+        else:
+            # Fallback implementation if helper module isn't available
+            iframes = []
+            for iframe in self.soup.find_all('iframe'):
+                iframes.append({
+                    'element': iframe,
+                    'title': iframe.get('title', None),
+                    'has_title': iframe.has_attr('title') and bool(iframe['title'].strip()),
+                    'src': iframe.get('src', None),
+                    'aria_label': iframe.get('aria-label', None),
+                    'aria_labelledby': iframe.get('aria-labelledby', None),
+                    'is_hidden': iframe.get('aria-hidden') == 'true',
+                    'is_presentation': iframe.get('role') == 'presentation' or iframe.get('role') == 'none'
+                })
+        
+        # Check each iframe for proper title
+        for iframe in iframes:
+            element = iframe['element']
+            
+            # Skip hidden/decorative iframes
+            if iframe.get('is_hidden', False) or iframe.get('is_presentation', False):
+                continue
+            
+            if not iframe.get('has_title', False) and not iframe.get('aria_label', None) and not iframe.get('aria_labelledby', None):
+                issues.append({
+                    'criterion': '1.1.1',
+                    'criterion_name': 'Non-text Content',
+                    'level': 'A',
+                    'element_info': str(element)[:100] + ('...' if len(str(element)) > 100 else ''),
+                    'issue': 'Iframe missing title attribute and accessible name',
+                    'recommendation': 'Add a descriptive title attribute to the iframe'
+                })
+            elif iframe.get('title') and 'validate_iframe_title' in globals():
+                # Validate quality of title if helper is available
+                validation = validate_iframe_title(iframe['title'])
+                if not validation.get('is_descriptive', True):
+                    issues.append({
+                        'criterion': '1.1.1',
+                        'criterion_name': 'Non-text Content',
+                        'level': 'A',
+                        'element_info': str(element)[:100] + ('...' if len(str(element)) > 100 else ''),
+                        'issue': f'Iframe has non-descriptive title: "{iframe["title"]}"',
+                        'recommendation': 'Use a more descriptive title that explains the iframe\'s purpose'
+                    })
+        
+        return issues
+
+    def check_captcha_alternatives(self) -> List[Dict[str, Any]]:
+        """
+        Check that CAPTCHA implementations have appropriate alternatives (SC 1.1.1 Non-text Content).
+        
+        Returns:
+            List of issues found
+        """
+        issues = []
+        
+        if not self.soup:
+            logger.warning("No HTML content provided to analyze")
+            return issues
+        
+        # Look for common CAPTCHA implementations
+        captcha_indicators = [
+            # Text indicators
+            self.soup.find_all(string=re.compile(r'captcha', re.IGNORECASE)),
+            # Image alt text
+            self.soup.find_all('img', alt=re.compile(r'captcha', re.IGNORECASE)),
+            # Common CAPTCHA services
+            self.soup.find_all('div', {'class': re.compile(r'recaptcha|captcha', re.IGNORECASE)}),
+            self.soup.find_all('iframe', {'src': re.compile(r'recaptcha|captcha', re.IGNORECASE)})
+        ]
+        
+        # Check for any CAPTCHA indicators
+        has_captcha = any(len(indicators) > 0 for indicators in captcha_indicators)
+        
+        if has_captcha:
+            # Check for alternative methods
+            has_alternatives = False
+            
+            # Look for links to alternative verification methods
+            alternative_links = self.soup.find_all('a', string=re.compile(r'alternative|audio|different', re.IGNORECASE))
+            if alternative_links:
+                has_alternatives = True
+            
+            # Look for audio option (common alternative)
+            audio_options = self.soup.find_all(['a', 'button', 'img'], 
+                                               attrs={'alt': re.compile(r'audio', re.IGNORECASE)} or 
+                                                     {'aria-label': re.compile(r'audio', re.IGNORECASE)} or
+                                                     {'title': re.compile(r'audio', re.IGNORECASE)})
+            if audio_options:
+                has_alternatives = True
+            
+            if not has_alternatives:
+                issues.append({
+                    'criterion': '1.1.1',
+                    'criterion_name': 'Non-text Content',
+                    'level': 'A',
+                    'element_info': 'CAPTCHA implementation',
+                    'issue': 'CAPTCHA found without apparent alternative methods',
+                    'recommendation': 'Provide alternative CAPTCHA methods (like audio CAPTCHA) and ensure they are accessible'
+                })
+        
+        return issues
+
+    def check_ascii_art_alternatives(self) -> List[Dict[str, Any]]:
+        """
+        Check for ASCII art with appropriate alternatives (SC 1.1.1 Non-text Content).
+        
+        Returns:
+            List of issues found
+        """
+        issues = []
+        
+        if not self.soup:
+            logger.warning("No HTML content provided to analyze")
+            return issues
+        
+        # Look for potential ASCII art by finding pre or code elements with patterns of symbols
+        for element in self.soup.find_all(['pre', 'code']):
+            text = element.get_text()
+            # Simple heuristic for ASCII art: multiple lines with special characters
+            lines = text.split("\n")
+            if len(lines) > 3:
+                special_char_count = sum(1 for line in lines for char in line if char in r'\/|_-+=*()[]{}#@')
+                total_chars = sum(len(line) for line in lines)
+                
+                # If high density of special characters, it might be ASCII art
+                if special_char_count > 0 and (special_char_count / total_chars) > 0.15:
+                    # Check for accessible alternatives
+                    has_aria_label = element.get('aria-label', '')
+                    has_description = (
+                        element.find_previous_sibling(['p', 'div', 'span']) or 
+                        element.find_next_sibling(['p', 'div', 'span'])
+                    )
+                    
+                    if not has_aria_label and not has_description:
+                        issues.append({
+                            'criterion': '1.1.1',
+                            'criterion_name': 'Non-text Content',
+                            'level': 'A',
+                            'element_info': str(element)[:100] + ('...' if len(str(element)) > 100 else ''),
+                            'issue': 'Potential ASCII art without text alternative',
+                            'recommendation': 'Add a text description or aria-label to explain what the ASCII art represents'
+                        })
+        
+        return issues
+
+    def check_text_in_images(self) -> List[Dict[str, Any]]:
+        """
+        Check for images that may contain text without adequate alternatives (SC 1.1.1 Non-text Content).
+        
+        Note: This is a heuristic check since we can't analyze image content directly.
+        
+        Returns:
+            List of issues found
+        """
+        issues = []
+        
+        if not self.soup:
+            logger.warning("No HTML content provided to analyze")
+            return issues
+        
+        # Indicators in file names or alt text that suggest text in images
+        text_in_image_patterns = [
+            re.compile(r'text|letter|word|quote|saying|phrase', re.IGNORECASE),
+            re.compile(r'heading|title|header|banner', re.IGNORECASE),
+            re.compile(r'button|menu|nav', re.IGNORECASE),
+            re.compile(r'infographic|chart|graph|diagram', re.IGNORECASE)
+        ]
+        
+        # Find images that might contain text based on filename or alt text
+        for img in self.soup.find_all('img'):
+            src = img.get('src', '').split('/')[-1]  # Get filename portion
+            alt = img.get('alt', '')
+            
+            # Skip if image is decorative
+            if alt == '' and (img.get('role') == 'presentation' or img.get('aria-hidden') == 'true'):
+                continue
+            
+            # Check if filename or alt text suggests text in image
+            matches_pattern = any(pattern.search(src) or pattern.search(alt) for pattern in text_in_image_patterns)
+            
+            if matches_pattern:
+                # Check if alt text is likely adequate
+                if len(alt) < 10 and matches_pattern:
+                    issues.append({
+                        'criterion': '1.1.1',
+                        'criterion_name': 'Non-text Content',
+                        'level': 'A',
+                        'element_info': str(img)[:100] + ('...' if len(str(img)) > 100 else ''),
+                        'issue': 'Image may contain text with insufficient alt text',
+                        'recommendation': 'Ensure alt text includes all text contained in the image, or consider using actual text instead of an image'
+                    })
+        
+        return issues
+
+    def run_all_checks(self) -> Dict[str, List[Dict[str, Any]]]:
+        """
+        Run all text alternatives accessibility checks and return consolidated results.
+        
+        Returns:
+            Dictionary with results for each aspect of the criterion
+        """
+        results = {
+            '1.1.1_Image_Alt_Text': self.check_image_alt_text(),
+            '1.1.1_Multimedia_Alternatives': self.check_multimedia_alternatives(),
+            '1.1.1_Iframe_Alternatives': self.check_iframe_alternatives(),
+            '1.1.1_CAPTCHA_Alternatives': self.check_captcha_alternatives(),
+            '1.1.1_ASCII_Art_Alternatives': self.check_ascii_art_alternatives(),
+            '1.1.1_Text_In_Images': self.check_text_in_images()
+        }
+        return results
+    
+    def check_compliance(self) -> Dict[str, bool]:
+        """
+        Check if the page complies with WCAG text alternatives accessibility (1.1.1 is only Level A).
+        
+        Returns:
+            Dictionary with test results for each aspect of the criterion and overall pass/fail status
+        """
+        results = self.run_all_checks()
+        compliance = {}
+        
+        # 1.1.1 is only Level A, so we always check all aspects
+        for key, issues in results.items():
+            compliance[key] = len(issues) == 0
+                
+        # Add overall pass/fail status
+        compliance['overall_pass'] = all(compliance.values())
+        
+        return compliance
+    
+    def generate_report(self, include_html: bool = False) -> str:
+        """
+        Generate a human-readable report of all text alternatives accessibility issues.
+        
+        Args:
+            include_html: Whether to include HTML formatting in the report
+            
+        Returns:
+            Formatted report as string
+        """
+        results = self.run_all_checks()
+        
+        # Count issues by level
+        issue_count = {'A': 0, 'AA': 0, 'AAA': 0}
+        for criterion, issues in results.items():
+            for issue in issues:
+                issue_count[issue['level']] += 1
+        
+        # Build report
+        if include_html:
+            report = f"<h1>Text Alternatives Accessibility Report</h1>\n"
+            report += f"<p>URL: {self.url}</p>\n"
+            report += f"<p>Issues found: {sum(issue_count.values())} "
+            report += f"(Level A: {issue_count['A']}, Level AA: {issue_count['AA']}, Level AAA: {issue_count['AAA']})</p>\n"
+            
+            for criterion, issues in results.items():
+                if issues:
+                    criterion_name = criterion.replace('_', ' ')
+                    report += f"<h2>{criterion_name}</h2>\n"
+                    report += "<ul>\n"
+                    for issue in issues:
+                        report += f"<li><strong>{issue['issue']}</strong><br>\n"
+                        report += f"Element: <code>{issue['element_info']}</code><br>\n"
+                        report += f"Recommendation: {issue['recommendation']}</li>\n"
+                    report += "</ul>\n"
+        else:
+            report = "Text Alternatives Accessibility Report\n"
+            report += "====================================\n\n"
+            report += f"URL: {self.url}\n"
+            report += f"Issues found: {sum(issue_count.values())} "
+            report += f"(Level A: {issue_count['A']}, Level AA: {issue_count['AA']}, Level AAA: {issue_count['AAA']})\n\n"
+            
+            for criterion, issues in results.items():
+                if issues:
+                    criterion_name = criterion.replace('_', ' ')
+                    report += f"{criterion_name}\n"
+                    report += "-" * len(criterion_name) + "\n"
+                    for issue in issues:
+                        report += f"Issue: {issue['issue']}\n"
+                        report += f"Element: {issue['element_info']}\n"
+                        report += f"Recommendation: {issue['recommendation']}\n\n"
+        
+        return report
+    
+    def generate_compliance_report(self) -> str:
+        """
+        Generate a report of compliance with WCAG text alternatives accessibility (1.1.1 is Level A).
+        
+        Returns:
+            Formatted compliance report as string
+        """
+        compliance = self.check_compliance()
+        results = self.run_all_checks()
+        
+        report = f"WCAG 2.1 Text Alternatives Accessibility (1.1.1) Compliance Report\n"
+        report += "=" * len(report) + "\n\n"
+        report += f"URL: {self.url}\n"
+        report += f"Overall compliance: {'PASS' if compliance['overall_pass'] else 'FAIL'}\n\n"
+        
+        # Summary section
+        report += "Summary of Results:\n"
+        report += "-----------------\n"
+        for criterion, passes in compliance.items():
+            if criterion != 'overall_pass':
+                status = "PASS" if passes else "FAIL"
+                criterion_name = criterion.replace('_', ' ')
+                report += f"{criterion_name}: {status}\n"
+        
+        # Detailed issues section
+        report += "\nDetailed Issues:\n"
+        report += "---------------\n"
+        
+        # Define WCAG references
+        wcag_ref = "https://www.w3.org/WAI/WCAG21/Understanding/non-text-content.html"
+        
+        has_issues = False
+        for criterion, issues in results.items():
+            if issues:
+                has_issues = True
+                criterion_name = criterion.replace('_', ' ')
+                
+                report += f"\n{criterion_name} - WCAG Reference: {wcag_ref}\n"
+                report += "-" * (len(criterion_name) + 20) + "\n"
+                
+                for idx, issue in enumerate(issues, 1):
+                    report += f"{idx}. Issue: {issue['issue']}\n"
+                    report += f"   Element: {issue['element_info']}\n"
+                    report += f"   Recommendation: {issue['recommendation']}\n"
+                    report += f"   Level: {issue['level']}\n\n"
+        
+        if not has_issues:
+            report += "\nNo issues found for the criteria at this level.\n"
+            
+        return report
+
+
+# Robot Framework keywords
+@keyword
+def analyze_text_alternatives(html_content: str, url: str = "") -> Dict[str, List[Dict[str, Any]]]:
+    """
+    Analyze text alternatives accessibility of provided HTML content.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        Dictionary with results for each aspect of WCAG 2.1 text alternatives criterion
+    """
+    checker = TextAlternativesChecker(html_content, url)
+    return checker.run_all_checks()
+
+@keyword
+def generate_text_alternatives_report(html_content: str, url: str = "", include_html: bool = False) -> str:
+    """
+    Generate a human-readable text alternatives accessibility report.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        include_html: Whether to include HTML formatting in the report
+        
+    Returns:
+        Formatted report as string
+    """
+    checker = TextAlternativesChecker(html_content, url)
+    return checker.generate_report(include_html)
+
+@keyword
+def check_text_alternatives_compliance(html_content: str, url: str = "") -> Dict[str, bool]:
+    """
+    Check if the HTML content passes WCAG 2.1 text alternatives accessibility requirements (1.1.1 - Level A).
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        Dictionary with test results for each aspect of the criterion and overall pass/fail status
+    """
+    checker = TextAlternativesChecker(html_content, url)
+    return checker.check_compliance()
+
+@keyword
+def generate_text_alternatives_compliance_report(html_content: str, url: str = "") -> str:
+    """
+    Generate a compliance report for WCAG 2.1 text alternatives accessibility.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        Formatted compliance report as string with:
+        - Overall compliance status
+        - Summary of results by criterion
+        - Detailed issues with WCAG references
+        - Recommendations for fixes
+    """
+    checker = TextAlternativesChecker(html_content, url)
+    return checker.generate_compliance_report()
+
+if __name__ == "__main__":
+    import sys
+    import argparse
+    
+    parser = argparse.ArgumentParser(description='Analyze text alternatives accessibility of HTML content.')
+    parser.add_argument('input', help='HTML file to analyze or URL (if --fetch is specified)')
+    parser.add_argument('--fetch', action='store_true', help='Fetch HTML from URL instead of reading local file')
+    parser.add_argument('--output', help='Output file for report (defaults to stdout)')
+    parser.add_argument('--html', action='store_true', help='Generate HTML-formatted report')
+    parser.add_argument('--compliance', action='store_true', help='Generate a compliance report instead of a detailed report')
+    
+    args = parser.parse_args()
+    
+    try:
+        if args.fetch:
+            import requests
+            url = args.input
+            response = requests.get(url)
+            response.raise_for_status()
+            html_content = response.text
+        else:
+            with open(args.input, 'r', encoding='utf-8') as f:
+                html_content = f.read()
+                url = args.input
+        
+        checker = TextAlternativesChecker(html_content, url)
+        
+        if args.compliance:
+            report = checker.generate_compliance_report()
+        else:
+            report = checker.generate_report(args.html)
+        
+        if args.output:
+            with open(args.output, 'w', encoding='utf-8') as f:
+                f.write(report)
+        else:
+            print(report)
+            
+    except Exception as e:
+        logger.error(f"Error: {e}")
+        sys.exit(1)
