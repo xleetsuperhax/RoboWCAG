@@ -109,7 +109,7 @@ def validate_id_attribute(id_value: str, soup: BeautifulSoup = None) -> Dict[str
     id_value = id_value.strip()
     
     # Check ID format (must start with letter, can contain letters, digits, hyphens, underscores, etc.)
-    id_pattern = re.compile(r'^[a-zA-Z][a-zA-Z0-9_\-:\.]*
+    id_pattern = re.compile(r'^[a-zA-Z][a-zA-Z0-9_\-:\.]*$')
     
     alt_text = alt_text.strip()
     
@@ -863,8 +863,8 @@ def validate_tabindex(tabindex_value: str) -> Dict[str, Any]:
         result['is_valid'] = False
         result['issues'].append(f'Invalid tabindex value: "{tabindex_value}"')
         result['recommendations'].append('Use only integer values for tabindex (e.g., -1, 0, 1)')
-    
-    return result)
+        return result
+
     result['is_valid'] = bool(id_pattern.match(id_value))
     
     if not result['is_valid']:
@@ -1025,184 +1025,6 @@ def validate_href_attribute(href: str) -> Dict[str, Any]:
         if '.' in href and '/' in href:
             result['issues'].append(f'Potentially malformed URL: "{href}"')
             result['recommendations'].append('Add appropriate protocol (e.g., http:// or https://)')
-    
-    return result
-
-if __name__ == "__main__":
-    import sys
-    import argparse
-    
-    parser = argparse.ArgumentParser(description='Validate HTML attributes for WCAG compliance.')
-    parser.add_argument('input', help='HTML file to analyze or URL (if --fetch is specified)')
-    parser.add_argument('--fetch', action='store_true', help='Fetch HTML from URL instead of reading local file')
-    parser.add_argument('--output', help='Output file for report (defaults to stdout)')
-    parser.add_argument('--validate', choices=['alt', 'lang', 'tabindex', 'aria'], 
-                        help='Validate specific attribute types')
-    
-    args = parser.parse_args()
-    
-    try:
-        if args.fetch:
-            import requests
-            url = args.input
-            response = requests.get(url)
-            response.raise_for_status()
-            html_content = response.text
-        else:
-            with open(args.input, 'r', encoding='utf-8') as f:
-                html_content = f.read()
-                url = args.input
-        
-        soup = BeautifulSoup(html_content, 'html.parser')
-        
-        output = ""
-        
-        if args.validate == 'alt':
-            # Validate alt text on all images
-            images = soup.find_all('img')
-            output = f"Alt Text Validation Report ({len(images)} images)\n"
-            output += "==================================\n\n"
-            
-            for i, img in enumerate(images, 1):
-                alt_text = img.get('alt', None)
-                result = validate_alt_text(alt_text)
-                
-                output += f"Image {i}: "
-                if img.get('src'):
-                    output += f"src=\"{img['src'][:50]}{'...' if len(img['src']) > 50 else ''}\"\n"
-                else:
-                    output += "[No src attribute]\n"
-                    
-                output += f"Alt text: \"{alt_text}\"\n"
-                output += f"Score: {result['score']}/10\n"
-                
-                if result['issues']:
-                    output += "Issues:\n"
-                    for issue in result['issues']:
-                        output += f"- {issue}\n"
-                    
-                if result['recommendations']:
-                    output += "Recommendations:\n"
-                    for rec in result['recommendations']:
-                        output += f"- {rec}\n"
-                        
-                output += "\n"
-                
-        elif args.validate == 'lang':
-            # Validate lang attribute on html element
-            html_elem = soup.find('html')
-            lang_attr = html_elem.get('lang') if html_elem else None
-            
-            output = "Language Attribute Validation\n"
-            output += "===========================\n\n"
-            
-            result = validate_lang_attribute(lang_attr)
-            
-            output += f"Document language: {lang_attr or 'Not specified'}\n"
-            output += f"Valid: {'Yes' if result['is_valid'] else 'No'}\n"
-            output += f"Well-formed: {'Yes' if result['is_well_formed'] else 'No'}\n\n"
-            
-            if result['issues']:
-                output += "Issues:\n"
-                for issue in result['issues']:
-                    output += f"- {issue}\n"
-                
-            if result['recommendations']:
-                output += "Recommendations:\n"
-                for rec in result['recommendations']:
-                    output += f"- {rec}\n"
-            
-        elif args.validate == 'tabindex':
-            # Validate tabindex attributes
-            elements_with_tabindex = soup.find_all(attrs={'tabindex': True})
-            
-            output = f"Tabindex Validation Report ({len(elements_with_tabindex)} elements)\n"
-            output += "==================================================\n\n"
-            
-            for i, element in enumerate(elements_with_tabindex, 1):
-                tabindex_value = element.get('tabindex')
-                result = validate_tabindex(tabindex_value)
-                
-                output += f"Element {i}: <{element.name}>"
-                if element.get('id'):
-                    output += f" id=\"{element['id']}\""
-                if element.get('class'):
-                    output += f" class=\"{' '.join(element.get('class', []))}\""
-                output += f" tabindex=\"{tabindex_value}\"\n"
-                
-                if result['is_valid']:
-                    output += f"Value: {result['value']}"
-                    if result['is_negative']:
-                        output += " (negative - removed from tab order)\n"
-                    elif result['is_zero']:
-                        output += " (zero - follows natural document order)\n"
-                    elif result['is_positive']:
-                        output += " (positive - custom tab order)\n"
-                else:
-                    output += "Invalid tabindex value\n"
-                
-                if result['issues']:
-                    output += "Issues:\n"
-                    for issue in result['issues']:
-                        output += f"- {issue}\n"
-                    
-                if result['recommendations']:
-                    output += "Recommendations:\n"
-                    for rec in result['recommendations']:
-                        output += f"- {rec}\n"
-                        
-                output += "\n"
-                
-        elif args.validate == 'aria':
-            # Validate ARIA attributes
-            elements_with_aria = soup.find_all(lambda tag: any(attr.startswith('aria-') for attr in tag.attrs))
-            
-            output = f"ARIA Attributes Validation Report ({len(elements_with_aria)} elements)\n"
-            output += "==========================================================\n\n"
-            
-            for i, element in enumerate(elements_with_aria, 1):
-                result = validate_aria_attributes(element)
-                
-                output += f"Element {i}: <{element.name}>"
-                if element.get('id'):
-                    output += f" id=\"{element['id']}\""
-                if element.get('class'):
-                    output += f" class=\"{' '.join(element.get('class', []))}\""
-                output += "\n"
-                
-                # List all ARIA attributes on this element
-                aria_attrs = [attr for attr in element.attrs if attr.startswith('aria-')]
-                output += "ARIA attributes:\n"
-                for attr in aria_attrs:
-                    output += f"- {attr}=\"{element.get(attr)}\"\n"
-                
-                if result['issues']:
-                    output += "Issues:\n"
-                    for issue in result['issues']:
-                        output += f"- {issue}\n"
-                    
-                if result['recommendations']:
-                    output += "Recommendations:\n"
-                    for rec in result['recommendations']:
-                        output += f"- {rec}\n"
-                        
-                output += "\n"
-        else:
-            # Default output
-            output = "HTML Attribute Validator\n"
-            output += "=======================\n\n"
-            output += "Use --validate option with one of: alt, lang, tabindex, aria\n"
-            output += "Run with --help for more information.\n"
-        
-        if args.output:
-            with open(args.output, 'w', encoding='utf-8') as f:
-                f.write(output)
-        else:
-            print(output)
-            
-    except Exception as e:
-        logger.error(f"Error: {e}")
-        sys.exit(1)
     
     alt_text = alt_text.strip()
     
