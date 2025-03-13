@@ -14,9 +14,6 @@ success criteria defined in WCAG 2.1 Guideline 2.4, including:
 - 2.4.8: Location (Level AAA)
 - 2.4.9: Link Purpose (Link Only) (Level AAA)
 - 2.4.10: Section Headings (Level AAA)
-- 2.4.11: Focus Appearance (Level AAA)
-- 2.4.12: Focus Not Obscured (Minimum) (Level AA)
-- 2.4.13: Focus Not Obscured (Enhanced) (Level AAA)
 
 It also provides Robot Framework keywords to test compliance at A, AA, and AAA levels.
 """
@@ -666,166 +663,6 @@ class NavigableChecker:
             })
         
         return issues
-    
-    def check_focus_appearance(self) -> List[Dict[str, Any]]:
-        """
-        Check SC 2.4.11 Focus Appearance (Level AAA)
-        When user interface components receive keyboard focus, the focus indication meets all these requirements:
-        - Area of the focus indicator is at least as large as the area of a 2 CSS pixel thick perimeter of the unfocused component,
-        - The focus indicator has a contrast ratio of at least 3:1 between its colors and the colors of the unfocused component, and
-        - The focus indicator is not fully hidden by author-created content.
-        
-        Returns:
-            List of issues found (warning, as this requires human verification)
-        """
-        issues = []
-        
-        if not self.soup:
-            logger.warning("No HTML content provided to analyze")
-            return issues
-        
-        # Focus appearance generally requires manual testing with CSS enabled
-        # We can only identify potential issues
-        
-        # Check for potential CSS that might hide focus indicators
-        for style in self.soup.find_all('style'):
-            if style.string:
-                # Look for CSS that might make focus indicator too thin
-                if re.search(r':focus\s*{\s*outline-width\s*:\s*(0\.5px|1px|thin)', style.string):
-                    issues.append({
-                        'criterion': '2.4.11',
-                        'criterion_name': 'Focus Appearance',
-                        'level': 'AAA',
-                        'element_info': 'CSS style',
-                        'issue': 'CSS may make focus indicator too thin (less than 2px)',
-                        'recommendation': 'Use focus indicators of at least 2px thickness'
-                    })
-                
-                # Look for CSS that might use low contrast for focus
-                if re.search(r':focus\s*{\s*outline-color\s*:\s*(#[a-fA-F0-9]{3,6}|rgba?\(.*?\)|hsla?\(.*?\))', style.string):
-                    issues.append({
-                        'criterion': '2.4.11',
-                        'criterion_name': 'Focus Appearance',
-                        'level': 'AAA',
-                        'element_info': 'CSS style',
-                        'issue': 'CSS uses custom focus colors that may have insufficient contrast',
-                        'recommendation': 'Ensure focus indicator has at least 3:1 contrast ratio against unfocused state'
-                    })
-        
-        # General warning about focus appearance requiring manual testing
-        issues.append({
-            'criterion': '2.4.11',
-            'criterion_name': 'Focus Appearance',
-            'level': 'AAA',
-            'element_info': 'Entire page',
-            'issue': 'Focus appearance requires manual testing with CSS enabled',
-            'recommendation': 'Verify that focus indicators are at least 2px thick, have 3:1 contrast ratio, and are not hidden by content'
-        })
-        
-        return issues
-    
-    def check_focus_not_obscured_minimum(self) -> List[Dict[str, Any]]:
-        """
-        Check SC 2.4.12 Focus Not Obscured (Minimum) (Level AA)
-        When a user interface component receives keyboard focus,
-        the component is not completely hidden due to author-created content.
-        
-        Returns:
-            List of issues found (warning, as this requires human verification)
-        """
-        issues = []
-        
-        if not self.soup:
-            logger.warning("No HTML content provided to analyze")
-            return issues
-        
-        # Check for elements that might obscure focused elements
-        
-        # Look for fixed/sticky positioned elements that might overlay content
-        fixed_elements = self.soup.select('[style*="position:fixed"], [style*="position: fixed"]')
-        sticky_elements = self.soup.select('[style*="position:sticky"], [style*="position: sticky"]')
-        
-        if fixed_elements:
-            issues.append({
-                'criterion': '2.4.12',
-                'criterion_name': 'Focus Not Obscured (Minimum)',
-                'level': 'AA',
-                'element_info': f'{len(fixed_elements)} fixed-position elements',
-                'issue': 'Fixed-position elements may obscure focused elements',
-                'recommendation': 'Ensure fixed elements don\'t completely hide focused elements; test keyboard navigation'
-            })
-        
-        if sticky_elements:
-            issues.append({
-                'criterion': '2.4.12',
-                'criterion_name': 'Focus Not Obscured (Minimum)',
-                'level': 'AA',
-                'element_info': f'{len(sticky_elements)} sticky-position elements',
-                'issue': 'Sticky-position elements may obscure focused elements',
-                'recommendation': 'Ensure sticky elements don\'t completely hide focused elements; test keyboard navigation'
-            })
-        
-        # Check for elements that might use z-index to appear on top of other content
-        high_z_index_elements = self.soup.select('[style*="z-index:"], [style*="z-index :"]')
-        if high_z_index_elements:
-            issues.append({
-                'criterion': '2.4.12',
-                'criterion_name': 'Focus Not Obscured (Minimum)',
-                'level': 'AA',
-                'element_info': f'{len(high_z_index_elements)} elements with z-index specified',
-                'issue': 'Elements with z-index may overlay and completely hide focused elements',
-                'recommendation': 'Test with keyboard navigation to ensure focused elements are not completely obscured'
-            })
-        
-        # General warning about requiring manual testing
-        issues.append({
-            'criterion': '2.4.12',
-            'criterion_name': 'Focus Not Obscured (Minimum)',
-            'level': 'AA',
-            'element_info': 'Entire page',
-            'issue': 'Focus obscuring requires manual testing with keyboard navigation',
-            'recommendation': 'Verify that focused elements are not completely hidden by author-created content'
-        })
-        
-        return issues
-    
-    def check_focus_not_obscured_enhanced(self) -> List[Dict[str, Any]]:
-        """
-        Check SC 2.4.13 Focus Not Obscured (Enhanced) (Level AAA)
-        When a user interface component receives keyboard focus,
-        no part of the component is hidden by author-created content.
-        
-        Returns:
-            List of issues found (warning, as this requires human verification)
-        """
-        # This is similar to 2.4.12 but with stricter requirements (no part can be hidden)
-        issues = self.check_focus_not_obscured_minimum()
-        
-        # Convert Level AA issues to AAA for this criterion
-        aaa_issues = []
-        for issue in issues:
-            if issue['criterion'] == '2.4.12':
-                aaa_issue = issue.copy()
-                aaa_issue['criterion'] = '2.4.13'
-                aaa_issue['criterion_name'] = 'Focus Not Obscured (Enhanced)'
-                aaa_issue['level'] = 'AAA'
-                aaa_issue['issue'] = issue['issue'].replace('completely hide', 'partially hide')
-                aaa_issue['recommendation'] = issue['recommendation'].replace('completely hidden', 'partially hidden')
-                aaa_issues.append(aaa_issue)
-            else:
-                aaa_issues.append(issue)
-        
-        # Add enhanced warning
-        aaa_issues.append({
-            'criterion': '2.4.13',
-            'criterion_name': 'Focus Not Obscured (Enhanced)',
-            'level': 'AAA',
-            'element_info': 'Entire page',
-            'issue': 'Enhanced focus visibility requires ensuring no part of focused elements is hidden',
-            'recommendation': 'Verify that no part of focused elements is hidden by author-created content'
-        })
-        
-        return aaa_issues
         
     def run_all_checks(self) -> Dict[str, List[Dict[str, Any]]]:
         """
@@ -844,10 +681,7 @@ class NavigableChecker:
             '2.4.7_Focus_Visible': self.check_focus_visible(),
             '2.4.8_Location': self.check_location(),
             '2.4.9_Link_Purpose_Link_Only': self.check_link_purpose_link_only(),
-            '2.4.10_Section_Headings': self.check_section_headings(),
-            '2.4.11_Focus_Appearance': self.check_focus_appearance(),
-            '2.4.12_Focus_Not_Obscured_Minimum': self.check_focus_not_obscured_minimum(),
-            '2.4.13_Focus_Not_Obscured_Enhanced': self.check_focus_not_obscured_enhanced()
+            '2.4.10_Section_Headings': self.check_section_headings()
         }
         return results
     
@@ -868,11 +702,10 @@ class NavigableChecker:
         level_criteria = {
             'A': ['2.4.1_Bypass_Blocks', '2.4.2_Page_Titled', '2.4.3_Focus_Order', '2.4.4_Link_Purpose_In_Context'],
             'AA': ['2.4.1_Bypass_Blocks', '2.4.2_Page_Titled', '2.4.3_Focus_Order', '2.4.4_Link_Purpose_In_Context',
-                  '2.4.5_Multiple_Ways', '2.4.6_Headings_and_Labels', '2.4.7_Focus_Visible', '2.4.12_Focus_Not_Obscured_Minimum'],
+                  '2.4.5_Multiple_Ways', '2.4.6_Headings_and_Labels', '2.4.7_Focus_Visible'],
             'AAA': ['2.4.1_Bypass_Blocks', '2.4.2_Page_Titled', '2.4.3_Focus_Order', '2.4.4_Link_Purpose_In_Context',
                    '2.4.5_Multiple_Ways', '2.4.6_Headings_and_Labels', '2.4.7_Focus_Visible', '2.4.8_Location',
-                   '2.4.9_Link_Purpose_Link_Only', '2.4.10_Section_Headings', '2.4.11_Focus_Appearance',
-                   '2.4.12_Focus_Not_Obscured_Minimum', '2.4.13_Focus_Not_Obscured_Enhanced']
+                   '2.4.9_Link_Purpose_Link_Only', '2.4.10_Section_Headings']
         }
         
         # Check compliance for each criterion at the specified level
@@ -975,20 +808,17 @@ class NavigableChecker:
         
         # Define WCAG references for each criterion
         wcag_refs = {
-            '2.4.1_Bypass_Blocks': "https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html",
-            '2.4.2_Page_Titled': "https://www.w3.org/WAI/WCAG22/Understanding/page-titled.html",
-            '2.4.3_Focus_Order': "https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html",
-            '2.4.4_Link_Purpose_In_Context': "https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html",
-            '2.4.5_Multiple_Ways': "https://www.w3.org/WAI/WCAG22/Understanding/multiple-ways.html",
-            '2.4.6_Headings_and_Labels': "https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels.html",
-            '2.4.7_Focus_Visible': "https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html",
-            '2.4.8_Location': "https://www.w3.org/WAI/WCAG22/Understanding/location.html",
-            '2.4.9_Link_Purpose_Link_Only': "https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-link-only.html",
-            '2.4.10_Section_Headings': "https://www.w3.org/WAI/WCAG22/Understanding/section-headings.html",
-            '2.4.11_Focus_Appearance': "https://www.w3.org/WAI/WCAG22/Understanding/focus-appearance.html",
-            '2.4.12_Focus_Not_Obscured_Minimum': "https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html",
-            '2.4.13_Focus_Not_Obscured_Enhanced': "https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-enhanced.html"
-        }
+            '2.4.1_Bypass_Blocks': "https://www.w3.org/WAI/WCAG21/Understanding/bypass-blocks.html",
+            '2.4.2_Page_Titled': "https://www.w3.org/WAI/WCAG21/Understanding/page-titled.html",
+            '2.4.3_Focus_Order': "https://www.w3.org/WAI/WCAG21/Understanding/focus-order.html",
+            '2.4.4_Link_Purpose_In_Context': "https://www.w3.org/WAI/WCAG21/Understanding/link-purpose-in-context.html",
+            '2.4.5_Multiple_Ways': "https://www.w3.org/WAI/WCAG21/Understanding/multiple-ways.html",
+            '2.4.6_Headings_and_Labels': "https://www.w3.org/WAI/WCAG21/Understanding/headings-and-labels.html",
+            '2.4.7_Focus_Visible': "https://www.w3.org/WAI/WCAG21/Understanding/focus-visible.html",
+            '2.4.8_Location': "https://www.w3.org/WAI/WCAG21/Understanding/location.html",
+            '2.4.9_Link_Purpose_Link_Only': "https://www.w3.org/WAI/WCAG21/Understanding/link-purpose-link-only.html",
+            '2.4.10_Section_Headings': "https://www.w3.org/WAI/WCAG21/Understanding/section-headings.html"
+            }
         
         # Define which levels are included based on the selected level
         included_levels = {
