@@ -8,6 +8,7 @@ import os
 
 # Get the version from the version.py file
 version_file = os.path.join('src', 'RoboWCAG', 'version.py')
+version_info = {}
 with open(version_file, 'r') as f:
     # Execute the file to get the __version__ variable
     exec(f.read())
@@ -15,9 +16,11 @@ with open(version_file, 'r') as f:
 with open('README.md', 'r', encoding='utf-8') as f:
     long_description = f.read()
 
+version = version_info['__version__']
+
 setup(
     name='RoboWCAG',
-    version=__version__,
+    version=version,
     description='A library for testing web content against WCAG 2.1 accessibility guidelines',
     long_description=long_description,
     long_description_content_type='text/markdown',
