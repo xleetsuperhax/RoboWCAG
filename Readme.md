@@ -1,4 +1,4 @@
-# WCAG Test Library
+# RoboWCAG
 
 A Python library for testing web content against the Web Content Accessibility Guidelines (WCAG) 2.1. This library provides automated testing tools to help identify potential accessibility issues in web applications.
 

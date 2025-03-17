@@ -48,7 +48,7 @@ def get_guidelines():
     
     # For each principle, collect its guidelines
     for principle in ['perceivable', 'operable', 'understandable', 'robust']:
-        principle_module = import_module(f'.{principle}', package='WCAGLibrary')
+        principle_module = import_module(f'.{principle}', package='RoboWCAG')
         
         # Get all modules (guidelines) in the principle
         principle_dir = os.path.dirname(principle_module.__file__)
