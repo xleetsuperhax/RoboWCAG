@@ -1,5 +1,6 @@
-pip install requests robotframework-requests
-pip install beautifulsoup4
-pip install robotframework
-pip install robot 
-pip install robotframework-browser
+beautifulsoup4>=4.9.0
+requests>=2.25.0
+robotframework>=4.0.0
+robotframework-browser>=6.0.0
+robotframework-requests>=0.9.0
+pytest>=6.0.0
