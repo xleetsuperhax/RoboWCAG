@@ -1,13 +1,13 @@
 #!/usr/bin/env python
 """
-Setup script for the WCAG Test Library.
+Setup script for RoboWCAG.
 """
 
 from setuptools import setup, find_packages
 import os
 
 # Get the version from the version.py file
-version_file = os.path.join('src', 'WCAGLibrary', 'version.py')
+version_file = os.path.join('src', 'RoboWCAG', 'version.py')
 with open(version_file, 'r') as f:
     # Execute the file to get the __version__ variable
     exec(f.read())
@@ -16,14 +16,14 @@ with open('README.md', 'r', encoding='utf-8') as f:
     long_description = f.read()
 
 setup(
-    name='wcag-test-library',
+    name='RoboWCAG',
     version=__version__,
     description='A library for testing web content against WCAG 2.1 accessibility guidelines',
     long_description=long_description,
     long_description_content_type='text/markdown',
-    author='Your Name',
+    author='Roni Georgiev',
     author_email='your.email@example.com',
-    url='https://github.com/yourusername/wcag_test_library',
+    url='https://github.com/yourusername/RoboWCAG',
     package_dir={'': 'src'},
     packages=find_packages(where='src'),
     classifiers=[
