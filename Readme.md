@@ -13,14 +13,14 @@ A Python library for testing web content against the Web Content Accessibility G
 ## Installation
 
 ```bash
-pip install wcag-test-library
+pip install RoboWCAG
 ```
 
 Or install from the source:
 
 ```bash
-git clone https://github.com/yourusername/wcag_test_library.git
-cd wcag_test_library
+git clone https://github.com/yourusername/RoboWCAG.git
+cd RoboWCAG
 pip install -e .
 ```
 
@@ -44,8 +44,8 @@ print(report)
 
 ```robotframework
 *** Settings ***
-Library    WCAGLibrary.operable.keyboard_accessible
-Library    WCAGLibrary.operable.navigable
+Library    RoboWCAG.operable.keyboard_accessible
+Library    RoboWCAG.operable.navigable
 
 *** Test Cases ***
 Test Keyboard Accessibility Level A

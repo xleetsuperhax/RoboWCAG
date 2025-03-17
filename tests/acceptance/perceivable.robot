@@ -1,8 +1,8 @@
 *** Settings ***
-Documentation     Initial testing to get the tests up and running, will remove this later but this will act as the first hold.
+Documentation     Test for WCAG 2.1 Robust criteria (Guideline 2.1 - Perceivable)
 
-Library    ../../src/WCAGLibrary/perceivable/text_alternatives.py
-Library    ../../src/WCAGLibrary/perceivable/adaptable.py
+Library    ../../src/RoboWCAG/perceivable/text_alternatives.py
+Library    ../../src/RoboWCAG/perceivable/adaptable.py
 Library    Browser
 Library    RequestsLibrary
 

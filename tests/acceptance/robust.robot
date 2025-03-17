@@ -1,9 +1,9 @@
 *** Settings ***
-Documentation     Test file for WCAG 2.1 Robust criteria (Guideline 4.1 - Compatible)
+Documentation     Test for WCAG 2.1 Robust criteria (Guideline 4.1 - Compatible)
 
 Library    Browser
 Library    RequestsLibrary
-Library    ../../src/WCAGLibrary/robust/compatible.py
+Library    ../../src/RoboWCAG/robust/compatible.py
 
 *** Variables ***
 ${URL}=    https://ttbasics.com/4G_example.html
