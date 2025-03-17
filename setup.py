@@ -26,7 +26,7 @@ setup(
     long_description_content_type='text/markdown',
     author='Roni Georgiev',
     author_email='your.email@example.com',
-    url='https://github.com/yourusername/RoboWCAG',
+    url='https://github.com/xleetsuperhax/RoboWCAG',
     package_dir={'': 'src'},
     packages=find_packages(where='src'),
     classifiers=[
