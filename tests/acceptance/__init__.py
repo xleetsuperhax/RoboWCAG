@@ -1,3 +1,3 @@
 """
-Robot Framework acceptance tests for the WCAG Test Library.
+Robot Framework acceptance tests for RoboWCAG.
 """

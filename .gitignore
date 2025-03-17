@@ -4,3 +4,4 @@ playwright-log.txt
 *.png
 playwright-log*
 *.pyc
+*__pycache__

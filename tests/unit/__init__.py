@@ -1,3 +1,3 @@
 """
-Unit tests for the WCAG Test Library.
+Unit tests for the RoboWCAG.
 """

@@ -1,5 +1,5 @@
 """
-WCAG Test Library for Web Accessibility Testing
+RoboWCAG for Web Accessibility Testing
 
 This library provides tools for testing web content against the Web Content Accessibility
 Guidelines (WCAG) 2.1 standard. It is organized according to the four main principles:
@@ -25,7 +25,7 @@ from .version import __version__
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # Import principle modules to make them available from the library root
-# These will allow users to import from WCAGLibrary.perceivable, etc.
+# These will allow users to import from RoboWCAG.perceivable, etc.
 from . import perceivable
 from . import operable
 from . import understandable

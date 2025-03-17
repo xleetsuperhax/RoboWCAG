@@ -1,10 +1,10 @@
 *** Settings ***
-Documentation     Initial testing to get the tests up and running, will remove this later but this will act as the first hold.
+Documentation     Test for WCAG 2.1 Robust criteria (Guideline 1.1 - Operable)
 
 Library    Browser
 Library    RequestsLibrary
-Library    ../../src/WCAGLibrary/operable/keyboard_accessible.py
-Library    ../../src/WCAGLibrary/operable/navigable.py
+Library    ../../src/RoboWCAG/operable/keyboard_accessible.py
+Library    ../../src/RoboWCAG/operable/navigable.py
 
 *** Variables ***
 ${URL}=    https://ttbasics.com/4G_example.html
