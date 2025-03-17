@@ -19,7 +19,7 @@ pip install RoboWCAG
 Or install from the source:
 
 ```bash
-git clone https://github.com/yourusername/RoboWCAG.git
+git clone https://github.com/xleetsuperhax/RoboWCAG.git
 cd RoboWCAG
 pip install -e .
 ```
