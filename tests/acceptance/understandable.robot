@@ -12,6 +12,9 @@ ${URL}=    https://ttbasics.com/4G_example.html
 
 #IMPORTANT: Do not put quotation marks ("" or '' when defining the level (A or AA))
 ${COMPLIANCE_LEVEL}=    AAA
+${API_KEY}    your_claude_api_key_here
+
+*** Test Cases ***
 
 *** Test Cases ***
 Verify Readability Compliance
@@ -48,3 +51,19 @@ Generate Readability Compliance Report
     ${html}=    Get HTML Content    ${URL}
     ${report}=    Generate Readable Accessibility Compliance Report    ${html}    ${URL}    ${COMPLIANCE_LEVEL}
     Log    ${report}
+
+Test Language of Page
+    ${html}=    Get HTML Content    ${URL}
+    ${issues}=    Check Language of Page    ${html}    ${URL}    ${API_KEY}
+    Should Be Empty    ${issues}    Page should have proper language specified
+
+Test Unusual Words AAA Criterion
+    ${html}=    Get HTML Content    ${URL}
+    ${issues}=    Check Unusual Words    ${html}    ${URL}    ${API_KEY}
+    Log    ${issues}
+    Should Be Empty    ${issues}    Page should properly define unusual terms
+
+Test All Readability at AAA Level
+    ${html}=    Get HTML Content    ${URL}
+    ${compliance}=    Check Readable Accessibility Level AAA    ${html}    ${URL}    ${API_KEY}
+    Should Be True    ${compliance}[overall_pass]    Page should meet AAA readability requirements
