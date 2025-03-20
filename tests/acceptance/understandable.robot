@@ -14,7 +14,6 @@ ${URL}=    https://ttbasics.com/4G_example.html
 ${COMPLIANCE_LEVEL}=    AAA
 ${API_KEY}    your_claude_api_key_here
 
-*** Test Cases ***
 
 *** Test Cases ***
 Verify Readability Compliance
@@ -51,6 +50,10 @@ Generate Readability Compliance Report
     ${html}=    Get HTML Content    ${URL}
     ${report}=    Generate Readable Accessibility Compliance Report    ${html}    ${URL}    ${COMPLIANCE_LEVEL}
     Log    ${report}
+
+##               ##
+##    Readable   ##
+##               ##
 
 Test Language of Page
     ${html}=    Get HTML Content    ${URL}
