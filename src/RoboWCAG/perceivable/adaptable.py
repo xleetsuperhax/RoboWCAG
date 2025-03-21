@@ -44,7 +44,8 @@ except ImportError:
     logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
     logger = logging.getLogger(__name__)
 
-# Robot Framework keywords
+
+
 @keyword
 def analyze_adaptable_accessibility(html_content: str, url: str = "") -> Dict[str, List[Dict[str, Any]]]:
     """
