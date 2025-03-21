@@ -6,6 +6,10 @@ This module provides functionality to evaluate web content against the readabili
 success criteria defined in WCAG 2.1 Guideline 3.1, including:
 - 3.1.1: Language of Page (Level A)
 - 3.1.2: Language of Parts (Level AA)
+- 3.1.3: Unusual Words (Level AAA)
+- 3.1.4: Abbreviations (Level AAA)
+- 3.1.5: Reading Level (Level AAA)
+- 3.1.6: Pronunciation (Level AAA)
 
 It also provides Robot Framework keywords to test compliance at A, AA, and AAA levels.
 """
@@ -14,15 +18,18 @@ import re
 import logging
 import sys
 import os
+import json
+import requests
 from bs4 import BeautifulSoup
 from typing import Dict, List, Tuple, Optional, Any, Union, Set
 from robot.api.deco import keyword, not_keyword
 
-# Add parent directory to sys.path to import utility modules
+# Try importing the utility modules
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 try:
     from utils.attribute_validator import validate_lang_attribute
     from utils.wcag_logger import get_wcag_logger, WCAGCriteria
+    from utils.api_validator import validate_api_key, get_api_key, check_api_key
     
     # Set up WCAG logger
     logger = get_wcag_logger("readable", console_output=True)
@@ -30,23 +37,261 @@ except ImportError:
     # Fallback to basic logging if utils modules are not found
     logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
     logger = logging.getLogger(__name__)
+    
+    # Fallback implementations if API validator is not found
+    def validate_api_key(api_key, api_type="vision"):
+        if not api_key:
+            return False
+        return len(api_key) >= 8
+    
+    def get_api_key(api_type="vision"):
+        env_var_name = f"WCAG_{api_type.upper()}_API_KEY"
+        return os.environ.get(env_var_name)
+    
+    def check_api_key(api_key, api_type="vision"):
+        if not api_key:
+            logger.warning(f"No {api_type} API key provided.")
+            return False
+        if not validate_api_key(api_key, api_type):
+            logger.warning(f"Invalid {api_type} API key format.")
+            return False
+        return True
 
+
+
+# Robot Framework keywords - updated to include API key parameter
+@keyword
+def analyze_readable_accessibility(html_content: str, url: str = "", api_key: str = "") -> Dict[str, List[Dict[str, Any]]]:
+    """
+    Analyze readable accessibility of provided HTML content.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: Optional API key for Claude AI services
+        
+    Returns:
+        Dictionary with results for each WCAG 2.1 readable accessibility criterion
+    """
+    checker = ReadableChecker(html_content, url, api_key)
+    return checker.run_all_checks()
+
+@keyword
+def generate_readable_accessibility_report(html_content: str, url: str = "", api_key: str = "", include_html: bool = False) -> str:
+    """
+    Generate a human-readable readable accessibility report.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: Optional API key for Claude AI services
+        include_html: Whether to include HTML formatting in the report
+        
+    Returns:
+        Formatted report as string
+    """
+    checker = ReadableChecker(html_content, url, api_key)
+    return checker.generate_report(include_html)
+
+@keyword
+def check_readable_accessibility_level_a(html_content: str, url: str = "", api_key: str = "") -> Dict[str, bool]:
+    """
+    Check if the HTML content passes WCAG 2.1 Level A readable accessibility requirements.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: Optional API key for Claude AI services
+        
+    Returns:
+        Dictionary with test results for each criterion and overall pass/fail status
+    """
+    checker = ReadableChecker(html_content, url, api_key)
+    return checker.check_compliance_level('A')
+
+@keyword
+def check_readable_accessibility_level_aa(html_content: str, url: str = "", api_key: str = "") -> Dict[str, bool]:
+    """
+    Check if the HTML content passes WCAG 2.1 Level AA readable accessibility requirements.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: Optional API key for Claude AI services
+        
+    Returns:
+        Dictionary with test results for each criterion and overall pass/fail status
+    """
+    checker = ReadableChecker(html_content, url, api_key)
+    return checker.check_compliance_level('AA')
+
+@keyword
+def check_readable_accessibility_level_aaa(html_content: str, url: str = "", api_key: str = "") -> Dict[str, bool]:
+    """
+    Check if the HTML content passes WCAG 2.1 Level AAA readable accessibility requirements.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: Optional API key for Claude AI services
+        
+    Returns:
+        Dictionary with test results for each criterion and overall pass/fail status
+    """
+    checker = ReadableChecker(html_content, url, api_key)
+    return checker.check_compliance_level('AAA')
+
+@keyword
+def generate_readable_accessibility_compliance_report(html_content: str, url: str = "", api_key: str = "", level: str = "A") -> str:
+    """
+    Generate a compliance report for WCAG 2.1 readable accessibility at the specified level.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: Optional API key for Claude AI services
+        level: Compliance level to check ('A', 'AA', or 'AAA')
+        
+    Returns:
+        Formatted compliance report as string with:
+        - Overall compliance status
+        - Summary of results by criterion
+        - Detailed issues with WCAG references
+        - Recommendations for fixes
+    """
+    checker = ReadableChecker(html_content, url, api_key)
+    return checker.generate_compliance_report(level)
+
+# Individual criterion check keywords - new additions
+@keyword
+def check_unusual_words(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 3.1.3 Unusual Words (Level AAA)
+    A mechanism is available for identifying specific definitions of words or phrases 
+    used in an unusual or restricted way, including idioms and jargon.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: API key for Claude AI services
+        
+    Returns:
+        List of issues found
+    """
+    checker = ReadableChecker(html_content, url, api_key)
+    return checker.check_unusual_words()
+
+@keyword
+def check_abbreviations(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 3.1.4 Abbreviations (Level AAA)
+    A mechanism is available for identifying the expanded form or meaning of abbreviations.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: API key for Claude AI services
+        
+    Returns:
+        List of issues found
+    """
+    checker = ReadableChecker(html_content, url, api_key)
+    return checker.check_abbreviations()
+
+@keyword
+def check_reading_level(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 3.1.5 Reading Level (Level AAA)
+    When text requires reading ability more advanced than the lower secondary education level,
+    supplemental content or an alternative version is available.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: API key for Claude AI services
+        
+    Returns:
+        List of issues found
+    """
+    checker = ReadableChecker(html_content, url, api_key)
+    return checker.check_reading_level()
+
+@keyword
+def check_pronunciation(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 3.1.6 Pronunciation (Level AAA)
+    A mechanism is available for identifying specific pronunciation of words where
+    meaning is ambiguous without knowing the pronunciation.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: API key for Claude AI services
+        
+    Returns:
+        List of issues found
+    """
+    checker = ReadableChecker(html_content, url, api_key)
+    return checker.check_pronunciation()
+
+# Update existing criterion check keywords with API key parameter
+@keyword
+def check_language_of_page(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 3.1.1 Language of Page (Level A)
+    The default human language of each web page can be programmatically determined.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: Optional API key for Claude AI services
+        
+    Returns:
+        List of issues found
+    """
+    checker = ReadableChecker(html_content, url, api_key)
+    return checker.check_language_of_page()
+
+@keyword
+def check_language_of_parts(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 3.1.2 Language of Parts (Level AA)
+    The human language of each passage or phrase in the content can be programmatically determined.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: Optional API key for Claude AI services
+        
+    Returns:
+        List of issues found
+    """
+    checker = ReadableChecker(html_content, url, api_key)
+    return checker.check_language_of_parts()
 
 class ReadableChecker:
     """Analyzes web content for compliance with WCAG 2.1 readable requirements."""
     
-    def __init__(self, html_content: str = "", url: str = ""):
+    def __init__(self, html_content: str = "", url: str = "", api_key: str = ""):
         """
         Initialize the ReadableChecker.
         
         Args:
             html_content: HTML content to analyze
             url: URL of the web page (for reference)
+            api_key: Optional API key for Claude AI services
         """
         self.html_content = html_content
         self.url = url
         self.soup = BeautifulSoup(html_content, 'html.parser') if html_content else None
         self.issues = []
+        self.api_key = api_key
+        
+        # Claude API endpoint (placeholder - would be set to the actual endpoint)
+        self.claude_api_endpoint = "https://api.anthropic.com/v1/messages"
+        
+        # Cache for API responses to avoid duplicate calls
+        self.api_response_cache = {}
 
     def set_content(self, html_content: str, url: str = ""):
         """
@@ -60,6 +305,109 @@ class ReadableChecker:
         self.url = url if url else self.url
         self.soup = BeautifulSoup(html_content, 'html.parser')
         
+    def call_claude_api(self, prompt: str, criterion: str) -> Dict[str, Any]:
+        """
+        Call Claude API to analyze text content for accessibility issues.
+        
+        Args:
+            prompt: The prompt to send to Claude
+            criterion: The WCAG criterion being checked
+            
+        Returns:
+            JSON response from Claude or error information
+        """
+        # Check for API key
+        if not self.api_key:
+            return {
+                "error": "Missing API key",
+                "status": "error",
+                "message": "No API key provided for Claude API access"
+            }
+        
+        # Check cache first to avoid duplicate calls
+        cache_key = f"{criterion}:{hash(prompt)}"
+        if cache_key in self.api_response_cache:
+            return self.api_response_cache[cache_key]
+        
+        try:
+            # Set up the request headers
+            headers = {
+                "x-api-key": self.api_key,
+                "content-type": "application/json",
+                "anthropic-version": "2023-06-01"
+            }
+            
+            # Set up the request payload
+            payload = {
+                "model": "claude-3-opus-20240229",
+                "max_tokens": 1000,
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": prompt
+                    }
+                ],
+                "temperature": 0.0,
+                "response_format": {"type": "json_object"}
+            }
+            
+            # Make the request
+            response = requests.post(
+                self.claude_api_endpoint,
+                headers=headers,
+                json=payload
+            )
+            
+            # Check response status
+            if response.status_code == 200:
+                result = response.json()
+                # Extract the content from Claude's response
+                content = result.get("content", [{}])[0].get("text", "{}")
+                # Parse the JSON response
+                json_response = json.loads(content)
+                
+                # Cache the response
+                self.api_response_cache[cache_key] = json_response
+                return json_response
+            else:
+                return {
+                    "error": f"API request failed with status code {response.status_code}",
+                    "status": "error",
+                    "message": response.text
+                }
+                
+        except Exception as e:
+            logger.error(f"Error calling Claude API: {str(e)}")
+            return {
+                "error": str(e),
+                "status": "error",
+                "message": "Failed to call Claude API"
+            }
+
+    def prepare_text_for_analysis(self) -> str:
+        """
+        Extract and prepare text content from HTML for analysis.
+        
+        Returns:
+            Preprocessed text content
+        """
+        if not self.soup:
+            return ""
+            
+        # Extract text nodes from content-focused elements
+        paragraphs = [p.get_text().strip() for p in self.soup.find_all('p') if p.get_text().strip()]
+        headings = [h.get_text().strip() for h in self.soup.find_all(['h1', 'h2', 'h3', 'h4', 'h5', 'h6']) if h.get_text().strip()]
+        list_items = [li.get_text().strip() for li in self.soup.find_all('li') if li.get_text().strip()]
+        
+        # Combine text content
+        content = "\n\n".join(headings + paragraphs + list_items)
+        
+        # If content is too long, trim it to a reasonable size for API analysis
+        if len(content) > 10000:
+            content = content[:10000] + "...[content truncated due to length]"
+            
+        return content
+
     def check_language_of_page(self) -> List[Dict[str, Any]]:
         """
         Check SC 3.1.1 Language of Page (Level A)
@@ -232,9 +580,6 @@ class ReadableChecker:
         # Find multilingual content without language specification
         # This is a heuristic check that looks for text that might be in a different language
         
-        # Look for blocks of text with characteristics of specific languages
-        # This is very basic and prone to false positives, but might help identify areas for manual review
-        
         # Some examples of language-specific characters or patterns
         language_patterns = {
             'Spanish': r'[áéíóúüñ¿¡]',
@@ -280,6 +625,593 @@ class ReadableChecker:
                         break
         
         return issues
+
+    def check_unusual_words(self) -> List[Dict[str, Any]]:
+        """
+        Check SC 3.1.3 Unusual Words (Level AAA)
+        A mechanism is available for identifying specific definitions of words or phrases 
+        used in an unusual or restricted way, including idioms and jargon.
+        
+        Returns:
+            List of issues found
+        """
+        issues = []
+        
+        if not self.soup:
+            logger.warning("No HTML content provided to analyze")
+            return issues
+        
+        # Check for API key for Claude analysis
+        if not self.api_key:
+            issues.append({
+                'criterion': '3.1.3',
+                'criterion_name': 'Unusual Words',
+                'level': 'AAA',
+                'element_info': 'API Key Validation',
+                'issue': 'Missing API key for checking unusual words',
+                'recommendation': 'Set a valid API key for Claude'
+            })
+            return issues
+        
+        # First, do basic checks for glossary, definition list, etc.
+        has_glossary = bool(self.soup.select('dl, [role="definition"], .glossary, #glossary, [aria-label*="glossary"]'))
+        has_glossary_link = bool(self.soup.select('a[href*="glossary"], a:contains("glossary"), a:contains("definitions")'))
+        has_tooltips = bool(self.soup.select('[title], [aria-describedby], [data-tooltip], [class*="tooltip"]'))
+        has_definition_markup = bool(self.soup.select('dfn, abbr, details'))
+        
+        # Extract content to send to Claude API
+        content_text = self.prepare_text_for_analysis()
+        
+        if not content_text:
+            return issues
+        
+        # Prepare prompt for Claude
+        prompt = f"""
+        Analyze the following web content for WCAG 2.1 compliance with Success Criterion 3.1.3 Unusual Words (Level AAA).
+        
+        This criterion requires: "A mechanism is available for identifying specific definitions of words or phrases used in an unusual or restricted way, including idioms and jargon."
+        
+        Webpage content:
+        ```
+        {content_text}
+        ```
+        
+        Existing mechanisms found on the page:
+        - Glossary or definition list: {"Yes" if has_glossary else "No"}
+        - Link to glossary: {"Yes" if has_glossary_link else "No"}
+        - Tooltips or hover definitions: {"Yes" if has_tooltips else "No"}
+        - Definition markup (dfn, abbr, details): {"Yes" if has_definition_markup else "No"}
+        
+        Analyze the content and determine if:
+        1. The content contains unusual words, technical jargon, idioms, or phrases used in a restricted way
+        2. There is a proper mechanism for explaining these terms
+        
+        Your response must be a JSON object with the following structure:
+        {
+            "contains_unusual_words": true/false,
+            "unusual_terms_found": ["term1", "term2", ...],
+            "has_definition_mechanism": true/false, 
+            "existing_mechanisms": ["mechanism1", "mechanism2", ...],
+            "missing_mechanisms": ["needed_mechanism1", "needed_mechanism2", ...],
+            "passes_criterion": true/false,
+            "issues": ["issue1", "issue2", ...],
+            "recommendations": ["recommendation1", "recommendation2", ...]
+        }
+        """
+        
+        # Call Claude API
+        result = self.call_claude_api(prompt, "3.1.3")
+        
+        # Check for API error
+        if "error" in result:
+            issues.append({
+                'criterion': '3.1.3',
+                'criterion_name': 'Unusual Words',
+                'level': 'AAA',
+                'element_info': 'API Error',
+                'issue': f"Error analyzing unusual words: {result.get('message', 'API call failed')}",
+                'recommendation': 'Check API key and try again'
+            })
+            return issues
+        
+        # Process API response
+        try:
+            # Check if the criterion passes
+            if not result.get("passes_criterion", False):
+                # Get unusual terms
+                unusual_terms = result.get("unusual_terms_found", [])
+                unusual_terms_str = ", ".join(unusual_terms[:5]) + ("..." if len(unusual_terms) > 5 else "")
+                
+                # Get missing mechanisms
+                missing_mechanisms = result.get("missing_mechanisms", [])
+                missing_mechanisms_str = ", ".join(missing_mechanisms)
+                
+                # Convert API issues to our issue format
+                for api_issue in result.get("issues", []):
+                    issues.append({
+                        'criterion': '3.1.3',
+                        'criterion_name': 'Unusual Words',
+                        'level': 'AAA',
+                        'element_info': f'Unusual terms found: {unusual_terms_str}',
+                        'issue': api_issue,
+                        'recommendation': missing_mechanisms_str or 'Add a glossary, tooltips, or links to definitions for unusual terms'
+                    })
+                
+                # If no specific issues were returned, add a general one
+                if not issues:
+                    issues.append({
+                        'criterion': '3.1.3',
+                        'criterion_name': 'Unusual Words',
+                        'level': 'AAA',
+                        'element_info': f'Unusual terms found: {unusual_terms_str}',
+                        'issue': 'No mechanism found for identifying definitions of unusual words or phrases',
+                        'recommendation': 'Add a glossary, tooltips, <dfn> elements, or links to definitions for unusual terms'
+                    })
+                    
+        except Exception as e:
+            logger.error(f"Error processing API response for unusual words: {e}")
+            issues.append({
+                'criterion': '3.1.3',
+                'criterion_name': 'Unusual Words',
+                'level': 'AAA',
+                'element_info': 'API Response Error',
+                'issue': f'Error processing API response: {str(e)}',
+                'recommendation': 'Check API integration and try again'
+            })
+        
+        return issues
+
+    def check_abbreviations(self) -> List[Dict[str, Any]]:
+        """
+        Check SC 3.1.4 Abbreviations (Level AAA)
+        A mechanism for identifying the expanded form or meaning of abbreviations is available.
+        
+        Returns:
+            List of issues found
+        """
+        issues = []
+        
+        if not self.soup:
+            logger.warning("No HTML content provided to analyze")
+            return issues
+        
+        # Check for API key for Claude analysis
+        if not self.api_key:
+            issues.append({
+                'criterion': '3.1.4',
+                'criterion_name': 'Abbreviations',
+                'level': 'AAA',
+                'element_info': 'API Key Validation',
+                'issue': 'Missing API key for checking abbreviations',
+                'recommendation': 'Set a valid API key for Claude'
+            })
+            return issues
+        
+        # First, do basic checks for abbreviation markup
+        abbr_elements = self.soup.select('abbr[title]')
+        has_abbr_elements = bool(abbr_elements)
+        
+        has_abbr_list = bool(self.soup.select(
+            'dl:contains("Abbreviations"), dl:contains("Acronyms"), ' +
+            '[id*="abbreviations"], [id*="acronyms"], ' +
+            '[class*="abbreviations"], [class*="acronyms"]'
+        ))
+        
+        has_abbr_links = bool(self.soup.select(
+            'a[href*="abbreviations"], a[href*="acronyms"], ' +
+            'a:contains("abbreviations"), a:contains("acronyms")'
+        ))
+        
+        has_tooltips = bool(self.soup.select('[title], [aria-describedby], [data-tooltip], [class*="tooltip"]'))
+        
+        # Extract content to send to Claude API
+        content_text = self.prepare_text_for_analysis()
+        
+        if not content_text:
+            return issues
+        
+        # Prepare prompt for Claude
+        prompt = f"""
+        Analyze the following web content for WCAG 2.1 compliance with Success Criterion 3.1.4 Abbreviations (Level AAA).
+        
+        This criterion requires: "A mechanism for identifying the expanded form or meaning of abbreviations is available."
+        
+        Webpage content:
+        ```
+        {content_text}
+        ```
+        
+        Existing mechanisms found on the page:
+        - <abbr> elements with titles: {"Yes" if has_abbr_elements else "No"}
+        - List of abbreviations: {"Yes" if has_abbr_list else "No"}
+        - Links to abbreviation list: {"Yes" if has_abbr_links else "No"}
+        - Tooltips or descriptive elements: {"Yes" if has_tooltips else "No"}
+        
+        Analyze the content and determine if:
+        1. The content contains abbreviations or acronyms
+        2. There is a proper mechanism for explaining these abbreviations
+        
+        Your response must be a JSON object with the following structure:
+        {
+            "contains_abbreviations": true/false,
+            "abbreviations_found": ["abbr1", "abbr2", ...],
+            "has_expansion_mechanism": true/false, 
+            "existing_mechanisms": ["mechanism1", "mechanism2", ...],
+            "missing_mechanisms": ["needed_mechanism1", "needed_mechanism2", ...],
+            "passes_criterion": true/false,
+            "issues": ["issue1", "issue2", ...],
+            "recommendations": ["recommendation1", "recommendation2", ...]
+        }
+        """
+        
+        # Call Claude API
+        result = self.call_claude_api(prompt, "3.1.4")
+        
+        # Check for API error
+        if "error" in result:
+            issues.append({
+                'criterion': '3.1.4',
+                'criterion_name': 'Abbreviations',
+                'level': 'AAA',
+                'element_info': 'API Error',
+                'issue': f"Error analyzing abbreviations: {result.get('message', 'API call failed')}",
+                'recommendation': 'Check API key and try again'
+            })
+            return issues
+        
+        # Process API response
+        try:
+            # Check if the criterion passes
+            if not result.get("passes_criterion", False):
+                # Get abbreviations
+                abbreviations = result.get("abbreviations_found", [])
+                abbreviations_str = ", ".join(abbreviations[:5]) + ("..." if len(abbreviations) > 5 else "")
+                
+                # Get missing mechanisms
+                missing_mechanisms = result.get("missing_mechanisms", [])
+                missing_mechanisms_str = ", ".join(missing_mechanisms)
+                
+                # Convert API issues to our issue format
+                for api_issue in result.get("issues", []):
+                    issues.append({
+                        'criterion': '3.1.4',
+                        'criterion_name': 'Abbreviations',
+                        'level': 'AAA',
+                        'element_info': f'Abbreviations found: {abbreviations_str}',
+                        'issue': api_issue,
+                        'recommendation': missing_mechanisms_str or 'Use <abbr> elements with title attributes, provide a list of abbreviations, or use tooltips'
+                    })
+                
+                # If no specific issues were returned, add a general one
+                if not issues:
+                    issues.append({
+                        'criterion': '3.1.4',
+                        'criterion_name': 'Abbreviations',
+                        'level': 'AAA',
+                        'element_info': f'Abbreviations found: {abbreviations_str}',
+                        'issue': 'No mechanism found for identifying the expanded form of abbreviations',
+                        'recommendation': 'Use <abbr> elements with title attributes, provide a list of abbreviations, or use tooltips'
+                    })
+                    
+        except Exception as e:
+            logger.error(f"Error processing API response for abbreviations: {e}")
+            issues.append({
+                'criterion': '3.1.4',
+                'criterion_name': 'Abbreviations',
+                'level': 'AAA',
+                'element_info': 'API Response Error',
+                'issue': f'Error processing API response: {str(e)}',
+                'recommendation': 'Check API integration and try again'
+            })
+        
+        return issues
+
+    def check_reading_level(self) -> List[Dict[str, Any]]:
+        """
+        Check SC 3.1.5 Reading Level (Level AAA)
+        When text requires reading ability more advanced than the lower secondary education level,
+        supplemental content or an alternative version is available that does not require reading 
+        ability more advanced than the lower secondary education level.
+        
+        Returns:
+            List of issues found
+        """
+        issues = []
+        
+        if not self.soup:
+            logger.warning("No HTML content provided to analyze")
+            return issues
+        
+        # Check for API key for Claude analysis
+        if not self.api_key:
+            issues.append({
+                'criterion': '3.1.5',
+                'criterion_name': 'Reading Level',
+                'level': 'AAA',
+                'element_info': 'API Key Validation',
+                'issue': 'Missing API key for checking reading level',
+                'recommendation': 'Set a valid API key for Claude'
+            })
+            return issues
+        
+        # Check for alternative versions or simplified content
+        alt_version_indicators = [
+            'simple version', 'simplified version', 'easy read', 'easy-read',
+            'simple summary', 'summary', 'plain language', 'plain english'
+        ]
+        
+        has_alt_version = False
+        for indicator in alt_version_indicators:
+            if self.soup.find(string=re.compile(indicator, re.IGNORECASE)):
+                has_alt_version = True
+                break
+        
+        # Check for links to alternative versions
+        alt_links = []
+        for indicator in alt_version_indicators:
+            alt_links.extend(self.soup.select(f'a:contains("{indicator}")'))
+        has_alt_links = bool(alt_links)
+        
+        # Extract content to send to Claude API
+        content_text = self.prepare_text_for_analysis()
+        
+        if not content_text:
+            return issues
+        
+        # Prepare prompt for Claude
+        prompt = f"""
+        Analyze the following web content for WCAG 2.1 compliance with Success Criterion 3.1.5 Reading Level (Level AAA).
+        
+        This criterion requires: "When text requires reading ability more advanced than the lower secondary education level, supplemental content or an alternative version is available that does not require reading ability more advanced than the lower secondary education level."
+        
+        Lower secondary education level is generally understood to be around 7th-9th grade reading level (age 12-14).
+        
+        Webpage content:
+        ```
+        {content_text}
+        ```
+        
+        Existing alternative version indicators found on the page:
+        - Simple version/summary: {"Yes" if has_alt_version else "No"}
+        - Link to alternative version: {"Yes" if has_alt_links else "No"}
+        
+        Analyze the content and determine if:
+        1. The reading level exceeds lower secondary education level (above 9th grade)
+        2. If it does, whether supplemental content or an alternative version is available
+        
+        Include specific metrics in your analysis, like:
+        - Estimated grade level (Flesch-Kincaid or equivalent)
+        - Sentence complexity assessment
+        - Vocabulary difficulty assessment
+        
+        Your response must be a JSON object with the following structure:
+        {
+            "exceeds_lower_secondary_level": true/false,
+            "estimated_grade_level": number,
+            "reading_metrics": {
+                "sentence_complexity": "low/medium/high",
+                "vocabulary_difficulty": "low/medium/high",
+                "text_structure_complexity": "low/medium/high"
+            },
+            "has_alternative_version": true/false,
+            "alternative_versions_found": ["version1", "version2", ...],
+            "passes_criterion": true/false,
+            "issues": ["issue1", "issue2", ...],
+            "recommendations": ["recommendation1", "recommendation2", ...]
+        }
+        """
+        
+        # Call Claude API
+        result = self.call_claude_api(prompt, "3.1.5")
+        
+        # Check for API error
+        if "error" in result:
+            issues.append({
+                'criterion': '3.1.5',
+                'criterion_name': 'Reading Level',
+                'level': 'AAA',
+                'element_info': 'API Error',
+                'issue': f"Error analyzing reading level: {result.get('message', 'API call failed')}",
+                'recommendation': 'Check API key and try again'
+            })
+            return issues
+        
+        # Process API response
+        try:
+            # Check if the criterion passes
+            if not result.get("passes_criterion", False):
+                # Get reading level metrics
+                grade_level = result.get("estimated_grade_level", "unknown")
+                reading_metrics = result.get("reading_metrics", {})
+                sentence_complexity = reading_metrics.get("sentence_complexity", "unknown")
+                vocabulary_difficulty = reading_metrics.get("vocabulary_difficulty", "unknown")
+                
+                # Element info with reading metrics
+                element_info = f'Reading level: ~{grade_level} grade, Sentence complexity: {sentence_complexity}, Vocabulary: {vocabulary_difficulty}'
+                
+                # Convert API issues to our issue format
+                for api_issue in result.get("issues", []):
+                    issues.append({
+                        'criterion': '3.1.5',
+                        'criterion_name': 'Reading Level',
+                        'level': 'AAA',
+                        'element_info': element_info,
+                        'issue': api_issue,
+                        'recommendation': 'Provide a simplified version or supplementary content for complex text'
+                    })
+                
+                # If no specific issues were returned, add a general one
+                if not issues:
+                    issues.append({
+                        'criterion': '3.1.5',
+                        'criterion_name': 'Reading Level',
+                        'level': 'AAA',
+                        'element_info': element_info,
+                        'issue': 'Content requires advanced reading ability without alternative version',
+                        'recommendation': 'Provide a simplified version or supplementary content for complex text'
+                    })
+                    
+        except Exception as e:
+            logger.error(f"Error processing API response for reading level: {e}")
+            issues.append({
+                'criterion': '3.1.5',
+                'criterion_name': 'Reading Level',
+                'level': 'AAA',
+                'element_info': 'API Response Error',
+                'issue': f'Error processing API response: {str(e)}',
+                'recommendation': 'Check API integration and try again'
+            })
+        
+        return issues
+
+    def check_pronunciation(self) -> List[Dict[str, Any]]:
+        """
+        Check SC 3.1.6 Pronunciation (Level AAA)
+        A mechanism is available for identifying specific pronunciation of words where
+        meaning is ambiguous without knowing the pronunciation.
+        
+        Returns:
+            List of issues found
+        """
+        issues = []
+        
+        if not self.soup:
+            logger.warning("No HTML content provided to analyze")
+            return issues
+        
+        # Check for API key for Claude analysis
+        if not self.api_key:
+            issues.append({
+                'criterion': '3.1.6',
+                'criterion_name': 'Pronunciation',
+                'level': 'AAA',
+                'element_info': 'API Key Validation',
+                'issue': 'Missing API key for checking pronunciation',
+                'recommendation': 'Set a valid API key for Claude'
+            })
+            return issues
+        
+        # Check for pronunciation mechanisms
+        has_ruby = bool(self.soup.find_all('ruby'))  # Ruby annotations for East Asian languages
+        has_audio = bool(self.soup.find_all(['audio', 'a[href$=".mp3"]', 'a[href$=".wav"]', 'a[href$=".ogg"]']))
+        has_pronunciation_guide = bool(self.soup.find(string=re.compile(r'pronounced|pronunciation', re.IGNORECASE)))
+        
+        # Check for tooltips with pronunciation
+        tooltip_elements = self.soup.select('[title], [aria-describedby]')
+        has_pronunciation_tooltips = False
+        for elem in tooltip_elements:
+            title_text = elem.get('title', '')
+            if re.search(r'pronounced|pronunciation', title_text, re.IGNORECASE):
+                has_pronunciation_tooltips = True
+                break
+        
+        # Extract content to send to Claude API
+        content_text = self.prepare_text_for_analysis()
+        
+        if not content_text:
+            return issues
+        
+        # Prepare prompt for Claude
+        prompt = f"""
+        Analyze the following web content for WCAG 2.1 compliance with Success Criterion 3.1.6 Pronunciation (Level AAA).
+        
+        This criterion requires: "A mechanism is available for identifying specific pronunciation of words where meaning is ambiguous without knowing the pronunciation."
+        
+        This typically applies to:
+        - Homographs (words spelled the same but pronounced differently with different meanings)
+        - Words with unusual or non-intuitive pronunciation
+        - Proper names with non-standard pronunciation
+        - Technical terms with specific pronunciations
+        
+        Webpage content:
+        ```
+        {content_text}
+        ```
+        
+        Existing pronunciation mechanisms found on the page:
+        - Ruby annotations: {"Yes" if has_ruby else "No"}
+        - Audio elements or links: {"Yes" if has_audio else "No"}
+        - Pronunciation guide text: {"Yes" if has_pronunciation_guide else "No"}
+        - Tooltips with pronunciation: {"Yes" if has_pronunciation_tooltips else "No"}
+        
+        Analyze the content and determine if:
+        1. The content contains words where meaning is ambiguous without knowing the pronunciation
+        2. If it does, whether a mechanism is available for identifying the pronunciation
+        
+        Your response must be a JSON object with the following structure:
+        {
+            "contains_ambiguous_words": true/false,
+            "ambiguous_words_found": ["word1", "word2", ...],
+            "has_pronunciation_mechanism": true/false,
+            "existing_mechanisms": ["mechanism1", "mechanism2", ...],
+            "missing_mechanisms": ["needed_mechanism1", "needed_mechanism2", ...],
+            "passes_criterion": true/false,
+            "issues": ["issue1", "issue2", ...],
+            "recommendations": ["recommendation1", "recommendation2", ...]
+        }
+        """
+        
+        # Call Claude API
+        result = self.call_claude_api(prompt, "3.1.6")
+        
+        # Check for API error
+        if "error" in result:
+            issues.append({
+                'criterion': '3.1.6',
+                'criterion_name': 'Pronunciation',
+                'level': 'AAA',
+                'element_info': 'API Error',
+                'issue': f"Error analyzing pronunciation needs: {result.get('message', 'API call failed')}",
+                'recommendation': 'Check API key and try again'
+            })
+            return issues
+        
+        # Process API response
+        try:
+            # Check if the criterion passes
+            if not result.get("passes_criterion", False):
+                # Get ambiguous words
+                ambiguous_words = result.get("ambiguous_words_found", [])
+                ambiguous_words_str = ", ".join(ambiguous_words[:5]) + ("..." if len(ambiguous_words) > 5 else "")
+                
+                # Get missing mechanisms
+                missing_mechanisms = result.get("missing_mechanisms", [])
+                missing_mechanisms_str = ", ".join(missing_mechanisms)
+                
+                # Convert API issues to our issue format
+                for api_issue in result.get("issues", []):
+                    issues.append({
+                        'criterion': '3.1.6',
+                        'criterion_name': 'Pronunciation',
+                        'level': 'AAA',
+                        'element_info': f'Words with ambiguous pronunciation: {ambiguous_words_str}',
+                        'issue': api_issue,
+                        'recommendation': missing_mechanisms_str or 'Provide pronunciation guides, audio files, ruby annotations, or tooltips for words with ambiguous pronunciation'
+                    })
+                
+                # If no specific issues were returned, add a general one
+                if not issues:
+                    issues.append({
+                        'criterion': '3.1.6',
+                        'criterion_name': 'Pronunciation',
+                        'level': 'AAA',
+                        'element_info': f'Words with ambiguous pronunciation: {ambiguous_words_str}',
+                        'issue': 'No mechanism found for identifying specific pronunciation of potentially ambiguous words',
+                        'recommendation': 'Provide pronunciation guides, audio files, ruby annotations, or tooltips for words with ambiguous pronunciation'
+                    })
+                    
+        except Exception as e:
+            logger.error(f"Error processing API response for pronunciation: {e}")
+            issues.append({
+                'criterion': '3.1.6',
+                'criterion_name': 'Pronunciation',
+                'level': 'AAA',
+                'element_info': 'API Response Error',
+                'issue': f'Error processing API response: {str(e)}',
+                'recommendation': 'Check API integration and try again'
+            })
+        
+        return issues
     
     def run_all_checks(self) -> Dict[str, List[Dict[str, Any]]]:
         """
@@ -290,7 +1222,11 @@ class ReadableChecker:
         """
         results = {
             '3.1.1_Language_of_Page': self.check_language_of_page(),
-            '3.1.2_Language_of_Parts': self.check_language_of_parts()
+            '3.1.2_Language_of_Parts': self.check_language_of_parts(),
+            '3.1.3_Unusual_Words': self.check_unusual_words(),
+            '3.1.4_Abbreviations': self.check_abbreviations(),
+            '3.1.5_Reading_Level': self.check_reading_level(),
+            '3.1.6_Pronunciation': self.check_pronunciation()
         }
         return results
     
@@ -311,7 +1247,9 @@ class ReadableChecker:
         level_criteria = {
             'A': ['3.1.1_Language_of_Page'],
             'AA': ['3.1.1_Language_of_Page', '3.1.2_Language_of_Parts'],
-            'AAA': ['3.1.1_Language_of_Page', '3.1.2_Language_of_Parts']
+            'AAA': ['3.1.1_Language_of_Page', '3.1.2_Language_of_Parts', 
+                   '3.1.3_Unusual_Words', '3.1.4_Abbreviations', 
+                   '3.1.5_Reading_Level', '3.1.6_Pronunciation']
         }
         
         # Check compliance for each criterion at the specified level
@@ -411,7 +1349,11 @@ class ReadableChecker:
         # Define WCAG references for each criterion
         wcag_refs = {
             '3.1.1_Language_of_Page': "https://www.w3.org/WAI/WCAG21/Understanding/language-of-page.html",
-            '3.1.2_Language_of_Parts': "https://www.w3.org/WAI/WCAG21/Understanding/language-of-parts.html"
+            '3.1.2_Language_of_Parts': "https://www.w3.org/WAI/WCAG21/Understanding/language-of-parts.html",
+            '3.1.3_Unusual_Words': "https://www.w3.org/WAI/WCAG21/Understanding/unusual-words.html",
+            '3.1.4_Abbreviations': "https://www.w3.org/WAI/WCAG21/Understanding/abbreviations.html",
+            '3.1.5_Reading_Level': "https://www.w3.org/WAI/WCAG21/Understanding/reading-level.html",
+            '3.1.6_Pronunciation': "https://www.w3.org/WAI/WCAG21/Understanding/pronunciation.html"
         }
         
         # Define which levels are included based on the selected level
@@ -461,104 +1403,6 @@ class ReadableChecker:
             
         return report
 
-
-# Robot Framework keywords
-@keyword
-def analyze_readable_accessibility(html_content: str, url: str = "") -> Dict[str, List[Dict[str, Any]]]:
-    """
-    Analyze readable accessibility of provided HTML content.
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        
-    Returns:
-        Dictionary with results for each WCAG 2.1 readable accessibility criterion
-    """
-    checker = ReadableChecker(html_content, url)
-    return checker.run_all_checks()
-
-@keyword
-def generate_readable_accessibility_report(html_content: str, url: str = "", include_html: bool = False) -> str:
-    """
-    Generate a human-readable readable accessibility report.
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        include_html: Whether to include HTML formatting in the report
-        
-    Returns:
-        Formatted report as string
-    """
-    checker = ReadableChecker(html_content, url)
-    return checker.generate_report(include_html)
-
-@keyword
-def check_readable_accessibility_level_a(html_content: str, url: str = "") -> Dict[str, bool]:
-    """
-    Check if the HTML content passes WCAG 2.1 Level A readable accessibility requirements.
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        
-    Returns:
-        Dictionary with test results for each criterion and overall pass/fail status
-    """
-    checker = ReadableChecker(html_content, url)
-    return checker.check_compliance_level('A')
-
-@keyword
-def check_readable_accessibility_level_aa(html_content: str, url: str = "") -> Dict[str, bool]:
-    """
-    Check if the HTML content passes WCAG 2.1 Level AA readable accessibility requirements.
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        
-    Returns:
-        Dictionary with test results for each criterion and overall pass/fail status
-    """
-    checker = ReadableChecker(html_content, url)
-    return checker.check_compliance_level('AA')
-
-@keyword
-def check_readable_accessibility_level_aaa(html_content: str, url: str = "") -> Dict[str, bool]:
-    """
-    Check if the HTML content passes WCAG 2.1 Level AAA readable accessibility requirements.
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        
-    Returns:
-        Dictionary with test results for each criterion and overall pass/fail status
-    """
-    checker = ReadableChecker(html_content, url)
-    return checker.check_compliance_level('AAA')
-
-@keyword
-def generate_readable_accessibility_compliance_report(html_content: str, url: str = "", level: str = "A") -> str:
-    """
-    Generate a compliance report for WCAG 2.1 readable accessibility at the specified level.
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        level: Compliance level to check ('A', 'AA', or 'AAA')
-        
-    Returns:
-        Formatted compliance report as string with:
-        - Overall compliance status
-        - Summary of results by criterion
-        - Detailed issues with WCAG references
-        - Recommendations for fixes
-    """
-    checker = ReadableChecker(html_content, url)
-    return checker.generate_compliance_report(level)
-
 if __name__ == "__main__":
     import sys
     import argparse
@@ -570,6 +1414,9 @@ if __name__ == "__main__":
     parser.add_argument('--html', action='store_true', help='Generate HTML-formatted report')
     parser.add_argument('--level', choices=['A', 'AA', 'AAA'], default=None, 
                         help='Check compliance with specific WCAG level')
+    parser.add_argument('--api-key', help='API key for Claude AI services')
+    parser.add_argument('--criterion', choices=['3.1.1', '3.1.2', '3.1.3', '3.1.4', '3.1.5', '3.1.6'], 
+                       help='Check a specific criterion')
     
     args = parser.parse_args()
     
@@ -585,9 +1432,34 @@ if __name__ == "__main__":
                 html_content = f.read()
                 url = args.input
         
-        checker = ReadableChecker(html_content, url)
+        checker = ReadableChecker(html_content, url, args.api_key)
         
-        if args.level:
+        # Run specific criterion check if requested
+        if args.criterion:
+            criterion_methods = {
+                '3.1.1': checker.check_language_of_page,
+                '3.1.2': checker.check_language_of_parts,
+                '3.1.3': checker.check_unusual_words,
+                '3.1.4': checker.check_abbreviations,
+                '3.1.5': checker.check_reading_level,
+                '3.1.6': checker.check_pronunciation
+            }
+            
+            if args.criterion in criterion_methods:
+                issues = criterion_methods[args.criterion]()
+                report = f"WCAG 2.1 {args.criterion} Check Results\n"
+                report += "=" * len(report) + "\n\n"
+                
+                if issues:
+                    for idx, issue in enumerate(issues, 1):
+                        report += f"{idx}. Issue: {issue['issue']}\n"
+                        report += f"   Element: {issue['element_info']}\n"
+                        report += f"   Recommendation: {issue['recommendation']}\n\n"
+                else:
+                    report += "No issues found.\n"
+            else:
+                report = f"Unknown criterion: {args.criterion}"
+        elif args.level:
             report = checker.generate_compliance_report(args.level)
         else:
             report = checker.generate_report(args.html)
