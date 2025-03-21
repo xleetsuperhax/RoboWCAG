@@ -58,6 +58,217 @@ except ImportError:
         return True
 
 
+
+# Robot Framework keywords - updated to include API key parameter
+@keyword
+def analyze_readable_accessibility(html_content: str, url: str = "", api_key: str = "") -> Dict[str, List[Dict[str, Any]]]:
+    """
+    Analyze readable accessibility of provided HTML content.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: Optional API key for Claude AI services
+        
+    Returns:
+        Dictionary with results for each WCAG 2.1 readable accessibility criterion
+    """
+    checker = ReadableChecker(html_content, url, api_key)
+    return checker.run_all_checks()
+
+@keyword
+def generate_readable_accessibility_report(html_content: str, url: str = "", api_key: str = "", include_html: bool = False) -> str:
+    """
+    Generate a human-readable readable accessibility report.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: Optional API key for Claude AI services
+        include_html: Whether to include HTML formatting in the report
+        
+    Returns:
+        Formatted report as string
+    """
+    checker = ReadableChecker(html_content, url, api_key)
+    return checker.generate_report(include_html)
+
+@keyword
+def check_readable_accessibility_level_a(html_content: str, url: str = "", api_key: str = "") -> Dict[str, bool]:
+    """
+    Check if the HTML content passes WCAG 2.1 Level A readable accessibility requirements.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: Optional API key for Claude AI services
+        
+    Returns:
+        Dictionary with test results for each criterion and overall pass/fail status
+    """
+    checker = ReadableChecker(html_content, url, api_key)
+    return checker.check_compliance_level('A')
+
+@keyword
+def check_readable_accessibility_level_aa(html_content: str, url: str = "", api_key: str = "") -> Dict[str, bool]:
+    """
+    Check if the HTML content passes WCAG 2.1 Level AA readable accessibility requirements.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: Optional API key for Claude AI services
+        
+    Returns:
+        Dictionary with test results for each criterion and overall pass/fail status
+    """
+    checker = ReadableChecker(html_content, url, api_key)
+    return checker.check_compliance_level('AA')
+
+@keyword
+def check_readable_accessibility_level_aaa(html_content: str, url: str = "", api_key: str = "") -> Dict[str, bool]:
+    """
+    Check if the HTML content passes WCAG 2.1 Level AAA readable accessibility requirements.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: Optional API key for Claude AI services
+        
+    Returns:
+        Dictionary with test results for each criterion and overall pass/fail status
+    """
+    checker = ReadableChecker(html_content, url, api_key)
+    return checker.check_compliance_level('AAA')
+
+@keyword
+def generate_readable_accessibility_compliance_report(html_content: str, url: str = "", api_key: str = "", level: str = "A") -> str:
+    """
+    Generate a compliance report for WCAG 2.1 readable accessibility at the specified level.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: Optional API key for Claude AI services
+        level: Compliance level to check ('A', 'AA', or 'AAA')
+        
+    Returns:
+        Formatted compliance report as string with:
+        - Overall compliance status
+        - Summary of results by criterion
+        - Detailed issues with WCAG references
+        - Recommendations for fixes
+    """
+    checker = ReadableChecker(html_content, url, api_key)
+    return checker.generate_compliance_report(level)
+
+# Individual criterion check keywords - new additions
+@keyword
+def check_unusual_words(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 3.1.3 Unusual Words (Level AAA)
+    A mechanism is available for identifying specific definitions of words or phrases 
+    used in an unusual or restricted way, including idioms and jargon.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: API key for Claude AI services
+        
+    Returns:
+        List of issues found
+    """
+    checker = ReadableChecker(html_content, url, api_key)
+    return checker.check_unusual_words()
+
+@keyword
+def check_abbreviations(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 3.1.4 Abbreviations (Level AAA)
+    A mechanism is available for identifying the expanded form or meaning of abbreviations.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: API key for Claude AI services
+        
+    Returns:
+        List of issues found
+    """
+    checker = ReadableChecker(html_content, url, api_key)
+    return checker.check_abbreviations()
+
+@keyword
+def check_reading_level(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 3.1.5 Reading Level (Level AAA)
+    When text requires reading ability more advanced than the lower secondary education level,
+    supplemental content or an alternative version is available.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: API key for Claude AI services
+        
+    Returns:
+        List of issues found
+    """
+    checker = ReadableChecker(html_content, url, api_key)
+    return checker.check_reading_level()
+
+@keyword
+def check_pronunciation(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 3.1.6 Pronunciation (Level AAA)
+    A mechanism is available for identifying specific pronunciation of words where
+    meaning is ambiguous without knowing the pronunciation.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: API key for Claude AI services
+        
+    Returns:
+        List of issues found
+    """
+    checker = ReadableChecker(html_content, url, api_key)
+    return checker.check_pronunciation()
+
+# Update existing criterion check keywords with API key parameter
+@keyword
+def check_language_of_page(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 3.1.1 Language of Page (Level A)
+    The default human language of each web page can be programmatically determined.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: Optional API key for Claude AI services
+        
+    Returns:
+        List of issues found
+    """
+    checker = ReadableChecker(html_content, url, api_key)
+    return checker.check_language_of_page()
+
+@keyword
+def check_language_of_parts(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 3.1.2 Language of Parts (Level AA)
+    The human language of each passage or phrase in the content can be programmatically determined.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: Optional API key for Claude AI services
+        
+    Returns:
+        List of issues found
+    """
+    checker = ReadableChecker(html_content, url, api_key)
+    return checker.check_language_of_parts()
+
 class ReadableChecker:
     """Analyzes web content for compliance with WCAG 2.1 readable requirements."""
     
@@ -1191,217 +1402,6 @@ class ReadableChecker:
             report += "\nNo issues found for the criteria at this level (other than those requiring manual verification).\n"
             
         return report
-
-
-# Robot Framework keywords - updated to include API key parameter
-@keyword
-def analyze_readable_accessibility(html_content: str, url: str = "", api_key: str = "") -> Dict[str, List[Dict[str, Any]]]:
-    """
-    Analyze readable accessibility of provided HTML content.
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        api_key: Optional API key for Claude AI services
-        
-    Returns:
-        Dictionary with results for each WCAG 2.1 readable accessibility criterion
-    """
-    checker = ReadableChecker(html_content, url, api_key)
-    return checker.run_all_checks()
-
-@keyword
-def generate_readable_accessibility_report(html_content: str, url: str = "", api_key: str = "", include_html: bool = False) -> str:
-    """
-    Generate a human-readable readable accessibility report.
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        api_key: Optional API key for Claude AI services
-        include_html: Whether to include HTML formatting in the report
-        
-    Returns:
-        Formatted report as string
-    """
-    checker = ReadableChecker(html_content, url, api_key)
-    return checker.generate_report(include_html)
-
-@keyword
-def check_readable_accessibility_level_a(html_content: str, url: str = "", api_key: str = "") -> Dict[str, bool]:
-    """
-    Check if the HTML content passes WCAG 2.1 Level A readable accessibility requirements.
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        api_key: Optional API key for Claude AI services
-        
-    Returns:
-        Dictionary with test results for each criterion and overall pass/fail status
-    """
-    checker = ReadableChecker(html_content, url, api_key)
-    return checker.check_compliance_level('A')
-
-@keyword
-def check_readable_accessibility_level_aa(html_content: str, url: str = "", api_key: str = "") -> Dict[str, bool]:
-    """
-    Check if the HTML content passes WCAG 2.1 Level AA readable accessibility requirements.
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        api_key: Optional API key for Claude AI services
-        
-    Returns:
-        Dictionary with test results for each criterion and overall pass/fail status
-    """
-    checker = ReadableChecker(html_content, url, api_key)
-    return checker.check_compliance_level('AA')
-
-@keyword
-def check_readable_accessibility_level_aaa(html_content: str, url: str = "", api_key: str = "") -> Dict[str, bool]:
-    """
-    Check if the HTML content passes WCAG 2.1 Level AAA readable accessibility requirements.
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        api_key: Optional API key for Claude AI services
-        
-    Returns:
-        Dictionary with test results for each criterion and overall pass/fail status
-    """
-    checker = ReadableChecker(html_content, url, api_key)
-    return checker.check_compliance_level('AAA')
-
-@keyword
-def generate_readable_accessibility_compliance_report(html_content: str, url: str = "", api_key: str = "", level: str = "A") -> str:
-    """
-    Generate a compliance report for WCAG 2.1 readable accessibility at the specified level.
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        api_key: Optional API key for Claude AI services
-        level: Compliance level to check ('A', 'AA', or 'AAA')
-        
-    Returns:
-        Formatted compliance report as string with:
-        - Overall compliance status
-        - Summary of results by criterion
-        - Detailed issues with WCAG references
-        - Recommendations for fixes
-    """
-    checker = ReadableChecker(html_content, url, api_key)
-    return checker.generate_compliance_report(level)
-
-# Individual criterion check keywords - new additions
-@keyword
-def check_unusual_words(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
-    """
-    Check SC 3.1.3 Unusual Words (Level AAA)
-    A mechanism is available for identifying specific definitions of words or phrases 
-    used in an unusual or restricted way, including idioms and jargon.
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        api_key: API key for Claude AI services
-        
-    Returns:
-        List of issues found
-    """
-    checker = ReadableChecker(html_content, url, api_key)
-    return checker.check_unusual_words()
-
-@keyword
-def check_abbreviations(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
-    """
-    Check SC 3.1.4 Abbreviations (Level AAA)
-    A mechanism is available for identifying the expanded form or meaning of abbreviations.
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        api_key: API key for Claude AI services
-        
-    Returns:
-        List of issues found
-    """
-    checker = ReadableChecker(html_content, url, api_key)
-    return checker.check_abbreviations()
-
-@keyword
-def check_reading_level(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
-    """
-    Check SC 3.1.5 Reading Level (Level AAA)
-    When text requires reading ability more advanced than the lower secondary education level,
-    supplemental content or an alternative version is available.
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        api_key: API key for Claude AI services
-        
-    Returns:
-        List of issues found
-    """
-    checker = ReadableChecker(html_content, url, api_key)
-    return checker.check_reading_level()
-
-@keyword
-def check_pronunciation(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
-    """
-    Check SC 3.1.6 Pronunciation (Level AAA)
-    A mechanism is available for identifying specific pronunciation of words where
-    meaning is ambiguous without knowing the pronunciation.
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        api_key: API key for Claude AI services
-        
-    Returns:
-        List of issues found
-    """
-    checker = ReadableChecker(html_content, url, api_key)
-    return checker.check_pronunciation()
-
-# Update existing criterion check keywords with API key parameter
-@keyword
-def check_language_of_page(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
-    """
-    Check SC 3.1.1 Language of Page (Level A)
-    The default human language of each web page can be programmatically determined.
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        api_key: Optional API key for Claude AI services
-        
-    Returns:
-        List of issues found
-    """
-    checker = ReadableChecker(html_content, url, api_key)
-    return checker.check_language_of_page()
-
-@keyword
-def check_language_of_parts(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
-    """
-    Check SC 3.1.2 Language of Parts (Level AA)
-    The human language of each passage or phrase in the content can be programmatically determined.
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        api_key: Optional API key for Claude AI services
-        
-    Returns:
-        List of issues found
-    """
-    checker = ReadableChecker(html_content, url, api_key)
-    return checker.check_language_of_parts()
 
 if __name__ == "__main__":
     import sys
