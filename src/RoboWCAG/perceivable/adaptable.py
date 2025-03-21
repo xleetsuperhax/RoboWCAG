@@ -44,6 +44,204 @@ except ImportError:
     logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
     logger = logging.getLogger(__name__)
 
+# Robot Framework keywords
+@keyword
+def analyze_adaptable_accessibility(html_content: str, url: str = "") -> Dict[str, List[Dict[str, Any]]]:
+    """
+    Analyze adaptable accessibility of provided HTML content.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        Dictionary with results for each WCAG 2.1 adaptable accessibility criterion
+    """
+    checker = AdaptableChecker(html_content, url)
+    return checker.run_all_checks()
+
+@keyword
+def generate_adaptable_accessibility_report(html_content: str, url: str = "", include_html: bool = False) -> str:
+    """
+    Generate a human-readable adaptable accessibility report.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        include_html: Whether to include HTML formatting in the report
+        
+    Returns:
+        Formatted report as string
+    """
+    checker = AdaptableChecker(html_content, url)
+    return checker.generate_report(include_html)
+
+@keyword
+def check_adaptable_accessibility_level_a(html_content: str, url: str = "") -> Dict[str, bool]:
+    """
+    Check if the HTML content passes WCAG 2.1 Level A adaptable accessibility requirements.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        Dictionary with test results for each criterion and overall pass/fail status
+    """
+    checker = AdaptableChecker(html_content, url)
+    return checker.check_compliance_level('A')
+
+@keyword
+def check_adaptable_accessibility_level_aa(html_content: str, url: str = "") -> Dict[str, bool]:
+    """
+    Check if the HTML content passes WCAG 2.1 Level AA adaptable accessibility requirements.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        Dictionary with test results for each criterion and overall pass/fail status
+    """
+    checker = AdaptableChecker(html_content, url)
+    return checker.check_compliance_level('AA')
+
+@keyword
+def check_adaptable_accessibility_level_aaa(html_content: str, url: str = "") -> Dict[str, bool]:
+    """
+    Check if the HTML content passes WCAG 2.1 Level AAA adaptable accessibility requirements.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        Dictionary with test results for each criterion and overall pass/fail status
+    """
+    checker = AdaptableChecker(html_content, url)
+    return checker.check_compliance_level('AAA')
+
+@keyword
+def generate_adaptable_accessibility_compliance_report(html_content: str, url: str = "", level: str = "A") -> str:
+    """
+    Generate a compliance report for WCAG 2.1 adaptable accessibility at the specified level.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        level: Compliance level to check ('A', 'AA', or 'AAA')
+        
+    Returns:
+        Formatted compliance report as string with:
+        - Overall compliance status
+        - Summary of results by criterion
+        - Detailed issues with WCAG references
+        - Recommendations for fixes
+    """
+    checker = AdaptableChecker(html_content, url)
+    return checker.generate_compliance_report(level)
+
+@keyword
+def check_info_and_relationships(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 1.3.1 Info and Relationships (Level A)
+    Information, structure, and relationships conveyed through presentation
+    can be programmatically determined or are available in text.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        List of issues found
+    """
+    checker = AdaptableChecker(html_content, url)
+    return checker.check_info_and_relationships()
+
+@keyword
+def check_meaningful_sequence(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 1.3.2 Meaningful Sequence (Level A)
+    When the sequence in which content is presented affects its meaning,
+    a correct reading sequence can be programmatically determined.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        List of issues found
+    """
+    checker = AdaptableChecker(html_content, url)
+    return checker.check_meaningful_sequence()
+
+@keyword
+def check_sensory_characteristics(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 1.3.3 Sensory Characteristics (Level A)
+    Instructions for understanding and operating content do not rely solely on sensory
+    characteristics such as shape, color, size, visual location, orientation, or sound.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        List of issues found
+    """
+    checker = AdaptableChecker(html_content, url)
+    return checker.check_sensory_characteristics()
+
+@keyword
+def check_orientation(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 1.3.4 Orientation (Level AA)
+    Content does not restrict its view and operation to a single display orientation,
+    such as portrait or landscape, unless a specific display orientation is essential.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        List of issues found
+    """
+    checker = AdaptableChecker(html_content, url)
+    return checker.check_orientation()
+
+@keyword
+def check_identify_input_purpose(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 1.3.5 Identify Input Purpose (Level AA)
+    The purpose of each input field collecting information about the user
+    can be programmatically determined.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        List of issues found
+    """
+    checker = AdaptableChecker(html_content, url)
+    return checker.check_identify_input_purpose()
+
+@keyword
+def check_identify_purpose(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 1.3.6 Identify Purpose (Level AAA)
+    The purpose of user interface components, icons, and regions
+    can be programmatically determined.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        List of issues found
+    """
+    checker = AdaptableChecker(html_content, url)
+    return checker.check_identify_purpose()
 
 class AdaptableChecker:
     """Analyzes web content for compliance with WCAG 2.1 adaptable requirements."""
@@ -920,104 +1118,6 @@ class AdaptableChecker:
             report += "Note: Several criteria in the Adaptable guideline require manual testing to fully verify compliance.\n"
             
         return report
-
-
-# Robot Framework keywords
-@keyword
-def analyze_adaptable_accessibility(html_content: str, url: str = "") -> Dict[str, List[Dict[str, Any]]]:
-    """
-    Analyze adaptable accessibility of provided HTML content.
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        
-    Returns:
-        Dictionary with results for each WCAG 2.1 adaptable accessibility criterion
-    """
-    checker = AdaptableChecker(html_content, url)
-    return checker.run_all_checks()
-
-@keyword
-def generate_adaptable_accessibility_report(html_content: str, url: str = "", include_html: bool = False) -> str:
-    """
-    Generate a human-readable adaptable accessibility report.
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        include_html: Whether to include HTML formatting in the report
-        
-    Returns:
-        Formatted report as string
-    """
-    checker = AdaptableChecker(html_content, url)
-    return checker.generate_report(include_html)
-
-@keyword
-def check_adaptable_accessibility_level_a(html_content: str, url: str = "") -> Dict[str, bool]:
-    """
-    Check if the HTML content passes WCAG 2.1 Level A adaptable accessibility requirements.
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        
-    Returns:
-        Dictionary with test results for each criterion and overall pass/fail status
-    """
-    checker = AdaptableChecker(html_content, url)
-    return checker.check_compliance_level('A')
-
-@keyword
-def check_adaptable_accessibility_level_aa(html_content: str, url: str = "") -> Dict[str, bool]:
-    """
-    Check if the HTML content passes WCAG 2.1 Level AA adaptable accessibility requirements.
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        
-    Returns:
-        Dictionary with test results for each criterion and overall pass/fail status
-    """
-    checker = AdaptableChecker(html_content, url)
-    return checker.check_compliance_level('AA')
-
-@keyword
-def check_adaptable_accessibility_level_aaa(html_content: str, url: str = "") -> Dict[str, bool]:
-    """
-    Check if the HTML content passes WCAG 2.1 Level AAA adaptable accessibility requirements.
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        
-    Returns:
-        Dictionary with test results for each criterion and overall pass/fail status
-    """
-    checker = AdaptableChecker(html_content, url)
-    return checker.check_compliance_level('AAA')
-
-@keyword
-def generate_adaptable_accessibility_compliance_report(html_content: str, url: str = "", level: str = "A") -> str:
-    """
-    Generate a compliance report for WCAG 2.1 adaptable accessibility at the specified level.
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        level: Compliance level to check ('A', 'AA', or 'AAA')
-        
-    Returns:
-        Formatted compliance report as string with:
-        - Overall compliance status
-        - Summary of results by criterion
-        - Detailed issues with WCAG references
-        - Recommendations for fixes
-    """
-    checker = AdaptableChecker(html_content, url)
-    return checker.generate_compliance_report(level)
 
 if __name__ == "__main__":
     import sys
