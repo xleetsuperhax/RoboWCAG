@@ -23,14 +23,14 @@ import requests
 from bs4 import BeautifulSoup
 from typing import Dict, List, Tuple, Optional, Any, Union, Set
 from robot.api.deco import keyword, not_keyword
-from utils.html_extractor import extract_and_parse, get_current_page_html
+from RoboWCAG.utils.html_extractor import extract_and_parse, get_current_page_html
 
 # Try importing the utility modules
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 try:
-    from utils.attribute_validator import validate_lang_attribute
-    from utils.wcag_logger import get_wcag_logger, WCAGCriteria
-    from utils.api_validator import validate_api_key, get_api_key, check_api_key
+    from RoboWCAG.utils.attribute_validator import validate_lang_attribute
+    from RoboWCAG.utils.wcag_logger import get_wcag_logger, WCAGCriteria
+    from RoboWCAG.utils.api_validator import validate_api_key, get_api_key, check_api_key
     
     # Set up WCAG logger
     logger = get_wcag_logger("readable", console_output=True)

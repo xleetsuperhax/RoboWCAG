@@ -25,7 +25,7 @@ from typing import Dict, List, Tuple, Optional, Any, Union
 from robot.api.deco import keyword, not_keyword
 
 # Import HTML extraction utilities
-from utils.html_extractor import extract_and_parse, get_current_page_html
+from RoboWCAG.utils.html_extractor import extract_and_parse, get_current_page_html
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')

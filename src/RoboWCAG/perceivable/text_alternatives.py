@@ -15,7 +15,7 @@ import logging
 from bs4 import BeautifulSoup, Tag
 from typing import Dict, List, Tuple, Optional, Any, Union
 from robot.api.deco import keyword, not_keyword
-from utils.html_extractor import extract_and_parse, get_current_page_html
+from RoboWCAG.utils.html_extractor import extract_and_parse, get_current_page_html
 
 # Import helper modules
 try:
@@ -28,9 +28,9 @@ except ImportError:
     import os
     sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     try:
-        from utils.element_finder import find_images, find_iframes
-        from utils.attribute_validator import validate_alt_text, validate_iframe_title
-        from utils.wcag_logger import get_wcag_logger, WCAGCriteria
+        from RoboWCAG.utils.element_finder import find_images, find_iframes
+        from RoboWCAG.utils.attribute_validator import validate_alt_text, validate_iframe_title
+        from RoboWCAG.utils.wcag_logger import get_wcag_logger, WCAGCriteria
     except ImportError:
         # Fallback for direct testing
         logging.warning("Could not import helper modules. Running with limited functionality.")

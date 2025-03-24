@@ -18,20 +18,20 @@ import os
 from bs4 import BeautifulSoup
 from typing import Dict, List, Tuple, Optional, Any, Union, Set
 from robot.api.deco import keyword, not_keyword
-from utils.html_extractor import extract_and_parse, get_current_page_html
+from RoboWCAG.utils.html_extractor import extract_and_parse, get_current_page_html
 
 # Add parent directory to sys.path to import utility modules
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 try:
-    from utils.element_finder import (
+    from RoboWCAG.utils.element_finder import (
         find_interactive_elements, find_form_controls, 
         find_elements_with_attribute
     )
-    from utils.attribute_validator import (
+    from RoboWCAG.utils.attribute_validator import (
         validate_aria_attributes, validate_id_attribute,
         validate_role_attribute
     )
-    from utils.wcag_logger import get_wcag_logger, WCAGCriteria
+    from RoboWCAG.utils.wcag_logger import get_wcag_logger, WCAGCriteria
     
     # Set up WCAG logger
     logger = get_wcag_logger("compatible", console_output=True)

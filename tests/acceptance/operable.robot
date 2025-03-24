@@ -1,9 +1,9 @@
 *** Settings ***
-Documentation     Test for WCAG 2.1 Operable criteria (Guideline 2.1 - Keyboard Accessible and 2.4 - Navigable)
+Documentation     Test for WCAG 2.1 Operable criteria
 
 Library    Browser
-Library    ../../src/RoboWCAG/operable/keyboard_accessible.py
-Library    ../../src/RoboWCAG/operable/navigable.py
+Library    RoboWCAG.operable.keyboard_accessible
+Library    RoboWCAG.operable.navigable
 
 *** Variables ***
 ${URL}=    https://ttbasics.com/4G_example.html
@@ -29,23 +29,23 @@ Verify Navigation Compliance
 
 # Specific Keyboard Criteria Tests
 Test Keyboard Operability
-    ${issues}=    Check Keyboard Operable    source=${URL}
+    ${issues}=    Check2_1_1_KeyboardOperable    source=${URL}
     Log    ${issues}
     Should Be Empty    ${issues}    Keyboard operability issues found
 
 Test No Keyboard Trap
-    ${issues}=    Check No Keyboard Trap    source=${URL}
+    ${issues}=    Check2_1_2_KeyboardTrap    source=${URL}
     Log    ${issues}
     Should Be Empty    ${issues}    Keyboard trap issues found
 
 # Specific Navigation Criteria Tests
 Test Page Title
-    ${issues}=    Check Page Titled    source=${URL}
+    ${issues}=    Check2_4_2_PageTitle    source=${URL}
     Log    ${issues}
     Should Be Empty    ${issues}    Page title issues found
 
 Test Focus Order
-    ${issues}=    Check Focus Order    source=${URL}
+    ${issues}=    Check2_4_3_FocusOrder    source=${URL}
     Log    ${issues}    
     Should Be Empty    ${issues}    Focus order issues found
     
@@ -55,22 +55,22 @@ Test Focus Order
 ##                           ##
 
 Test Keyboard Level A Compliance
-    ${compliance}=    Check Keyboard Accessibility Level A    source=${URL}
+    ${compliance}=    VerifyGuideline2_1_ComplianceA    source=${URL}
     Log    ${compliance}
     Should Be True    ${compliance}[overall_pass]
 
 Test Keyboard Level AA Compliance
-    ${compliance}=    Check Keyboard Accessibility Level AA    source=${URL}
+    ${compliance}=    VerifyGuideline2_1_ComplianceAA    source=${URL}
     Log    ${compliance}
     Should Be True    ${compliance}[overall_pass]
 
 Test Keyboard Level AAA Compliance
-    ${compliance}=    Check Keyboard Accessibility Level AAA    source=${URL}
+    ${compliance}=    VerifyGuideline2_1_ComplianceAAA    source=${URL}
     Log    ${compliance}
     Should Be True    ${compliance}[overall_pass]
 
 Generate Keyboard Compliance Report
-    ${report}=    Generate Keyboard Accessibility Compliance Report    source=${URL}    level=${COMPLIANCE_LEVEL}
+    ${report}=    Generate2_1_ComplianceReport    source=${URL}    level=${COMPLIANCE_LEVEL}
     Log    ${report}
 
 ##                 ##
@@ -78,20 +78,20 @@ Generate Keyboard Compliance Report
 ##                 ##
 
 Test Navigation Level A Compliance
-    ${compliance}=    Check Navigable Accessibility Level A    source=${URL}
+    ${compliance}=    VerifyGuideline2_4_ComplianceA    source=${URL}
     Log    ${compliance}
     Should Be True    ${compliance}[overall_pass]
 
 Test Navigation Level AA Compliance
-    ${compliance}=    Check Navigable Accessibility Level AA    source=${URL}
+    ${compliance}=    VerifyGuideline2_4_ComplianceAA    source=${URL}
     Log    ${compliance}
     Should Be True    ${compliance}[overall_pass]
 
 Test Navigation Level AAA Compliance
-    ${compliance}=    Check Navigable Accessibility Level AAA    source=${URL}
+    ${compliance}=    VerifyGuideline2_4_ComplianceAAA    source=${URL}
     Log    ${compliance}
     Should Be True    ${compliance}[overall_pass]
 
 Generate Navigation Compliance Report
-    ${report}=    Generate Navigable Accessibility Compliance Report    source=${URL}    level=${COMPLIANCE_LEVEL}
+    ${report}=    Generate2_4_ComplianceReport    source=${URL}    level=${COMPLIANCE_LEVEL}
     Log    ${report}

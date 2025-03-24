@@ -23,7 +23,7 @@ from typing import Dict, List, Tuple, Optional, Any, Union, Set
 from robot.api.deco import keyword, not_keyword
 
 # Import HTML extraction utilities
-from utils.html_extractor import extract_and_parse, get_current_page_html
+from RoboWCAG.utils.html_extractor import extract_and_parse, get_current_page_html
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
@@ -31,14 +31,14 @@ logger = logging.getLogger(__name__)
 
 # Try to import utility modules
 try:
-    from utils.element_finder import (
+    from RoboWCAG.utils.element_finder import (
         find_structure_elements, find_form_controls, find_headings, 
         find_tables, find_landmarks
     )
-    from utils.attribute_validator import (
+    from RoboWCAG.utils.attribute_validator import (
         validate_form_labels, validate_table_structure
     )
-    from utils.wcag_logger import get_wcag_logger, WCAGCriteria
+    from RoboWCAG.utils.wcag_logger import get_wcag_logger, WCAGCriteria
     
     # Set up WCAG logger
     logger = get_wcag_logger("adaptable", console_output=True)

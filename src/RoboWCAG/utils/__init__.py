@@ -7,16 +7,17 @@ standardized logging.
 """
 
 try:
-    from . import element_finder
-    from . import attribute_validator
-    from . import wcag_logger
-    
-    # Define available modules for documentation
+    from .html_extractor import extract_html, extract_and_parse, get_current_page_html
+    from .element_finder import find_interactive_elements, find_form_controls, find_images
+    from .attribute_validator import validate_alt_text, validate_lang_attribute
+    from .wcag_logger import get_wcag_logger, WCAGCriteria
+
     __all__ = [
-        'element_finder',
-        'attribute_validator',
-        'wcag_logger'
-    ]
+        'extract_html', 'extract_and_parse', 'get_current_page_html',
+        'find_interactive_elements', 'find_form_controls', 'find_images',
+        'validate_alt_text', 'validate_lang_attribute',
+        'get_wcag_logger', 'WCAGCriteria'
+]
 except ImportError as e:
     # Handle case where not all modules are implemented yet
     import warnings
