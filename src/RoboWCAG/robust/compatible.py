@@ -18,6 +18,7 @@ import os
 from bs4 import BeautifulSoup
 from typing import Dict, List, Tuple, Optional, Any, Union, Set
 from robot.api.deco import keyword, not_keyword
+from utils.html_extractor import extract_and_parse, get_current_page_html
 
 # Add parent directory to sys.path to import utility modules
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -40,7 +41,7 @@ except ImportError:
     logger = logging.getLogger(__name__)
 
 @keyword
-def check_parsing(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+def check_parsing(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 4.1.1 Parsing (Level A)
     In content implemented using markup languages, elements have complete start and end tags,
@@ -48,17 +49,34 @@ def check_parsing(html_content: str, url: str = "") -> List[Dict[str, Any]]:
     attributes, and any IDs are unique, except where the specifications allow these features.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         List of issues found
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = CompatibilityChecker(html_content, url)
     return checker.check_parsing()
 
 @keyword
-def check_name_role_value(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+def check_name_role_value(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 4.1.2 Name, Role, Value (Level A)
     For all user interface components, the name and role can be programmatically determined;
@@ -66,17 +84,34 @@ def check_name_role_value(html_content: str, url: str = "") -> List[Dict[str, An
     to these items is available to user agents, including assistive technologies.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         List of issues found
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = CompatibilityChecker(html_content, url)
     return checker.check_name_role_value()
 
 @keyword
-def check_status_messages(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+def check_status_messages(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 4.1.3 Status Messages (Level AA)
     In content implemented using markup languages, status messages can be programmatically
@@ -84,53 +119,105 @@ def check_status_messages(html_content: str, url: str = "") -> List[Dict[str, An
     by assistive technologies without receiving focus.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         List of issues found
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = CompatibilityChecker(html_content, url)
     return checker.check_status_messages()
 
 @keyword("Check Compatibility Level A")
-def check_compatibility_level_a(html_content: str, url: str = "") -> Dict[str, bool]:
+def check_compatibility_level_a(source=None, html_content: str = "", url: str = "") -> Dict[str, bool]:
     """
     Check if the HTML content passes WCAG 2.1 Level A compatibility requirements.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         Dictionary with test results for each criterion and overall pass/fail status
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return {'error': extraction_result['message'], 'overall_pass': False}
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = CompatibilityChecker(html_content, url)
     return checker.check_compliance_level('A')
 
 @keyword("Check Compatibility Level AA")
-def check_compatibility_level_aa(html_content: str, url: str = "") -> Dict[str, bool]:
+def check_compatibility_level_aa(source=None, html_content: str = "", url: str = "") -> Dict[str, bool]:
     """
     Check if the HTML content passes WCAG 2.1 Level AA compatibility requirements.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         Dictionary with test results for each criterion and overall pass/fail status
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return {'error': extraction_result['message'], 'overall_pass': False}
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = CompatibilityChecker(html_content, url)
     return checker.check_compliance_level('AA')
 
 @keyword("Generate Compatibility Compliance Report")
-def generate_compatibility_compliance_report(html_content: str, url: str = "", level: str = "A") -> str:
+def generate_compatibility_compliance_report(source=None, html_content: str = "", url: str = "", level: str = "A") -> str:
     """
     Generate a compliance report for WCAG 2.1 compatibility at the specified level.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         level: Compliance level to check ('A' or 'AA')
         
     Returns:
@@ -140,8 +227,25 @@ def generate_compatibility_compliance_report(html_content: str, url: str = "", l
         - Detailed issues with WCAG references
         - Recommendations for fixes
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return f"Error: {extraction_result['message']}"
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = CompatibilityChecker(html_content, url)
-    return checker.generate_compliance_report(level)    # Main analysis and reporting methods
+    return checker.generate_compliance_report(level)
+
 
 class CompatibilityChecker:
     """Analyzes web content for compliance with WCAG 2.1 compatibility requirements."""
@@ -840,14 +944,12 @@ class CompatibilityChecker:
         
         return required_attributes.get(role, [])
 
-# Main execution block for command-line usage
 if __name__ == "__main__":
     import sys
     import argparse
     
     parser = argparse.ArgumentParser(description='Analyze compatibility of HTML content.')
-    parser.add_argument('input', help='HTML file to analyze or URL (if --fetch is specified)')
-    parser.add_argument('--fetch', action='store_true', help='Fetch HTML from URL instead of reading local file')
+    parser.add_argument('input', help='HTML file to analyze, URL, or "current" to use the current page')
     parser.add_argument('--output', help='Output file for report (defaults to stdout)')
     parser.add_argument('--html', action='store_true', help='Generate HTML-formatted report')
     parser.add_argument('--level', choices=['A', 'AA'], default=None, 
@@ -856,23 +958,20 @@ if __name__ == "__main__":
     args = parser.parse_args()
     
     try:
-        if args.fetch:
-            import requests
-            url = args.input
-            response = requests.get(url)
-            response.raise_for_status()
-            html_content = response.text
-        else:
-            with open(args.input, 'r', encoding='utf-8') as f:
-                html_content = f.read()
-                url = args.input
-        
-        checker = CompatibilityChecker(html_content, url)
-        
+        source = args.input
+        if source.lower() == 'current':
+            source = None  # Will use get_current_page_html()
+            
         if args.level:
-            report = checker.generate_compliance_report(args.level)
+            report = generate_compatibility_compliance_report(source=source, level=args.level)
         else:
-            report = checker.generate_report(args.html)
+            checker = CompatibilityChecker()
+            result = extract_and_parse(source)
+            if result['status'] == 'error':
+                report = f"Error: {result['message']}"
+            else:
+                checker.set_content(result['html'], result['url'])
+                report = checker.generate_report(args.html)
         
         if args.output:
             with open(args.output, 'w', encoding='utf-8') as f:
@@ -882,4 +981,4 @@ if __name__ == "__main__":
             
     except Exception as e:
         logger.error(f"Error: {e}")
-        sys.exit(1)# Robot Framework keywords
+        sys.exit(1)

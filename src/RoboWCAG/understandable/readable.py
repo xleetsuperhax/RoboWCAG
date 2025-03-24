@@ -23,6 +23,7 @@ import requests
 from bs4 import BeautifulSoup
 from typing import Dict, List, Tuple, Optional, Any, Union, Set
 from robot.api.deco import keyword, not_keyword
+from utils.html_extractor import extract_and_parse, get_current_page_html
 
 # Try importing the utility modules
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -57,211 +58,411 @@ except ImportError:
             return False
         return True
 
+
 @keyword
-def analyze_readable_accessibility(html_content: str, url: str = "", api_key: str = "") -> Dict[str, List[Dict[str, Any]]]:
+def analyze_readable_accessibility(source=None, html_content: str = "", url: str = "", api_key: str = "") -> Dict[str, List[Dict[str, Any]]]:
     """
     Analyze readable accessibility of provided HTML content.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         api_key: Optional API key for Claude AI services
         
     Returns:
         Dictionary with results for each WCAG 2.1 readable accessibility criterion
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return {'error': extraction_result['message']}
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = ReadableChecker(html_content, url, api_key)
     return checker.run_all_checks()
 
 @keyword
-def generate_readable_accessibility_report(html_content: str, url: str = "", api_key: str = "", include_html: bool = False) -> str:
+def generate_readable_accessibility_report(source=None, html_content: str = "", url: str = "", api_key: str = "", include_html: bool = False) -> str:
     """
     Generate a human-readable readable accessibility report.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         api_key: Optional API key for Claude AI services
         include_html: Whether to include HTML formatting in the report
         
     Returns:
         Formatted report as string
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return f"Error: {extraction_result['message']}"
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = ReadableChecker(html_content, url, api_key)
     return checker.generate_report(include_html)
 
 @keyword
-def check_readable_accessibility_level_a(html_content: str, url: str = "", api_key: str = "") -> Dict[str, bool]:
+def check_readable_accessibility_level_a(source=None, html_content: str = "", url: str = "", api_key: str = "") -> Dict[str, bool]:
     """
     Check if the HTML content passes WCAG 2.1 Level A readable accessibility requirements.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         api_key: Optional API key for Claude AI services
         
     Returns:
         Dictionary with test results for each criterion and overall pass/fail status
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return {'error': extraction_result['message'], 'overall_pass': False}
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = ReadableChecker(html_content, url, api_key)
     return checker.check_compliance_level('A')
 
 @keyword
-def check_readable_accessibility_level_aa(html_content: str, url: str = "", api_key: str = "") -> Dict[str, bool]:
+def check_readable_accessibility_level_aa(source=None, html_content: str = "", url: str = "", api_key: str = "") -> Dict[str, bool]:
     """
     Check if the HTML content passes WCAG 2.1 Level AA readable accessibility requirements.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         api_key: Optional API key for Claude AI services
         
     Returns:
         Dictionary with test results for each criterion and overall pass/fail status
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return {'error': extraction_result['message'], 'overall_pass': False}
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = ReadableChecker(html_content, url, api_key)
     return checker.check_compliance_level('AA')
 
 @keyword
-def check_readable_accessibility_level_aaa(html_content: str, url: str = "", api_key: str = "") -> Dict[str, bool]:
+def check_readable_accessibility_level_aaa(source=None, html_content: str = "", url: str = "", api_key: str = "") -> Dict[str, bool]:
     """
     Check if the HTML content passes WCAG 2.1 Level AAA readable accessibility requirements.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         api_key: Optional API key for Claude AI services
         
     Returns:
         Dictionary with test results for each criterion and overall pass/fail status
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return {'error': extraction_result['message'], 'overall_pass': False}
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = ReadableChecker(html_content, url, api_key)
     return checker.check_compliance_level('AAA')
 
 @keyword
-def generate_readable_accessibility_compliance_report(html_content: str, url: str = "", api_key: str = "", level: str = "A") -> str:
+def generate_readable_accessibility_compliance_report(source=None, html_content: str = "", url: str = "", api_key: str = "", level: str = "A") -> str:
     """
     Generate a compliance report for WCAG 2.1 readable accessibility at the specified level.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         api_key: Optional API key for Claude AI services
         level: Compliance level to check ('A', 'AA', or 'AAA')
         
     Returns:
-        Formatted compliance report as string with:
-        - Overall compliance status
-        - Summary of results by criterion
-        - Detailed issues with WCAG references
-        - Recommendations for fixes
+        Formatted compliance report as string
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return f"Error: {extraction_result['message']}"
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = ReadableChecker(html_content, url, api_key)
     return checker.generate_compliance_report(level)
 
 @keyword
-def check_unusual_words(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
+def check_unusual_words(source=None, html_content: str = "", url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 3.1.3 Unusual Words (Level AAA)
     A mechanism is available for identifying specific definitions of words or phrases 
     used in an unusual or restricted way, including idioms and jargon.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         api_key: API key for Claude AI services
         
     Returns:
         List of issues found
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = ReadableChecker(html_content, url, api_key)
     return checker.check_unusual_words()
 
 @keyword
-def check_abbreviations(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
+def check_abbreviations(source=None, html_content: str = "", url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 3.1.4 Abbreviations (Level AAA)
     A mechanism is available for identifying the expanded form or meaning of abbreviations.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         api_key: API key for Claude AI services
         
     Returns:
         List of issues found
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = ReadableChecker(html_content, url, api_key)
     return checker.check_abbreviations()
 
 @keyword
-def check_reading_level(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
+def check_reading_level(source=None, html_content: str = "", url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 3.1.5 Reading Level (Level AAA)
     When text requires reading ability more advanced than the lower secondary education level,
     supplemental content or an alternative version is available.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         api_key: API key for Claude AI services
         
     Returns:
         List of issues found
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = ReadableChecker(html_content, url, api_key)
     return checker.check_reading_level()
 
 @keyword
-def check_pronunciation(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
+def check_pronunciation(source=None, html_content: str = "", url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 3.1.6 Pronunciation (Level AAA)
     A mechanism is available for identifying specific pronunciation of words where
     meaning is ambiguous without knowing the pronunciation.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         api_key: API key for Claude AI services
         
     Returns:
         List of issues found
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = ReadableChecker(html_content, url, api_key)
     return checker.check_pronunciation()
 
-# Update existing criterion check keywords with API key parameter
 @keyword
-def check_language_of_page(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
+def check_language_of_page(source=None, html_content: str = "", url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 3.1.1 Language of Page (Level A)
     The default human language of each web page can be programmatically determined.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         api_key: Optional API key for Claude AI services
         
     Returns:
         List of issues found
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = ReadableChecker(html_content, url, api_key)
     return checker.check_language_of_page()
 
 @keyword
-def check_language_of_parts(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
+def check_language_of_parts(source=None, html_content: str = "", url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 3.1.2 Language of Parts (Level AA)
     The human language of each passage or phrase in the content can be programmatically determined.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         api_key: Optional API key for Claude AI services
         
     Returns:
         List of issues found
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = ReadableChecker(html_content, url, api_key)
     return checker.check_language_of_parts()
 
@@ -1404,8 +1605,7 @@ if __name__ == "__main__":
     import argparse
     
     parser = argparse.ArgumentParser(description='Analyze readable accessibility of HTML content.')
-    parser.add_argument('input', help='HTML file to analyze or URL (if --fetch is specified)')
-    parser.add_argument('--fetch', action='store_true', help='Fetch HTML from URL instead of reading local file')
+    parser.add_argument('input', help='HTML file to analyze, URL, or "current" to use the current page')
     parser.add_argument('--output', help='Output file for report (defaults to stdout)')
     parser.add_argument('--html', action='store_true', help='Generate HTML-formatted report')
     parser.add_argument('--level', choices=['A', 'AA', 'AAA'], default=None, 
@@ -1417,32 +1617,23 @@ if __name__ == "__main__":
     args = parser.parse_args()
     
     try:
-        if args.fetch:
-            import requests
-            url = args.input
-            response = requests.get(url)
-            response.raise_for_status()
-            html_content = response.text
-        else:
-            with open(args.input, 'r', encoding='utf-8') as f:
-                html_content = f.read()
-                url = args.input
-        
-        checker = ReadableChecker(html_content, url, args.api_key)
+        source = args.input
+        if source.lower() == 'current':
+            source = None  # Will use get_current_page_html()
         
         # Run specific criterion check if requested
         if args.criterion:
             criterion_methods = {
-                '3.1.1': checker.check_language_of_page,
-                '3.1.2': checker.check_language_of_parts,
-                '3.1.3': checker.check_unusual_words,
-                '3.1.4': checker.check_abbreviations,
-                '3.1.5': checker.check_reading_level,
-                '3.1.6': checker.check_pronunciation
+                '3.1.1': check_language_of_page,
+                '3.1.2': check_language_of_parts,
+                '3.1.3': check_unusual_words,
+                '3.1.4': check_abbreviations,
+                '3.1.5': check_reading_level,
+                '3.1.6': check_pronunciation
             }
             
             if args.criterion in criterion_methods:
-                issues = criterion_methods[args.criterion]()
+                issues = criterion_methods[args.criterion](source=source, api_key=args.api_key)
                 report = f"WCAG 2.1 {args.criterion} Check Results\n"
                 report += "=" * len(report) + "\n\n"
                 
@@ -1456,9 +1647,9 @@ if __name__ == "__main__":
             else:
                 report = f"Unknown criterion: {args.criterion}"
         elif args.level:
-            report = checker.generate_compliance_report(args.level)
+            report = generate_readable_accessibility_compliance_report(source=source, api_key=args.api_key, level=args.level)
         else:
-            report = checker.generate_report(args.html)
+            report = generate_readable_accessibility_report(source=source, api_key=args.api_key, include_html=args.html)
         
         if args.output:
             with open(args.output, 'w', encoding='utf-8') as f:

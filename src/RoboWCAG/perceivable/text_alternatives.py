@@ -15,6 +15,7 @@ import logging
 from bs4 import BeautifulSoup, Tag
 from typing import Dict, List, Tuple, Optional, Any, Union
 from robot.api.deco import keyword, not_keyword
+from utils.html_extractor import extract_and_parse, get_current_page_html
 
 # Import helper modules
 try:
@@ -38,191 +39,370 @@ except ImportError:
 logger = get_wcag_logger('text_alternatives') if 'get_wcag_logger' in locals() else logging.getLogger('text_alternatives')
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 
-
-
-# Robot Framework keywords
 @keyword
-def analyze_text_alternatives(html_content: str, url: str = "", api_key: str = "") -> Dict[str, List[Dict[str, Any]]]:
+def analyze_text_alternatives(source=None, html_content: str = "", url: str = "", api_key: str = "") -> Dict[str, List[Dict[str, Any]]]:
     """
     Analyze text alternatives accessibility of provided HTML content.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         api_key: Optional API key for external services
         
     Returns:
         Dictionary with results for each aspect of WCAG 2.1 text alternatives criterion
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return {'error': extraction_result['message']}
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = TextAlternativesChecker(html_content, url, api_key)
     return checker.run_all_checks()
 
 @keyword
-def check_non_text_content(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
+def check_non_text_content(source=None, html_content: str = "", url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 1.1.1 Non-text Content (Level A)
     All non-text content that is presented to the user has a text alternative 
     that serves the equivalent purpose.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         api_key: Optional API key for external services
         
     Returns:
         List of issues found
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = TextAlternativesChecker(html_content, url, api_key)
     return checker.check_non_text_content()
 
 @keyword
-def generate_text_alternatives_report(html_content: str, url: str = "", api_key: str = "", include_html: bool = False) -> str:
+def generate_text_alternatives_report(source=None, html_content: str = "", url: str = "", api_key: str = "", include_html: bool = False) -> str:
     """
     Generate a human-readable text alternatives accessibility report.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         api_key: Optional API key for external services
         include_html: Whether to include HTML formatting in the report
         
     Returns:
         Formatted report as string
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return f"Error: {extraction_result['message']}"
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = TextAlternativesChecker(html_content, url, api_key)
     return checker.generate_report(include_html)
 
 @keyword
-def check_text_alternatives_level_a(html_content: str, url: str = "", api_key: str = "") -> Dict[str, bool]:
+def check_text_alternatives_level_a(source=None, html_content: str = "", url: str = "", api_key: str = "") -> Dict[str, bool]:
     """
     Check if the HTML content passes WCAG 2.1 Level A text alternatives accessibility requirements.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         api_key: Optional API key for external services
         
     Returns:
         Dictionary with test results for each criterion and overall pass/fail status
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return {'error': extraction_result['message'], 'overall_pass': False}
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = TextAlternativesChecker(html_content, url, api_key)
     return checker.check_compliance_level('A')
 
 @keyword
-def check_text_alternatives_level_aa(html_content: str, url: str = "", api_key: str = "") -> Dict[str, bool]:
+def check_text_alternatives_level_aa(source=None, html_content: str = "", url: str = "", api_key: str = "") -> Dict[str, bool]:
     """
     Check if the HTML content passes WCAG 2.1 Level AA text alternatives accessibility requirements.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         api_key: Optional API key for external services
         
     Returns:
         Dictionary with test results for each criterion and overall pass/fail status
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return {'error': extraction_result['message'], 'overall_pass': False}
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = TextAlternativesChecker(html_content, url, api_key)
     return checker.check_compliance_level('AA')
 
 @keyword
-def check_text_alternatives_level_aaa(html_content: str, url: str = "", api_key: str = "") -> Dict[str, bool]:
+def check_text_alternatives_level_aaa(source=None, html_content: str = "", url: str = "", api_key: str = "") -> Dict[str, bool]:
     """
     Check if the HTML content passes WCAG 2.1 Level AAA text alternatives accessibility requirements.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         api_key: Optional API key for external services
         
     Returns:
         Dictionary with test results for each criterion and overall pass/fail status
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return {'error': extraction_result['message'], 'overall_pass': False}
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = TextAlternativesChecker(html_content, url, api_key)
     return checker.check_compliance_level('AAA')
 
 @keyword
-def generate_text_alternatives_compliance_report(html_content: str, url: str = "", api_key: str = "", level: str = "A") -> str:
+def generate_text_alternatives_compliance_report(source=None, html_content: str = "", url: str = "", api_key: str = "", level: str = "A") -> str:
     """
     Generate a compliance report for WCAG 2.1 text alternatives accessibility.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         api_key: Optional API key for external services
         level: Compliance level to check ('A', 'AA', or 'AAA')
         
     Returns:
-        Formatted compliance report as string with:
-        - Overall compliance status
-        - Summary of results by criterion
-        - Detailed issues with WCAG references
-        - Recommendations for fixes
+        Formatted compliance report as string
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return f"Error: {extraction_result['message']}"
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = TextAlternativesChecker(html_content, url, api_key)
     return checker.generate_compliance_report(level)
 
-# Keep the existing specific check keywords for backward compatibility
 @keyword
-def check_image_alt_text(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
+def check_image_alt_text(source=None, html_content: str = "", url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
     """
     Check that all images have appropriate alt text (SC 1.1.1 Non-text Content).
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         api_key: Optional API key for external services
         
     Returns:
         List of issues found
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = TextAlternativesChecker(html_content, url, api_key)
     return checker.check_image_alt_text()
 
 @keyword
-def check_multimedia_alternatives(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
+def check_multimedia_alternatives(source=None, html_content: str = "", url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
     """
     Check that all multimedia content has appropriate alternatives (SC 1.1.1 Non-text Content).
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         api_key: Optional API key for external services
         
     Returns:
         List of issues found
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = TextAlternativesChecker(html_content, url, api_key)
     return checker.check_multimedia_alternatives()
 
 @keyword
-def check_iframe_alternatives(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
+def check_iframe_alternatives(source=None, html_content: str = "", url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
     """
     Check that all iframes have appropriate title attributes (SC 1.1.1 Non-text Content).
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         api_key: Optional API key for external services
         
     Returns:
         List of issues found
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = TextAlternativesChecker(html_content, url, api_key)
     return checker.check_iframe_alternatives()
 
 @keyword
-def check_captcha_alternatives(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
+def check_captcha_alternatives(source=None, html_content: str = "", url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
     """
     Check that CAPTCHA implementations have appropriate alternatives (SC 1.1.1 Non-text Content).
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         api_key: Optional API key for external services
         
     Returns:
         List of issues found
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = TextAlternativesChecker(html_content, url, api_key)
     return checker.check_captcha_alternatives()
 
@@ -848,13 +1028,13 @@ class TextAlternativesChecker:
             
         return report
 
+# Update the main block
 if __name__ == "__main__":
     import sys
     import argparse
     
     parser = argparse.ArgumentParser(description='Analyze text alternatives accessibility of HTML content.')
-    parser.add_argument('input', help='HTML file to analyze or URL (if --fetch is specified)')
-    parser.add_argument('--fetch', action='store_true', help='Fetch HTML from URL instead of reading local file')
+    parser.add_argument('input', help='HTML file to analyze, URL, or "current" to use the current page')
     parser.add_argument('--output', help='Output file for report (defaults to stdout)')
     parser.add_argument('--html', action='store_true', help='Generate HTML-formatted report')
     parser.add_argument('--level', choices=['A', 'AA', 'AAA'], default=None, 
@@ -866,27 +1046,18 @@ if __name__ == "__main__":
     args = parser.parse_args()
     
     try:
-        if args.fetch:
-            import requests
-            url = args.input
-            response = requests.get(url)
-            response.raise_for_status()
-            html_content = response.text
-        else:
-            with open(args.input, 'r', encoding='utf-8') as f:
-                html_content = f.read()
-                url = args.input
-        
-        checker = TextAlternativesChecker(html_content, url, args.api_key)
-        
+        source = args.input
+        if source.lower() == 'current':
+            source = None  # Will use get_current_page_html()
+            
         # Run specific criterion check if requested
         if args.criterion:
             criterion_methods = {
-                '1.1.1': checker.check_non_text_content
+                '1.1.1': check_non_text_content
             }
             
             if args.criterion in criterion_methods:
-                issues = criterion_methods[args.criterion]()
+                issues = criterion_methods[args.criterion](source=source, api_key=args.api_key)
                 report = f"WCAG 2.1 {args.criterion} Check Results\n"
                 report += "=" * len(report) + "\n\n"
                 
@@ -900,9 +1071,9 @@ if __name__ == "__main__":
             else:
                 report = f"Unknown criterion: {args.criterion}"
         elif args.level:
-            report = checker.generate_compliance_report(args.level)
+            report = generate_text_alternatives_compliance_report(source=source, api_key=args.api_key, level=args.level)
         else:
-            report = checker.generate_report(args.html)
+            report = generate_text_alternatives_report(source=source, api_key=args.api_key, include_html=args.html)
         
         if args.output:
             with open(args.output, 'w', encoding='utf-8') as f:

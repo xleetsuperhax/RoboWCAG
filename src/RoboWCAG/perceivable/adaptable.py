@@ -22,6 +22,9 @@ from bs4 import BeautifulSoup
 from typing import Dict, List, Tuple, Optional, Any, Union, Set
 from robot.api.deco import keyword, not_keyword
 
+# Import HTML extraction utilities
+from utils.html_extractor import extract_and_parse, get_current_page_html
+
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
@@ -45,191 +48,379 @@ except ImportError:
     logger = logging.getLogger(__name__)
 
 @keyword
-def check_info_and_relationships(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+def check_info_and_relationships(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 1.3.1 Info and Relationships (Level A)
     Information, structure, and relationships conveyed through presentation
     can be programmatically determined or are available in text.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         List of issues found
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = AdaptableChecker(html_content, url)
     return checker.check_info_and_relationships()
 
 @keyword
-def check_meaningful_sequence(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+def check_meaningful_sequence(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 1.3.2 Meaningful Sequence (Level A)
     When the sequence in which content is presented affects its meaning,
     a correct reading sequence can be programmatically determined.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         List of issues found
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = AdaptableChecker(html_content, url)
     return checker.check_meaningful_sequence()
 
 @keyword
-def check_sensory_characteristics(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+def check_sensory_characteristics(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 1.3.3 Sensory Characteristics (Level A)
     Instructions for understanding and operating content do not rely solely on sensory
     characteristics such as shape, color, size, visual location, orientation, or sound.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         List of issues found
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = AdaptableChecker(html_content, url)
     return checker.check_sensory_characteristics()
 
 @keyword
-def check_orientation(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+def check_orientation(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 1.3.4 Orientation (Level AA)
     Content does not restrict its view and operation to a single display orientation,
     such as portrait or landscape, unless a specific display orientation is essential.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         List of issues found
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = AdaptableChecker(html_content, url)
     return checker.check_orientation()
 
 @keyword
-def check_identify_input_purpose(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+def check_identify_input_purpose(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 1.3.5 Identify Input Purpose (Level AA)
     The purpose of each input field collecting information about the user
     can be programmatically determined.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         List of issues found
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = AdaptableChecker(html_content, url)
     return checker.check_identify_input_purpose()
 
 @keyword
-def check_identify_purpose(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+def check_identify_purpose(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 1.3.6 Identify Purpose (Level AAA)
     The purpose of user interface components, icons, and regions
     can be programmatically determined.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         List of issues found
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = AdaptableChecker(html_content, url)
     return checker.check_identify_purpose()
 
 @keyword
-def analyze_adaptable_accessibility(html_content: str, url: str = "") -> Dict[str, List[Dict[str, Any]]]:
+def analyze_adaptable_accessibility(source=None, html_content: str = "", url: str = "") -> Dict[str, List[Dict[str, Any]]]:
     """
     Analyze adaptable accessibility of provided HTML content.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         Dictionary with results for each WCAG 2.1 adaptable accessibility criterion
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return {'error': extraction_result['message']}
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = AdaptableChecker(html_content, url)
     return checker.run_all_checks()
 
 @keyword
-def generate_adaptable_accessibility_report(html_content: str, url: str = "", include_html: bool = False) -> str:
+def generate_adaptable_accessibility_report(source=None, html_content: str = "", url: str = "", include_html: bool = False) -> str:
     """
     Generate a human-readable adaptable accessibility report.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         include_html: Whether to include HTML formatting in the report
         
     Returns:
         Formatted report as string
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return f"Error: {extraction_result['message']}"
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = AdaptableChecker(html_content, url)
     return checker.generate_report(include_html)
 
 @keyword
-def check_adaptable_accessibility_level_a(html_content: str, url: str = "") -> Dict[str, bool]:
+def check_adaptable_accessibility_level_a(source=None, html_content: str = "", url: str = "") -> Dict[str, bool]:
     """
     Check if the HTML content passes WCAG 2.1 Level A adaptable accessibility requirements.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         Dictionary with test results for each criterion and overall pass/fail status
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return {'error': extraction_result['message'], 'overall_pass': False}
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = AdaptableChecker(html_content, url)
     return checker.check_compliance_level('A')
 
 @keyword
-def check_adaptable_accessibility_level_aa(html_content: str, url: str = "") -> Dict[str, bool]:
+def check_adaptable_accessibility_level_aa(source=None, html_content: str = "", url: str = "") -> Dict[str, bool]:
     """
     Check if the HTML content passes WCAG 2.1 Level AA adaptable accessibility requirements.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         Dictionary with test results for each criterion and overall pass/fail status
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return {'error': extraction_result['message'], 'overall_pass': False}
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = AdaptableChecker(html_content, url)
     return checker.check_compliance_level('AA')
 
 @keyword
-def check_adaptable_accessibility_level_aaa(html_content: str, url: str = "") -> Dict[str, bool]:
+def check_adaptable_accessibility_level_aaa(source=None, html_content: str = "", url: str = "") -> Dict[str, bool]:
     """
     Check if the HTML content passes WCAG 2.1 Level AAA adaptable accessibility requirements.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         Dictionary with test results for each criterion and overall pass/fail status
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return {'error': extraction_result['message'], 'overall_pass': False}
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = AdaptableChecker(html_content, url)
     return checker.check_compliance_level('AAA')
 
 @keyword
-def generate_adaptable_accessibility_compliance_report(html_content: str, url: str = "", level: str = "A") -> str:
+def generate_adaptable_accessibility_compliance_report(source=None, html_content: str = "", url: str = "", level: str = "A") -> str:
     """
     Generate a compliance report for WCAG 2.1 adaptable accessibility at the specified level.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         level: Compliance level to check ('A', 'AA', or 'AAA')
         
     Returns:
@@ -239,6 +430,22 @@ def generate_adaptable_accessibility_compliance_report(html_content: str, url: s
         - Detailed issues with WCAG references
         - Recommendations for fixes
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return f"Error: {extraction_result['message']}"
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = AdaptableChecker(html_content, url)
     return checker.generate_compliance_report(level)
 
@@ -1123,8 +1330,7 @@ if __name__ == "__main__":
     import argparse
     
     parser = argparse.ArgumentParser(description='Analyze adaptable accessibility of HTML content.')
-    parser.add_argument('input', help='HTML file to analyze or URL (if --fetch is specified)')
-    parser.add_argument('--fetch', action='store_true', help='Fetch HTML from URL instead of reading local file')
+    parser.add_argument('input', help='HTML file to analyze, URL, or "current" to use the current page')
     parser.add_argument('--output', help='Output file for report (defaults to stdout)')
     parser.add_argument('--html', action='store_true', help='Generate HTML-formatted report')
     parser.add_argument('--level', choices=['A', 'AA', 'AAA'], default=None, 
@@ -1133,23 +1339,14 @@ if __name__ == "__main__":
     args = parser.parse_args()
     
     try:
-        if args.fetch:
-            import requests
-            url = args.input
-            response = requests.get(url)
-            response.raise_for_status()
-            html_content = response.text
-        else:
-            with open(args.input, 'r', encoding='utf-8') as f:
-                html_content = f.read()
-                url = args.input
-        
-        checker = AdaptableChecker(html_content, url)
-        
+        source = args.input
+        if source.lower() == 'current':
+            source = None  # Will use get_current_page_html()
+            
         if args.level:
-            report = checker.generate_compliance_report(args.level)
+            report = generate_adaptable_accessibility_compliance_report(source=source, level=args.level)
         else:
-            report = checker.generate_report(args.html)
+            report = generate_adaptable_accessibility_report(source=source, include_html=args.html)
         
         if args.output:
             with open(args.output, 'w', encoding='utf-8') as f:
