@@ -57,9 +57,6 @@ except ImportError:
             return False
         return True
 
-
-
-# Robot Framework keywords - updated to include API key parameter
 @keyword
 def analyze_readable_accessibility(html_content: str, url: str = "", api_key: str = "") -> Dict[str, List[Dict[str, Any]]]:
     """
@@ -162,7 +159,6 @@ def generate_readable_accessibility_compliance_report(html_content: str, url: st
     checker = ReadableChecker(html_content, url, api_key)
     return checker.generate_compliance_report(level)
 
-# Individual criterion check keywords - new additions
 @keyword
 def check_unusual_words(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
     """

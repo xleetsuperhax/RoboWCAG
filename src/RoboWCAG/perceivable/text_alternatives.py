@@ -38,19 +38,209 @@ except ImportError:
 logger = get_wcag_logger('text_alternatives') if 'get_wcag_logger' in locals() else logging.getLogger('text_alternatives')
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 
+
+
+# Robot Framework keywords
+@keyword
+def analyze_text_alternatives(html_content: str, url: str = "", api_key: str = "") -> Dict[str, List[Dict[str, Any]]]:
+    """
+    Analyze text alternatives accessibility of provided HTML content.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: Optional API key for external services
+        
+    Returns:
+        Dictionary with results for each aspect of WCAG 2.1 text alternatives criterion
+    """
+    checker = TextAlternativesChecker(html_content, url, api_key)
+    return checker.run_all_checks()
+
+@keyword
+def check_non_text_content(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 1.1.1 Non-text Content (Level A)
+    All non-text content that is presented to the user has a text alternative 
+    that serves the equivalent purpose.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: Optional API key for external services
+        
+    Returns:
+        List of issues found
+    """
+    checker = TextAlternativesChecker(html_content, url, api_key)
+    return checker.check_non_text_content()
+
+@keyword
+def generate_text_alternatives_report(html_content: str, url: str = "", api_key: str = "", include_html: bool = False) -> str:
+    """
+    Generate a human-readable text alternatives accessibility report.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: Optional API key for external services
+        include_html: Whether to include HTML formatting in the report
+        
+    Returns:
+        Formatted report as string
+    """
+    checker = TextAlternativesChecker(html_content, url, api_key)
+    return checker.generate_report(include_html)
+
+@keyword
+def check_text_alternatives_level_a(html_content: str, url: str = "", api_key: str = "") -> Dict[str, bool]:
+    """
+    Check if the HTML content passes WCAG 2.1 Level A text alternatives accessibility requirements.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: Optional API key for external services
+        
+    Returns:
+        Dictionary with test results for each criterion and overall pass/fail status
+    """
+    checker = TextAlternativesChecker(html_content, url, api_key)
+    return checker.check_compliance_level('A')
+
+@keyword
+def check_text_alternatives_level_aa(html_content: str, url: str = "", api_key: str = "") -> Dict[str, bool]:
+    """
+    Check if the HTML content passes WCAG 2.1 Level AA text alternatives accessibility requirements.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: Optional API key for external services
+        
+    Returns:
+        Dictionary with test results for each criterion and overall pass/fail status
+    """
+    checker = TextAlternativesChecker(html_content, url, api_key)
+    return checker.check_compliance_level('AA')
+
+@keyword
+def check_text_alternatives_level_aaa(html_content: str, url: str = "", api_key: str = "") -> Dict[str, bool]:
+    """
+    Check if the HTML content passes WCAG 2.1 Level AAA text alternatives accessibility requirements.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: Optional API key for external services
+        
+    Returns:
+        Dictionary with test results for each criterion and overall pass/fail status
+    """
+    checker = TextAlternativesChecker(html_content, url, api_key)
+    return checker.check_compliance_level('AAA')
+
+@keyword
+def generate_text_alternatives_compliance_report(html_content: str, url: str = "", api_key: str = "", level: str = "A") -> str:
+    """
+    Generate a compliance report for WCAG 2.1 text alternatives accessibility.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: Optional API key for external services
+        level: Compliance level to check ('A', 'AA', or 'AAA')
+        
+    Returns:
+        Formatted compliance report as string with:
+        - Overall compliance status
+        - Summary of results by criterion
+        - Detailed issues with WCAG references
+        - Recommendations for fixes
+    """
+    checker = TextAlternativesChecker(html_content, url, api_key)
+    return checker.generate_compliance_report(level)
+
+# Keep the existing specific check keywords for backward compatibility
+@keyword
+def check_image_alt_text(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
+    """
+    Check that all images have appropriate alt text (SC 1.1.1 Non-text Content).
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: Optional API key for external services
+        
+    Returns:
+        List of issues found
+    """
+    checker = TextAlternativesChecker(html_content, url, api_key)
+    return checker.check_image_alt_text()
+
+@keyword
+def check_multimedia_alternatives(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
+    """
+    Check that all multimedia content has appropriate alternatives (SC 1.1.1 Non-text Content).
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: Optional API key for external services
+        
+    Returns:
+        List of issues found
+    """
+    checker = TextAlternativesChecker(html_content, url, api_key)
+    return checker.check_multimedia_alternatives()
+
+@keyword
+def check_iframe_alternatives(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
+    """
+    Check that all iframes have appropriate title attributes (SC 1.1.1 Non-text Content).
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: Optional API key for external services
+        
+    Returns:
+        List of issues found
+    """
+    checker = TextAlternativesChecker(html_content, url, api_key)
+    return checker.check_iframe_alternatives()
+
+@keyword
+def check_captcha_alternatives(html_content: str, url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
+    """
+    Check that CAPTCHA implementations have appropriate alternatives (SC 1.1.1 Non-text Content).
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        api_key: Optional API key for external services
+        
+    Returns:
+        List of issues found
+    """
+    checker = TextAlternativesChecker(html_content, url, api_key)
+    return checker.check_captcha_alternatives()
+
 class TextAlternativesChecker:
     """Analyzes web content for compliance with WCAG 2.1 text alternatives requirements."""
     
-    def __init__(self, html_content: str = "", url: str = ""):
+    def __init__(self, html_content: str = "", url: str = "", api_key: str = ""):
         """
         Initialize the TextAlternativesChecker.
         
         Args:
             html_content: HTML content to analyze
             url: URL of the web page (for reference)
+            api_key: Optional API key for external services (if needed)
         """
         self.html_content = html_content
         self.url = url
+        self.api_key = api_key
         self.soup = BeautifulSoup(html_content, 'html.parser') if html_content else None
         self.issues = []
 
@@ -65,6 +255,28 @@ class TextAlternativesChecker:
         self.html_content = html_content
         self.url = url if url else self.url
         self.soup = BeautifulSoup(html_content, 'html.parser')
+
+    def check_non_text_content(self) -> List[Dict[str, Any]]:
+        """
+        Check SC 1.1.1 Non-text Content (Level A)
+        All non-text content that is presented to the user has a text alternative 
+        that serves the equivalent purpose.
+        
+        Returns:
+            List of issues found
+        """
+        # Collect issues from all specific checks for non-text content
+        issues = []
+        
+        # Run all the specific checks
+        issues.extend(self.check_image_alt_text())
+        issues.extend(self.check_multimedia_alternatives())
+        issues.extend(self.check_iframe_alternatives())
+        issues.extend(self.check_captcha_alternatives())
+        issues.extend(self.check_ascii_art_alternatives())
+        issues.extend(self.check_text_in_images())
+        
+        return issues
 
     def check_image_alt_text(self) -> List[Dict[str, Any]]:
         """
@@ -501,28 +713,27 @@ class TextAlternativesChecker:
             Dictionary with results for each aspect of the criterion
         """
         results = {
-            '1.1.1_Image_Alt_Text': self.check_image_alt_text(),
-            '1.1.1_Multimedia_Alternatives': self.check_multimedia_alternatives(),
-            '1.1.1_Iframe_Alternatives': self.check_iframe_alternatives(),
-            '1.1.1_CAPTCHA_Alternatives': self.check_captcha_alternatives(),
-            '1.1.1_ASCII_Art_Alternatives': self.check_ascii_art_alternatives(),
-            '1.1.1_Text_In_Images': self.check_text_in_images()
+            '1.1.1_Non_Text_Content': self.check_non_text_content()
         }
         return results
     
-    def check_compliance(self) -> Dict[str, bool]:
+    def check_compliance_level(self, level: str) -> Dict[str, bool]:
         """
-        Check if the page complies with WCAG text alternatives accessibility (1.1.1 is only Level A).
+        Check if the page complies with WCAG text alternatives accessibility at the specified level.
         
+        Args:
+            level: Compliance level to check ('A', 'AA', or 'AAA')
+            
         Returns:
-            Dictionary with test results for each aspect of the criterion and overall pass/fail status
+            Dictionary with test results for each criterion at the specified level
         """
         results = self.run_all_checks()
         compliance = {}
         
-        # 1.1.1 is only Level A, so we always check all aspects
-        for key, issues in results.items():
-            compliance[key] = len(issues) == 0
+        # 1.1.1 is only Level A, so we always check it for any level
+        for criterion, issues in results.items():
+            if criterion == '1.1.1_Non_Text_Content' or (level in ['AA', 'AAA'] and '1.1.1' in criterion):
+                compliance[criterion] = len(issues) == 0
                 
         # Add overall pass/fail status
         compliance['overall_pass'] = all(compliance.values())
@@ -583,17 +794,20 @@ class TextAlternativesChecker:
         
         return report
     
-    def generate_compliance_report(self) -> str:
+    def generate_compliance_report(self, level: str) -> str:
         """
-        Generate a report of compliance with WCAG text alternatives accessibility (1.1.1 is Level A).
+        Generate a report of compliance with WCAG text alternatives accessibility.
         
+        Args:
+            level: Compliance level to check ('A', 'AA', or 'AAA')
+            
         Returns:
             Formatted compliance report as string
         """
-        compliance = self.check_compliance()
+        compliance = self.check_compliance_level(level)
         results = self.run_all_checks()
         
-        report = f"WCAG 2.1 Text Alternatives Accessibility (1.1.1) Compliance Report\n"
+        report = f"WCAG 2.1 Text Alternatives Accessibility Compliance Report (Level {level})\n"
         report += "=" * len(report) + "\n\n"
         report += f"URL: {self.url}\n"
         report += f"Overall compliance: {'PASS' if compliance['overall_pass'] else 'FAIL'}\n\n"
@@ -634,73 +848,6 @@ class TextAlternativesChecker:
             
         return report
 
-
-# Robot Framework keywords
-@keyword
-def analyze_text_alternatives(html_content: str, url: str = "") -> Dict[str, List[Dict[str, Any]]]:
-    """
-    Analyze text alternatives accessibility of provided HTML content.
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        
-    Returns:
-        Dictionary with results for each aspect of WCAG 2.1 text alternatives criterion
-    """
-    checker = TextAlternativesChecker(html_content, url)
-    return checker.run_all_checks()
-
-@keyword
-def generate_text_alternatives_report(html_content: str, url: str = "", include_html: bool = False) -> str:
-    """
-    Generate a human-readable text alternatives accessibility report.
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        include_html: Whether to include HTML formatting in the report
-        
-    Returns:
-        Formatted report as string
-    """
-    checker = TextAlternativesChecker(html_content, url)
-    return checker.generate_report(include_html)
-
-@keyword
-def check_text_alternatives_compliance(html_content: str, url: str = "") -> Dict[str, bool]:
-    """
-    Check if the HTML content passes WCAG 2.1 text alternatives accessibility requirements (1.1.1 - Level A).
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        
-    Returns:
-        Dictionary with test results for each aspect of the criterion and overall pass/fail status
-    """
-    checker = TextAlternativesChecker(html_content, url)
-    return checker.check_compliance()
-
-@keyword
-def generate_text_alternatives_compliance_report(html_content: str, url: str = "") -> str:
-    """
-    Generate a compliance report for WCAG 2.1 text alternatives accessibility.
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        
-    Returns:
-        Formatted compliance report as string with:
-        - Overall compliance status
-        - Summary of results by criterion
-        - Detailed issues with WCAG references
-        - Recommendations for fixes
-    """
-    checker = TextAlternativesChecker(html_content, url)
-    return checker.generate_compliance_report()
-
 if __name__ == "__main__":
     import sys
     import argparse
@@ -710,7 +857,11 @@ if __name__ == "__main__":
     parser.add_argument('--fetch', action='store_true', help='Fetch HTML from URL instead of reading local file')
     parser.add_argument('--output', help='Output file for report (defaults to stdout)')
     parser.add_argument('--html', action='store_true', help='Generate HTML-formatted report')
-    parser.add_argument('--compliance', action='store_true', help='Generate a compliance report instead of a detailed report')
+    parser.add_argument('--level', choices=['A', 'AA', 'AAA'], default=None, 
+                        help='Check compliance with specific WCAG level')
+    parser.add_argument('--api-key', help='API key for external services')
+    parser.add_argument('--criterion', choices=['1.1.1'], 
+                       help='Check a specific criterion')
     
     args = parser.parse_args()
     
@@ -726,10 +877,30 @@ if __name__ == "__main__":
                 html_content = f.read()
                 url = args.input
         
-        checker = TextAlternativesChecker(html_content, url)
+        checker = TextAlternativesChecker(html_content, url, args.api_key)
         
-        if args.compliance:
-            report = checker.generate_compliance_report()
+        # Run specific criterion check if requested
+        if args.criterion:
+            criterion_methods = {
+                '1.1.1': checker.check_non_text_content
+            }
+            
+            if args.criterion in criterion_methods:
+                issues = criterion_methods[args.criterion]()
+                report = f"WCAG 2.1 {args.criterion} Check Results\n"
+                report += "=" * len(report) + "\n\n"
+                
+                if issues:
+                    for idx, issue in enumerate(issues, 1):
+                        report += f"{idx}. Issue: {issue['issue']}\n"
+                        report += f"   Element: {issue['element_info']}\n"
+                        report += f"   Recommendation: {issue['recommendation']}\n\n"
+                else:
+                    report += "No issues found.\n"
+            else:
+                report = f"Unknown criterion: {args.criterion}"
+        elif args.level:
+            report = checker.generate_compliance_report(args.level)
         else:
             report = checker.generate_report(args.html)
         
