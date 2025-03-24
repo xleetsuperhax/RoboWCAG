@@ -29,6 +29,269 @@ from robot.api.deco import keyword, not_keyword
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
+@keyword
+def check_bypass_blocks(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 2.4.1 Bypass Blocks (Level A)
+    A mechanism is available to bypass blocks of content that are repeated on multiple web pages.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        List of issues found
+    """
+    checker = NavigableChecker(html_content, url)
+    return checker.check_bypass_blocks()
+
+@keyword
+def check_page_titled(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 2.4.2 Page Titled (Level A)
+    Web pages have titles that describe topic or purpose.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        List of issues found
+    """
+    checker = NavigableChecker(html_content, url)
+    return checker.check_page_titled()
+
+@keyword
+def check_focus_order(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 2.4.3 Focus Order (Level A)
+    If a web page can be navigated sequentially and the navigation sequences
+    affect meaning or operation, focusable components receive focus in an order
+    that preserves meaning and operability.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        List of issues found
+    """
+    checker = NavigableChecker(html_content, url)
+    return checker.check_focus_order()
+
+@keyword
+def check_link_purpose_in_context(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 2.4.4 Link Purpose (In Context) (Level A)
+    The purpose of each link can be determined from the link text alone
+    or from the link text together with its programmatically determined link context.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        List of issues found
+    """
+    checker = NavigableChecker(html_content, url)
+    return checker.check_link_purpose_in_context()
+
+@keyword
+def check_multiple_ways(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 2.4.5 Multiple Ways (Level AA)
+    More than one way is available to locate a web page within a set of web pages
+    except where the Web Page is the result of, or a step in, a process.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        List of issues found
+    """
+    checker = NavigableChecker(html_content, url)
+    return checker.check_multiple_ways()
+
+@keyword
+def check_headings_and_labels(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 2.4.6 Headings and Labels (Level AA)
+    Headings and labels describe topic or purpose.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        List of issues found
+    """
+    checker = NavigableChecker(html_content, url)
+    return checker.check_headings_and_labels()
+
+@keyword
+def check_focus_visible(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 2.4.7 Focus Visible (Level AA)
+    Any keyboard operable user interface has a mode of operation
+    where the keyboard focus indicator is visible.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        List of issues found (warning, as this requires human verification)
+    """
+    checker = NavigableChecker(html_content, url)
+    return checker.check_focus_visible()
+
+@keyword
+def check_location(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 2.4.8 Location (Level AAA)
+    Information about the user's location within a set of web pages is available.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        List of issues found
+    """
+    checker = NavigableChecker(html_content, url)
+    return checker.check_location()
+
+@keyword
+def check_link_purpose_link_only(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 2.4.9 Link Purpose (Link Only) (Level AAA)
+    A mechanism is available to allow the purpose of each link to be identified
+    from link text alone, except where the purpose of the link would be ambiguous
+    to users in general.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        List of issues found
+    """
+    checker = NavigableChecker(html_content, url)
+    return checker.check_link_purpose_link_only()
+
+@keyword
+def check_section_headings(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 2.4.10 Section Headings (Level AAA)
+    Section headings are used to organize the content.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        List of issues found
+    """
+    checker = NavigableChecker(html_content, url)
+    return checker.check_section_headings()
+
+@keyword
+def analyze_navigable_accessibility(html_content: str, url: str = "") -> Dict[str, List[Dict[str, Any]]]:
+    """
+    Analyze navigable accessibility of provided HTML content.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        Dictionary with results for each WCAG 2.1 navigable accessibility criterion
+    """
+    checker = NavigableChecker(html_content, url)
+    return checker.run_all_checks()
+
+@keyword
+def generate_navigable_accessibility_report(html_content: str, url: str = "", include_html: bool = False) -> str:
+    """
+    Generate a human-readable navigable accessibility report.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        include_html: Whether to include HTML formatting in the report
+        
+    Returns:
+        Formatted report as string
+    """
+    checker = NavigableChecker(html_content, url)
+    return checker.generate_report(include_html)
+
+@keyword
+def check_navigable_accessibility_level_a(html_content: str, url: str = "") -> Dict[str, bool]:
+    """
+    Check if the HTML content passes WCAG 2.1 Level A navigable accessibility requirements.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        Dictionary with test results for each criterion and overall pass/fail status
+    """
+    checker = NavigableChecker(html_content, url)
+    return checker.check_compliance_level('A')
+
+@keyword
+def check_navigable_accessibility_level_aa(html_content: str, url: str = "") -> Dict[str, bool]:
+    """
+    Check if the HTML content passes WCAG 2.1 Level AA navigable accessibility requirements.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        Dictionary with test results for each criterion and overall pass/fail status
+    """
+    checker = NavigableChecker(html_content, url)
+    return checker.check_compliance_level('AA')
+
+@keyword
+def check_navigable_accessibility_level_aaa(html_content: str, url: str = "") -> Dict[str, bool]:
+    """
+    Check if the HTML content passes WCAG 2.1 Level AAA navigable accessibility requirements.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        Dictionary with test results for each criterion and overall pass/fail status
+    """
+    checker = NavigableChecker(html_content, url)
+    return checker.check_compliance_level('AAA')
+
+@keyword
+def generate_navigable_accessibility_compliance_report(html_content: str, url: str = "", level: str = "A") -> str:
+    """
+    Generate a compliance report for WCAG 2.1 navigable accessibility at the specified level.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        level: Compliance level to check ('A', 'AA', or 'AAA')
+        
+    Returns:
+        Formatted compliance report as string with:
+        - Overall compliance status
+        - Summary of results by criterion
+        - Detailed issues with WCAG references
+        - Recommendations for fixes
+    """
+    checker = NavigableChecker(html_content, url)
+    return checker.generate_compliance_report(level)
+
 class NavigableChecker:
     """Analyzes web content for compliance with WCAG 2.1 navigable requirements."""
     
@@ -867,104 +1130,6 @@ class NavigableChecker:
             report += "Note: Several criteria in the Navigable guideline require manual testing to fully verify compliance.\n"
             
         return report
-
-
-# Robot Framework keywords
-@keyword
-def analyze_navigable_accessibility(html_content: str, url: str = "") -> Dict[str, List[Dict[str, Any]]]:
-    """
-    Analyze navigable accessibility of provided HTML content.
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        
-    Returns:
-        Dictionary with results for each WCAG 2.1 navigable accessibility criterion
-    """
-    checker = NavigableChecker(html_content, url)
-    return checker.run_all_checks()
-
-@keyword
-def generate_navigable_accessibility_report(html_content: str, url: str = "", include_html: bool = False) -> str:
-    """
-    Generate a human-readable navigable accessibility report.
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        include_html: Whether to include HTML formatting in the report
-        
-    Returns:
-        Formatted report as string
-    """
-    checker = NavigableChecker(html_content, url)
-    return checker.generate_report(include_html)
-
-@keyword
-def check_navigable_accessibility_level_a(html_content: str, url: str = "") -> Dict[str, bool]:
-    """
-    Check if the HTML content passes WCAG 2.1 Level A navigable accessibility requirements.
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        
-    Returns:
-        Dictionary with test results for each criterion and overall pass/fail status
-    """
-    checker = NavigableChecker(html_content, url)
-    return checker.check_compliance_level('A')
-
-@keyword
-def check_navigable_accessibility_level_aa(html_content: str, url: str = "") -> Dict[str, bool]:
-    """
-    Check if the HTML content passes WCAG 2.1 Level AA navigable accessibility requirements.
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        
-    Returns:
-        Dictionary with test results for each criterion and overall pass/fail status
-    """
-    checker = NavigableChecker(html_content, url)
-    return checker.check_compliance_level('AA')
-
-@keyword
-def check_navigable_accessibility_level_aaa(html_content: str, url: str = "") -> Dict[str, bool]:
-    """
-    Check if the HTML content passes WCAG 2.1 Level AAA navigable accessibility requirements.
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        
-    Returns:
-        Dictionary with test results for each criterion and overall pass/fail status
-    """
-    checker = NavigableChecker(html_content, url)
-    return checker.check_compliance_level('AAA')
-
-@keyword
-def generate_navigable_accessibility_compliance_report(html_content: str, url: str = "", level: str = "A") -> str:
-    """
-    Generate a compliance report for WCAG 2.1 navigable accessibility at the specified level.
-    
-    Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
-        level: Compliance level to check ('A', 'AA', or 'AAA')
-        
-    Returns:
-        Formatted compliance report as string with:
-        - Overall compliance status
-        - Summary of results by criterion
-        - Detailed issues with WCAG references
-        - Recommendations for fixes
-    """
-    checker = NavigableChecker(html_content, url)
-    return checker.generate_compliance_report(level)
 
 if __name__ == "__main__":
     import sys
