@@ -2,8 +2,7 @@
 Documentation     Test for WCAG 2.1 Robust criteria (Guideline 4.1 - Compatible)
 
 Library    Browser
-Library    RequestsLibrary
-Library    ../../src/RoboWCAG/robust/compatible.py
+Library    RoboWCAG.robust.compatible
 
 *** Variables ***
 ${URL}=    https://ttbasics.com/4G_example.html
@@ -19,25 +18,33 @@ Verify Compatibility Compliance
     Run Keyword And Continue On Failure    Test Compatible Level AA Compliance
     Generate Compatible Compliance Report
 
-*** Keywords ***
-Get HTML Content
-    [Arguments]    ${url}
-    ${response}=    GET    ${url}
-    [Return]    ${response.text}
+# Specific Compatibility Tests
+Test Parsing
+    ${issues}=    Check4_1_1_Parsing    source=${URL}
+    Log    ${issues}
+    Should Be Empty    ${issues}    Parsing issues found
 
+Test Name Role Value
+    ${issues}=    Check4_1_2_NameRoleValue    source=${URL}
+    Log    ${issues}
+    Should Be Empty    ${issues}    Name, Role, Value issues found
+
+Test Status Messages
+    ${issues}=    Check4_1_3_StatusMessages    source=${URL}
+    Log    ${issues}
+    Should Be Empty    ${issues}    Status Messages issues found
+
+*** Keywords ***
 Test Compatible Level A Compliance
-    ${html}=    Get HTML Content    ${URL}
-    ${compliance}=    Check Compatibility Level A    ${html}    ${URL}
+    ${compliance}=    VerifyGuideline4_1_ComplianceA    source=${URL}
     Log    ${compliance}
     Should Be True    ${compliance}[overall_pass]
 
 Test Compatible Level AA Compliance
-    ${html}=    Get HTML Content    ${URL}
-    ${compliance}=    Check Compatibility Level AA    ${html}    ${URL}
+    ${compliance}=    VerifyGuideline4_1_ComplianceAA    source=${URL}
     Log    ${compliance}
     Should Be True    ${compliance}[overall_pass]
 
 Generate Compatible Compliance Report
-    ${html}=    Get HTML Content    ${URL}
-    ${report}=    Generate Compatibility Compliance Report    ${html}    ${URL}    ${COMPLIANCE_LEVEL}
+    ${report}=    Generate4_1_ComplianceReport    source=${URL}    level=${COMPLIANCE_LEVEL}
     Log    ${report}

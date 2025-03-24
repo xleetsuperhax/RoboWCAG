@@ -24,45 +24,81 @@ from bs4 import BeautifulSoup
 from typing import Dict, List, Tuple, Optional, Any, Union
 from robot.api.deco import keyword, not_keyword
 
+# Import HTML extraction utilities
+from RoboWCAG.utils.html_extractor import extract_and_parse, get_current_page_html
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
-@keyword
-def check_bypass_blocks(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+@keyword("Check2_4_1_BypassBlocks")
+def check_bypass_blocks(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 2.4.1 Bypass Blocks (Level A)
     A mechanism is available to bypass blocks of content that are repeated on multiple web pages.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         List of issues found
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = NavigableChecker(html_content, url)
     return checker.check_bypass_blocks()
 
-@keyword
-def check_page_titled(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+@keyword("Check2_4_2_PageTitle")
+def check_page_titled(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 2.4.2 Page Titled (Level A)
     Web pages have titles that describe topic or purpose.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         List of issues found
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = NavigableChecker(html_content, url)
     return checker.check_page_titled()
 
-@keyword
-def check_focus_order(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+@keyword("Check2_4_3_FocusOrder")
+def check_focus_order(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 2.4.3 Focus Order (Level A)
     If a web page can be navigated sequentially and the navigation sequences
@@ -70,100 +106,202 @@ def check_focus_order(html_content: str, url: str = "") -> List[Dict[str, Any]]:
     that preserves meaning and operability.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         List of issues found
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = NavigableChecker(html_content, url)
     return checker.check_focus_order()
 
-@keyword
-def check_link_purpose_in_context(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+@keyword("Check2_4_4_LinkPurposeInContext")
+def check_link_purpose_in_context(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 2.4.4 Link Purpose (In Context) (Level A)
     The purpose of each link can be determined from the link text alone
     or from the link text together with its programmatically determined link context.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         List of issues found
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = NavigableChecker(html_content, url)
     return checker.check_link_purpose_in_context()
 
-@keyword
-def check_multiple_ways(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+@keyword("Check2_4_5_MultipleWays")
+def check_multiple_ways(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 2.4.5 Multiple Ways (Level AA)
     More than one way is available to locate a web page within a set of web pages
     except where the Web Page is the result of, or a step in, a process.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         List of issues found
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = NavigableChecker(html_content, url)
     return checker.check_multiple_ways()
 
-@keyword
-def check_headings_and_labels(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+@keyword("Check2_4_6_HeadingsAndLabels")
+def check_headings_and_labels(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 2.4.6 Headings and Labels (Level AA)
     Headings and labels describe topic or purpose.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         List of issues found
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = NavigableChecker(html_content, url)
     return checker.check_headings_and_labels()
 
-@keyword
-def check_focus_visible(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+@keyword("Check2_4_7_FocusVisible")
+def check_focus_visible(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 2.4.7 Focus Visible (Level AA)
     Any keyboard operable user interface has a mode of operation
     where the keyboard focus indicator is visible.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         List of issues found (warning, as this requires human verification)
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = NavigableChecker(html_content, url)
     return checker.check_focus_visible()
 
-@keyword
-def check_location(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+@keyword("Check2_4_8_Location")
+def check_location(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 2.4.8 Location (Level AAA)
     Information about the user's location within a set of web pages is available.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         List of issues found
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = NavigableChecker(html_content, url)
     return checker.check_location()
 
-@keyword
-def check_link_purpose_link_only(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+@keyword("Check2_4_9_LinkPurposeLinkOnly")
+def check_link_purpose_link_only(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 2.4.9 Link Purpose (Link Only) (Level AAA)
     A mechanism is available to allow the purpose of each link to be identified
@@ -171,115 +309,235 @@ def check_link_purpose_link_only(html_content: str, url: str = "") -> List[Dict[
     to users in general.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         List of issues found
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = NavigableChecker(html_content, url)
     return checker.check_link_purpose_link_only()
 
-@keyword
-def check_section_headings(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+@keyword("Check2_4_10_SectionHeadings")
+def check_section_headings(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 2.4.10 Section Headings (Level AAA)
     Section headings are used to organize the content.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         List of issues found
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = NavigableChecker(html_content, url)
     return checker.check_section_headings()
 
-@keyword
-def analyze_navigable_accessibility(html_content: str, url: str = "") -> Dict[str, List[Dict[str, Any]]]:
+@keyword("Analyze2_4_Accessibility")
+def analyze_navigable_accessibility(source=None, html_content: str = "", url: str = "") -> Dict[str, List[Dict[str, Any]]]:
     """
     Analyze navigable accessibility of provided HTML content.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         Dictionary with results for each WCAG 2.1 navigable accessibility criterion
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return {'error': extraction_result['message']}
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = NavigableChecker(html_content, url)
     return checker.run_all_checks()
 
-@keyword
-def generate_navigable_accessibility_report(html_content: str, url: str = "", include_html: bool = False) -> str:
+@keyword("Generate2_4_Report")
+def generate_navigable_accessibility_report(source=None, html_content: str = "", url: str = "", include_html: bool = False) -> str:
     """
     Generate a human-readable navigable accessibility report.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         include_html: Whether to include HTML formatting in the report
         
     Returns:
         Formatted report as string
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return f"Error: {extraction_result['message']}"
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = NavigableChecker(html_content, url)
     return checker.generate_report(include_html)
 
-@keyword
-def check_navigable_accessibility_level_a(html_content: str, url: str = "") -> Dict[str, bool]:
+@keyword("VerifyGuideline2_4_ComplianceA")
+def check_navigable_accessibility_level_a(source=None, html_content: str = "", url: str = "") -> Dict[str, bool]:
     """
     Check if the HTML content passes WCAG 2.1 Level A navigable accessibility requirements.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         Dictionary with test results for each criterion and overall pass/fail status
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return {'error': extraction_result['message'], 'overall_pass': False}
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = NavigableChecker(html_content, url)
     return checker.check_compliance_level('A')
 
-@keyword
-def check_navigable_accessibility_level_aa(html_content: str, url: str = "") -> Dict[str, bool]:
+@keyword("VerifyGuideline2_4_ComplianceAA")
+def check_navigable_accessibility_level_aa(source=None, html_content: str = "", url: str = "") -> Dict[str, bool]:
     """
     Check if the HTML content passes WCAG 2.1 Level AA navigable accessibility requirements.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         Dictionary with test results for each criterion and overall pass/fail status
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return {'error': extraction_result['message'], 'overall_pass': False}
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = NavigableChecker(html_content, url)
     return checker.check_compliance_level('AA')
 
-@keyword
-def check_navigable_accessibility_level_aaa(html_content: str, url: str = "") -> Dict[str, bool]:
+@keyword("VerifyGuideline2_4_ComplianceAAA")
+def check_navigable_accessibility_level_aaa(source=None, html_content: str = "", url: str = "") -> Dict[str, bool]:
     """
     Check if the HTML content passes WCAG 2.1 Level AAA navigable accessibility requirements.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         Dictionary with test results for each criterion and overall pass/fail status
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return {'error': extraction_result['message'], 'overall_pass': False}
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = NavigableChecker(html_content, url)
     return checker.check_compliance_level('AAA')
 
-@keyword
-def generate_navigable_accessibility_compliance_report(html_content: str, url: str = "", level: str = "A") -> str:
+@keyword("Generate2_4_ComplianceReport")
+def generate_navigable_accessibility_compliance_report(source=None, html_content: str = "", url: str = "", level: str = "A") -> str:
     """
     Generate a compliance report for WCAG 2.1 navigable accessibility at the specified level.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         level: Compliance level to check ('A', 'AA', or 'AAA')
         
     Returns:
@@ -289,6 +547,22 @@ def generate_navigable_accessibility_compliance_report(html_content: str, url: s
         - Detailed issues with WCAG references
         - Recommendations for fixes
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return f"Error: {extraction_result['message']}"
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = NavigableChecker(html_content, url)
     return checker.generate_compliance_report(level)
 
@@ -319,7 +593,7 @@ class NavigableChecker:
         self.html_content = html_content
         self.url = url if url else self.url
         self.soup = BeautifulSoup(html_content, 'html.parser')
-
+        
     def check_bypass_blocks(self) -> List[Dict[str, Any]]:
         """
         Check SC 2.4.1 Bypass Blocks (Level A)
@@ -330,10 +604,11 @@ class NavigableChecker:
         """
         issues = []
         
+        # Check for elements that typically cause keyboard accessibility issues
         if not self.soup:
             logger.warning("No HTML content provided to analyze")
             return issues
-        
+            
         # Check for skip links
         skip_links = self.soup.select('a[href^="#"]:contains("skip"), a[href^="#"]:contains("Skip")')
         
@@ -437,7 +712,7 @@ class NavigableChecker:
         if not self.soup:
             logger.warning("No HTML content provided to analyze")
             return issues
-        
+            
         # Check for potentially problematic tabindex values
         positive_tabindex = self.soup.select('[tabindex]:not([tabindex="-1"]):not([tabindex="0"])')
         for element in positive_tabindex:
@@ -1136,8 +1411,7 @@ if __name__ == "__main__":
     import argparse
     
     parser = argparse.ArgumentParser(description='Analyze navigable accessibility of HTML content.')
-    parser.add_argument('input', help='HTML file to analyze or URL (if --fetch is specified)')
-    parser.add_argument('--fetch', action='store_true', help='Fetch HTML from URL instead of reading local file')
+    parser.add_argument('input', help='HTML file to analyze, URL, or "current" to use the current page')
     parser.add_argument('--output', help='Output file for report (defaults to stdout)')
     parser.add_argument('--html', action='store_true', help='Generate HTML-formatted report')
     parser.add_argument('--level', choices=['A', 'AA', 'AAA'], default=None, 
@@ -1146,23 +1420,14 @@ if __name__ == "__main__":
     args = parser.parse_args()
     
     try:
-        if args.fetch:
-            import requests
-            url = args.input
-            response = requests.get(url)
-            response.raise_for_status()
-            html_content = response.text
-        else:
-            with open(args.input, 'r', encoding='utf-8') as f:
-                html_content = f.read()
-                url = args.input
-        
-        checker = NavigableChecker(html_content, url)
-        
+        source = args.input
+        if source.lower() == 'current':
+            source = None  # Will use get_current_page_html()
+            
         if args.level:
-            report = checker.generate_compliance_report(args.level)
+            report = generate_navigable_accessibility_compliance_report(source=source, level=args.level)
         else:
-            report = checker.generate_report(args.html)
+            report = generate_navigable_accessibility_report(source=source, include_html=args.html)
         
         if args.output:
             with open(args.output, 'w', encoding='utf-8') as f:

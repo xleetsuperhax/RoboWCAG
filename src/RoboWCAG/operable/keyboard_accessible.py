@@ -18,30 +18,50 @@ from bs4 import BeautifulSoup
 from typing import Dict, List, Tuple, Optional, Any, Union
 from robot.api.deco import keyword, not_keyword
 
+# Import HTML extraction utilities
+from RoboWCAG.utils.html_extractor import extract_and_parse, get_current_page_html
+
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
-@keyword
-def check_keyboard_operable(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+@keyword("Check2_1_1_KeyboardOperable")
+def check_keyboard_operable(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 2.1.1 Keyboard (Level A)
     All functionality is operable through a keyboard interface without requiring 
     specific timings for individual keystrokes.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         List of issues found
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = KeyboardAccessibilityChecker(html_content, url)
     return checker.check_keyboard_operable()
 
-@keyword
-def check_no_keyboard_trap(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+@keyword("Check2_1_2_KeyboardTrap")
+def check_no_keyboard_trap(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 2.1.2 No Keyboard Trap (Level A)
     Ensure that keyboard focus can be moved away from a component using the keyboard.
@@ -49,33 +69,67 @@ def check_no_keyboard_trap(html_content: str, url: str = "") -> List[Dict[str, A
     Note: This check provides guidance but requires manual testing to confirm.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         List of issues found
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = KeyboardAccessibilityChecker(html_content, url)
     return checker.check_no_keyboard_trap()
 
-@keyword
-def check_keyboard_no_exception(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+@keyword("Check2_1_3_KeyboardNoException")
+def check_keyboard_no_exception(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 2.1.3 Keyboard (No Exception) (Level AAA)
     All functionality is available via keyboard with no exceptions.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         List of issues found
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = KeyboardAccessibilityChecker(html_content, url)
     return checker.check_keyboard_no_exception()
 
-@keyword
-def check_character_key_shortcuts(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+@keyword("Check2_1_4_CharacterKeyShortcuts")
+def check_character_key_shortcuts(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 2.1.4 Character Key Shortcuts (Level A)
     If a keyboard shortcut uses only letter, punctuation, number, or symbol characters,
@@ -85,99 +139,202 @@ def check_character_key_shortcuts(html_content: str, url: str = "") -> List[Dict
     - Active only on focus: The keyboard shortcut is only active when the component has focus
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         List of issues found
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return [{'error': extraction_result['message']}]
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = KeyboardAccessibilityChecker(html_content, url)
     return checker.check_character_key_shortcuts()
 
-@keyword
-def analyze_keyboard_accessibility(html_content: str, url: str = "") -> Dict[str, List[Dict[str, Any]]]:
+@keyword("Analyze2_1_Accessibility")
+def analyze_keyboard_accessibility(source=None, html_content: str = "", url: str = "") -> Dict[str, List[Dict[str, Any]]]:
     """
     Analyze keyboard accessibility of provided HTML content.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         Dictionary with results for each WCAG 2.1 keyboard accessibility criterion
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return {'error': extraction_result['message']}
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = KeyboardAccessibilityChecker(html_content, url)
     return checker.run_all_checks()
 
-@keyword
-def generate_accessibility_report(html_content: str, url: str = "", include_html: bool = False) -> str:
+@keyword("Generate2_1_Report")
+def generate_accessibility_report(source=None, html_content: str = "", url: str = "", include_html: bool = False) -> str:
     """
     Generate a human-readable keyboard accessibility report.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         include_html: Whether to include HTML formatting in the report
         
     Returns:
         Formatted report as string
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return f"Error: {extraction_result['message']}"
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = KeyboardAccessibilityChecker(html_content, url)
     return checker.generate_report(include_html)
 
-@keyword
-def check_keyboard_accessibility_level_a(html_content: str, url: str = "") -> Dict[str, bool]:
+@keyword("VerifyGuideline2_1_ComplianceA")
+def check_keyboard_accessibility_level_a(source=None, html_content: str = "", url: str = "") -> Dict[str, bool]:
     """
     Check if the HTML content passes WCAG 2.1 Level A keyboard accessibility requirements.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         Dictionary with test results for each criterion and overall pass/fail status
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return {'error': extraction_result['message'], 'overall_pass': False}
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = KeyboardAccessibilityChecker(html_content, url)
     return checker.check_compliance_level('A')
 
-@keyword
-def check_keyboard_accessibility_level_aa(html_content: str, url: str = "") -> Dict[str, bool]:
+@keyword("VerifyGuideline2_1_ComplianceAA")
+def check_keyboard_accessibility_level_aa(source=None, html_content: str = "", url: str = "") -> Dict[str, bool]:
     """
     Check if the HTML content passes WCAG 2.1 Level AA keyboard accessibility requirements.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         Dictionary with test results for each criterion and overall pass/fail status
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return {'error': extraction_result['message'], 'overall_pass': False}
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = KeyboardAccessibilityChecker(html_content, url)
     return checker.check_compliance_level('AA')
 
-@keyword
-def check_keyboard_accessibility_level_aaa(html_content: str, url: str = "") -> Dict[str, bool]:
+@keyword("VerifyGuideline2_1_ComplianceAAA")
+def check_keyboard_accessibility_level_aaa(source=None, html_content: str = "", url: str = "") -> Dict[str, bool]:
     """
     Check if the HTML content passes WCAG 2.1 Level AAA keyboard accessibility requirements.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
         Dictionary with test results for each criterion and overall pass/fail status
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return {'error': extraction_result['message'], 'overall_pass': False}
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = KeyboardAccessibilityChecker(html_content, url)
     return checker.check_compliance_level('AAA')
 
-@keyword
-def generate_keyboard_accessibility_compliance_report(html_content: str, url: str = "", level: str = "A") -> str:
+@keyword("Generate2_1_ComplianceReport")
+def generate_keyboard_accessibility_compliance_report(source=None, html_content: str = "", url: str = "", level: str = "A") -> str:
     """
     Generate a compliance report for WCAG 2.1 keyboard accessibility at the specified level.
     
     Args:
-        html_content: HTML content to analyze
-        url: URL of the web page (for reference)
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
         level: Compliance level to check ('A', 'AA', or 'AAA')
         
     Returns:
@@ -187,6 +344,22 @@ def generate_keyboard_accessibility_compliance_report(html_content: str, url: st
         - Detailed issues with WCAG references
         - Recommendations for fixes
     """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return f"Error: {extraction_result['message']}"
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
     checker = KeyboardAccessibilityChecker(html_content, url)
     return checker.generate_compliance_report(level)
 
@@ -677,8 +850,7 @@ if __name__ == "__main__":
     import argparse
     
     parser = argparse.ArgumentParser(description='Analyze keyboard accessibility of HTML content.')
-    parser.add_argument('input', help='HTML file to analyze or URL (if --fetch is specified)')
-    parser.add_argument('--fetch', action='store_true', help='Fetch HTML from URL instead of reading local file')
+    parser.add_argument('input', help='HTML file to analyze, URL, or "current" to use the current page')
     parser.add_argument('--output', help='Output file for report (defaults to stdout)')
     parser.add_argument('--html', action='store_true', help='Generate HTML-formatted report')
     parser.add_argument('--level', choices=['A', 'AA', 'AAA'], default=None, 
@@ -687,23 +859,14 @@ if __name__ == "__main__":
     args = parser.parse_args()
     
     try:
-        if args.fetch:
-            import requests
-            url = args.input
-            response = requests.get(url)
-            response.raise_for_status()
-            html_content = response.text
-        else:
-            with open(args.input, 'r', encoding='utf-8') as f:
-                html_content = f.read()
-                url = args.input
-        
-        checker = KeyboardAccessibilityChecker(html_content, url)
-        
+        source = args.input
+        if source.lower() == 'current':
+            source = None  # Will use get_current_page_html()
+            
         if args.level:
-            report = checker.generate_compliance_report(args.level)
+            report = generate_keyboard_accessibility_compliance_report(source=source, level=args.level)
         else:
-            report = checker.generate_report(args.html)
+            report = generate_accessibility_report(source=source, include_html=args.html)
         
         if args.output:
             with open(args.output, 'w', encoding='utf-8') as f:

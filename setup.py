@@ -6,25 +6,23 @@ Setup script for RoboWCAG.
 from setuptools import setup, find_packages
 import os
 
-# Get the version from the version.py file
-version_file = os.path.join('src', 'RoboWCAG', 'version.py')
-version_info = {}
-with open(version_file, 'r') as f:
-    # Execute the file to get the __version__ variable
-    exec(f.read())
+# Version as a simple variable instead of reading from a file
+__version__ = '0.1.0'
 
-with open('README.md', 'r', encoding='utf-8') as f:
-    long_description = f.read()
-
-version = version_info['__version__']
+# Check if README exists before trying to read it
+readme_path = 'README.md'
+long_description = ''
+if os.path.exists(readme_path):
+    with open(readme_path, 'r', encoding='utf-8') as f:
+        long_description = f.read()
 
 setup(
     name='RoboWCAG',
-    version=version,
+    version=__version__,
     description='A library for testing web content against WCAG 2.1 accessibility guidelines',
     long_description=long_description,
     long_description_content_type='text/markdown',
-    author='Roni Georgiev',
+    author='Roni Sheitanov',
     author_email='your.email@example.com',
     url='https://github.com/xleetsuperhax/RoboWCAG',
     package_dir={'': 'src'},
