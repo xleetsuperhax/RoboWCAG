@@ -24,6 +24,77 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(level
 logger = logging.getLogger(__name__)
 
 @keyword
+def check_keyboard_operable(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 2.1.1 Keyboard (Level A)
+    All functionality is operable through a keyboard interface without requiring 
+    specific timings for individual keystrokes.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        List of issues found
+    """
+    checker = KeyboardAccessibilityChecker(html_content, url)
+    return checker.check_keyboard_operable()
+
+@keyword
+def check_no_keyboard_trap(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 2.1.2 No Keyboard Trap (Level A)
+    Ensure that keyboard focus can be moved away from a component using the keyboard.
+    
+    Note: This check provides guidance but requires manual testing to confirm.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        List of issues found
+    """
+    checker = KeyboardAccessibilityChecker(html_content, url)
+    return checker.check_no_keyboard_trap()
+
+@keyword
+def check_keyboard_no_exception(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 2.1.3 Keyboard (No Exception) (Level AAA)
+    All functionality is available via keyboard with no exceptions.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        List of issues found
+    """
+    checker = KeyboardAccessibilityChecker(html_content, url)
+    return checker.check_keyboard_no_exception()
+
+@keyword
+def check_character_key_shortcuts(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 2.1.4 Character Key Shortcuts (Level A)
+    If a keyboard shortcut uses only letter, punctuation, number, or symbol characters,
+    then at least one of the following is true:
+    - Turn off: A mechanism is available to turn the shortcut off
+    - Remap: A mechanism is available to remap the shortcut
+    - Active only on focus: The keyboard shortcut is only active when the component has focus
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        List of issues found
+    """
+    checker = KeyboardAccessibilityChecker(html_content, url)
+    return checker.check_character_key_shortcuts()
+
+@keyword
 def analyze_keyboard_accessibility(html_content: str, url: str = "") -> Dict[str, List[Dict[str, Any]]]:
     """
     Analyze keyboard accessibility of provided HTML content.

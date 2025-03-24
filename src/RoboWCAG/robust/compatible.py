@@ -39,6 +39,60 @@ except ImportError:
     logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
     logger = logging.getLogger(__name__)
 
+@keyword
+def check_parsing(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 4.1.1 Parsing (Level A)
+    In content implemented using markup languages, elements have complete start and end tags,
+    elements are nested according to their specifications, elements do not contain duplicate 
+    attributes, and any IDs are unique, except where the specifications allow these features.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        List of issues found
+    """
+    checker = CompatibilityChecker(html_content, url)
+    return checker.check_parsing()
+
+@keyword
+def check_name_role_value(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 4.1.2 Name, Role, Value (Level A)
+    For all user interface components, the name and role can be programmatically determined;
+    states, properties, and values can be programmatically set; and notification of changes
+    to these items is available to user agents, including assistive technologies.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        List of issues found
+    """
+    checker = CompatibilityChecker(html_content, url)
+    return checker.check_name_role_value()
+
+@keyword
+def check_status_messages(html_content: str, url: str = "") -> List[Dict[str, Any]]:
+    """
+    Check SC 4.1.3 Status Messages (Level AA)
+    In content implemented using markup languages, status messages can be programmatically
+    determined through role or properties such that they can be presented to the user
+    by assistive technologies without receiving focus.
+    
+    Args:
+        html_content: HTML content to analyze
+        url: URL of the web page (for reference)
+        
+    Returns:
+        List of issues found
+    """
+    checker = CompatibilityChecker(html_content, url)
+    return checker.check_status_messages()
+
 @keyword("Check Compatibility Level A")
 def check_compatibility_level_a(html_content: str, url: str = "") -> Dict[str, bool]:
     """
