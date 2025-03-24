@@ -25,7 +25,7 @@ from utils.html_extractor import extract_and_parse, get_current_page_html
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
-@keyword
+@keyword("Check2_1_1_KeyboardOperable")
 def check_keyboard_operable(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 2.1.1 Keyboard (Level A)
@@ -59,7 +59,7 @@ def check_keyboard_operable(source=None, html_content: str = "", url: str = "") 
     checker = KeyboardAccessibilityChecker(html_content, url)
     return checker.check_keyboard_operable()
 
-@keyword
+@keyword("Check2_1_2_KeyboardTrap")
 def check_no_keyboard_trap(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 2.1.2 No Keyboard Trap (Level A)
@@ -94,7 +94,7 @@ def check_no_keyboard_trap(source=None, html_content: str = "", url: str = "") -
     checker = KeyboardAccessibilityChecker(html_content, url)
     return checker.check_no_keyboard_trap()
 
-@keyword
+@keyword("Check2_1_3_KeyboardNoException")
 def check_keyboard_no_exception(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 2.1.3 Keyboard (No Exception) (Level AAA)
@@ -127,7 +127,7 @@ def check_keyboard_no_exception(source=None, html_content: str = "", url: str = 
     checker = KeyboardAccessibilityChecker(html_content, url)
     return checker.check_keyboard_no_exception()
 
-@keyword
+@keyword("Check2_1_4_CharacterKeyShortcuts")
 def check_character_key_shortcuts(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 2.1.4 Character Key Shortcuts (Level A)
@@ -164,7 +164,7 @@ def check_character_key_shortcuts(source=None, html_content: str = "", url: str 
     checker = KeyboardAccessibilityChecker(html_content, url)
     return checker.check_character_key_shortcuts()
 
-@keyword
+@keyword("Analyze2_1_Accessibility")
 def analyze_keyboard_accessibility(source=None, html_content: str = "", url: str = "") -> Dict[str, List[Dict[str, Any]]]:
     """
     Analyze keyboard accessibility of provided HTML content.
@@ -196,7 +196,7 @@ def analyze_keyboard_accessibility(source=None, html_content: str = "", url: str
     checker = KeyboardAccessibilityChecker(html_content, url)
     return checker.run_all_checks()
 
-@keyword
+@keyword("Generate2_1_Report")
 def generate_accessibility_report(source=None, html_content: str = "", url: str = "", include_html: bool = False) -> str:
     """
     Generate a human-readable keyboard accessibility report.
@@ -229,7 +229,7 @@ def generate_accessibility_report(source=None, html_content: str = "", url: str 
     checker = KeyboardAccessibilityChecker(html_content, url)
     return checker.generate_report(include_html)
 
-@keyword
+@keyword("VerifyGuideline2_1_ComplianceA")
 def check_keyboard_accessibility_level_a(source=None, html_content: str = "", url: str = "") -> Dict[str, bool]:
     """
     Check if the HTML content passes WCAG 2.1 Level A keyboard accessibility requirements.
@@ -261,7 +261,7 @@ def check_keyboard_accessibility_level_a(source=None, html_content: str = "", ur
     checker = KeyboardAccessibilityChecker(html_content, url)
     return checker.check_compliance_level('A')
 
-@keyword
+@keyword("VerifyGuideline2_1_ComplianceAA")
 def check_keyboard_accessibility_level_aa(source=None, html_content: str = "", url: str = "") -> Dict[str, bool]:
     """
     Check if the HTML content passes WCAG 2.1 Level AA keyboard accessibility requirements.
@@ -293,7 +293,7 @@ def check_keyboard_accessibility_level_aa(source=None, html_content: str = "", u
     checker = KeyboardAccessibilityChecker(html_content, url)
     return checker.check_compliance_level('AA')
 
-@keyword
+@keyword("VerifyGuideline2_1_ComplianceAAA")
 def check_keyboard_accessibility_level_aaa(source=None, html_content: str = "", url: str = "") -> Dict[str, bool]:
     """
     Check if the HTML content passes WCAG 2.1 Level AAA keyboard accessibility requirements.
@@ -325,7 +325,7 @@ def check_keyboard_accessibility_level_aaa(source=None, html_content: str = "", 
     checker = KeyboardAccessibilityChecker(html_content, url)
     return checker.check_compliance_level('AAA')
 
-@keyword
+@keyword("Generate2_1_ComplianceReport")
 def generate_keyboard_accessibility_compliance_report(source=None, html_content: str = "", url: str = "", level: str = "A") -> str:
     """
     Generate a compliance report for WCAG 2.1 keyboard accessibility at the specified level.

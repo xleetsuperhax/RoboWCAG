@@ -31,7 +31,7 @@ from utils.html_extractor import extract_and_parse, get_current_page_html
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
-@keyword
+@keyword("Check2_4_1_BypassBlocks")
 def check_bypass_blocks(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 2.4.1 Bypass Blocks (Level A)
@@ -64,7 +64,7 @@ def check_bypass_blocks(source=None, html_content: str = "", url: str = "") -> L
     checker = NavigableChecker(html_content, url)
     return checker.check_bypass_blocks()
 
-@keyword
+@keyword("Check2_4_2_PageTitle")
 def check_page_titled(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 2.4.2 Page Titled (Level A)
@@ -97,7 +97,7 @@ def check_page_titled(source=None, html_content: str = "", url: str = "") -> Lis
     checker = NavigableChecker(html_content, url)
     return checker.check_page_titled()
 
-@keyword
+@keyword("Check2_4_3_FocusOrder")
 def check_focus_order(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 2.4.3 Focus Order (Level A)
@@ -132,7 +132,7 @@ def check_focus_order(source=None, html_content: str = "", url: str = "") -> Lis
     checker = NavigableChecker(html_content, url)
     return checker.check_focus_order()
 
-@keyword
+@keyword("Check2_4_4_LinkPurposeInContext")
 def check_link_purpose_in_context(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 2.4.4 Link Purpose (In Context) (Level A)
@@ -166,7 +166,7 @@ def check_link_purpose_in_context(source=None, html_content: str = "", url: str 
     checker = NavigableChecker(html_content, url)
     return checker.check_link_purpose_in_context()
 
-@keyword
+@keyword("Check2_4_5_MultipleWays")
 def check_multiple_ways(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 2.4.5 Multiple Ways (Level AA)
@@ -200,7 +200,7 @@ def check_multiple_ways(source=None, html_content: str = "", url: str = "") -> L
     checker = NavigableChecker(html_content, url)
     return checker.check_multiple_ways()
 
-@keyword
+@keyword("Check2_4_6_HeadingsAndLabels")
 def check_headings_and_labels(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 2.4.6 Headings and Labels (Level AA)
@@ -233,7 +233,7 @@ def check_headings_and_labels(source=None, html_content: str = "", url: str = ""
     checker = NavigableChecker(html_content, url)
     return checker.check_headings_and_labels()
 
-@keyword
+@keyword("Check2_4_7_FocusVisible")
 def check_focus_visible(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 2.4.7 Focus Visible (Level AA)
@@ -267,7 +267,7 @@ def check_focus_visible(source=None, html_content: str = "", url: str = "") -> L
     checker = NavigableChecker(html_content, url)
     return checker.check_focus_visible()
 
-@keyword
+@keyword("Check2_4_8_Location")
 def check_location(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 2.4.8 Location (Level AAA)
@@ -300,7 +300,7 @@ def check_location(source=None, html_content: str = "", url: str = "") -> List[D
     checker = NavigableChecker(html_content, url)
     return checker.check_location()
 
-@keyword
+@keyword("Check2_4_9_LinkPurposeLinkOnly")
 def check_link_purpose_link_only(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 2.4.9 Link Purpose (Link Only) (Level AAA)
@@ -335,7 +335,7 @@ def check_link_purpose_link_only(source=None, html_content: str = "", url: str =
     checker = NavigableChecker(html_content, url)
     return checker.check_link_purpose_link_only()
 
-@keyword
+@keyword("Check2_4_10_SectionHeadings")
 def check_section_headings(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 2.4.10 Section Headings (Level AAA)
@@ -368,7 +368,7 @@ def check_section_headings(source=None, html_content: str = "", url: str = "") -
     checker = NavigableChecker(html_content, url)
     return checker.check_section_headings()
 
-@keyword
+@keyword("Analyze2_4_Accessibility")
 def analyze_navigable_accessibility(source=None, html_content: str = "", url: str = "") -> Dict[str, List[Dict[str, Any]]]:
     """
     Analyze navigable accessibility of provided HTML content.
@@ -400,7 +400,7 @@ def analyze_navigable_accessibility(source=None, html_content: str = "", url: st
     checker = NavigableChecker(html_content, url)
     return checker.run_all_checks()
 
-@keyword
+@keyword("Generate2_4_Report")
 def generate_navigable_accessibility_report(source=None, html_content: str = "", url: str = "", include_html: bool = False) -> str:
     """
     Generate a human-readable navigable accessibility report.
@@ -433,7 +433,7 @@ def generate_navigable_accessibility_report(source=None, html_content: str = "",
     checker = NavigableChecker(html_content, url)
     return checker.generate_report(include_html)
 
-@keyword
+@keyword("VerifyGuideline2_4_ComplianceA")
 def check_navigable_accessibility_level_a(source=None, html_content: str = "", url: str = "") -> Dict[str, bool]:
     """
     Check if the HTML content passes WCAG 2.1 Level A navigable accessibility requirements.
@@ -465,7 +465,7 @@ def check_navigable_accessibility_level_a(source=None, html_content: str = "", u
     checker = NavigableChecker(html_content, url)
     return checker.check_compliance_level('A')
 
-@keyword
+@keyword("VerifyGuideline2_4_ComplianceAA")
 def check_navigable_accessibility_level_aa(source=None, html_content: str = "", url: str = "") -> Dict[str, bool]:
     """
     Check if the HTML content passes WCAG 2.1 Level AA navigable accessibility requirements.
@@ -497,7 +497,7 @@ def check_navigable_accessibility_level_aa(source=None, html_content: str = "", 
     checker = NavigableChecker(html_content, url)
     return checker.check_compliance_level('AA')
 
-@keyword
+@keyword("VerifyGuideline2_4_ComplianceAAA")
 def check_navigable_accessibility_level_aaa(source=None, html_content: str = "", url: str = "") -> Dict[str, bool]:
     """
     Check if the HTML content passes WCAG 2.1 Level AAA navigable accessibility requirements.
@@ -529,7 +529,7 @@ def check_navigable_accessibility_level_aaa(source=None, html_content: str = "",
     checker = NavigableChecker(html_content, url)
     return checker.check_compliance_level('AAA')
 
-@keyword
+@keyword("Generate2_4_ComplianceReport")
 def generate_navigable_accessibility_compliance_report(source=None, html_content: str = "", url: str = "", level: str = "A") -> str:
     """
     Generate a compliance report for WCAG 2.1 navigable accessibility at the specified level.

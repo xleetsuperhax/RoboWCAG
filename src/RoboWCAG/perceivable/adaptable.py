@@ -47,7 +47,7 @@ except ImportError:
     logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
     logger = logging.getLogger(__name__)
 
-@keyword
+@keyword("Check1_3_1_InfoAndRelationships")
 def check_info_and_relationships(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 1.3.1 Info and Relationships (Level A)
@@ -81,7 +81,7 @@ def check_info_and_relationships(source=None, html_content: str = "", url: str =
     checker = AdaptableChecker(html_content, url)
     return checker.check_info_and_relationships()
 
-@keyword
+@keyword("Check1_3_2_MeaningfulSequence")
 def check_meaningful_sequence(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 1.3.2 Meaningful Sequence (Level A)
@@ -115,7 +115,7 @@ def check_meaningful_sequence(source=None, html_content: str = "", url: str = ""
     checker = AdaptableChecker(html_content, url)
     return checker.check_meaningful_sequence()
 
-@keyword
+@keyword("Check1_3_3_SensoryCharacteristics")
 def check_sensory_characteristics(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 1.3.3 Sensory Characteristics (Level A)
@@ -149,7 +149,7 @@ def check_sensory_characteristics(source=None, html_content: str = "", url: str 
     checker = AdaptableChecker(html_content, url)
     return checker.check_sensory_characteristics()
 
-@keyword
+@keyword("Check1_3_4_Orientation")
 def check_orientation(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 1.3.4 Orientation (Level AA)
@@ -183,7 +183,7 @@ def check_orientation(source=None, html_content: str = "", url: str = "") -> Lis
     checker = AdaptableChecker(html_content, url)
     return checker.check_orientation()
 
-@keyword
+@keyword("Check1_3_5_InputPurpose")
 def check_identify_input_purpose(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 1.3.5 Identify Input Purpose (Level AA)
@@ -217,7 +217,7 @@ def check_identify_input_purpose(source=None, html_content: str = "", url: str =
     checker = AdaptableChecker(html_content, url)
     return checker.check_identify_input_purpose()
 
-@keyword
+@keyword("Check1_3_6_IdentifyPurpose")
 def check_identify_purpose(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 1.3.6 Identify Purpose (Level AAA)
@@ -251,7 +251,7 @@ def check_identify_purpose(source=None, html_content: str = "", url: str = "") -
     checker = AdaptableChecker(html_content, url)
     return checker.check_identify_purpose()
 
-@keyword
+@keyword("Analyze1_3_Accessibility")
 def analyze_adaptable_accessibility(source=None, html_content: str = "", url: str = "") -> Dict[str, List[Dict[str, Any]]]:
     """
     Analyze adaptable accessibility of provided HTML content.
@@ -283,7 +283,7 @@ def analyze_adaptable_accessibility(source=None, html_content: str = "", url: st
     checker = AdaptableChecker(html_content, url)
     return checker.run_all_checks()
 
-@keyword
+@keyword("Generate1_3_Report")
 def generate_adaptable_accessibility_report(source=None, html_content: str = "", url: str = "", include_html: bool = False) -> str:
     """
     Generate a human-readable adaptable accessibility report.
@@ -316,7 +316,7 @@ def generate_adaptable_accessibility_report(source=None, html_content: str = "",
     checker = AdaptableChecker(html_content, url)
     return checker.generate_report(include_html)
 
-@keyword
+@keyword("VerifyGuideline1_3_ComplianceA")
 def check_adaptable_accessibility_level_a(source=None, html_content: str = "", url: str = "") -> Dict[str, bool]:
     """
     Check if the HTML content passes WCAG 2.1 Level A adaptable accessibility requirements.
@@ -348,7 +348,7 @@ def check_adaptable_accessibility_level_a(source=None, html_content: str = "", u
     checker = AdaptableChecker(html_content, url)
     return checker.check_compliance_level('A')
 
-@keyword
+@keyword("VerifyGuideline1_3_ComplianceAA")
 def check_adaptable_accessibility_level_aa(source=None, html_content: str = "", url: str = "") -> Dict[str, bool]:
     """
     Check if the HTML content passes WCAG 2.1 Level AA adaptable accessibility requirements.
@@ -380,7 +380,7 @@ def check_adaptable_accessibility_level_aa(source=None, html_content: str = "", 
     checker = AdaptableChecker(html_content, url)
     return checker.check_compliance_level('AA')
 
-@keyword
+@keyword("VerifyGuideline1_3_ComplianceAAA")
 def check_adaptable_accessibility_level_aaa(source=None, html_content: str = "", url: str = "") -> Dict[str, bool]:
     """
     Check if the HTML content passes WCAG 2.1 Level AAA adaptable accessibility requirements.
@@ -412,7 +412,7 @@ def check_adaptable_accessibility_level_aaa(source=None, html_content: str = "",
     checker = AdaptableChecker(html_content, url)
     return checker.check_compliance_level('AAA')
 
-@keyword
+@keyword("Generate1_3_ComplianceReport")
 def generate_adaptable_accessibility_compliance_report(source=None, html_content: str = "", url: str = "", level: str = "A") -> str:
     """
     Generate a compliance report for WCAG 2.1 adaptable accessibility at the specified level.

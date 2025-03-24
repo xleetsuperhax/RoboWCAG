@@ -40,7 +40,7 @@ except ImportError:
     logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
     logger = logging.getLogger(__name__)
 
-@keyword
+@keyword("Check4_1_1_Parsing")
 def check_parsing(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 4.1.1 Parsing (Level A)
@@ -75,7 +75,7 @@ def check_parsing(source=None, html_content: str = "", url: str = "") -> List[Di
     checker = CompatibilityChecker(html_content, url)
     return checker.check_parsing()
 
-@keyword
+@keyword("Check4_1_2_NameRoleValue")
 def check_name_role_value(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 4.1.2 Name, Role, Value (Level A)
@@ -110,7 +110,7 @@ def check_name_role_value(source=None, html_content: str = "", url: str = "") ->
     checker = CompatibilityChecker(html_content, url)
     return checker.check_name_role_value()
 
-@keyword
+@keyword("Check4_1_3_StatusMessages")
 def check_status_messages(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 4.1.3 Status Messages (Level AA)
@@ -145,7 +145,7 @@ def check_status_messages(source=None, html_content: str = "", url: str = "") ->
     checker = CompatibilityChecker(html_content, url)
     return checker.check_status_messages()
 
-@keyword("Check Compatibility Level A")
+@keyword("VerifyGuideline4_1_ComplianceA")
 def check_compatibility_level_a(source=None, html_content: str = "", url: str = "") -> Dict[str, bool]:
     """
     Check if the HTML content passes WCAG 2.1 Level A compatibility requirements.
@@ -177,7 +177,7 @@ def check_compatibility_level_a(source=None, html_content: str = "", url: str = 
     checker = CompatibilityChecker(html_content, url)
     return checker.check_compliance_level('A')
 
-@keyword("Check Compatibility Level AA")
+@keyword("VerifyGuideline4_1_ComplianceAA")
 def check_compatibility_level_aa(source=None, html_content: str = "", url: str = "") -> Dict[str, bool]:
     """
     Check if the HTML content passes WCAG 2.1 Level AA compatibility requirements.
@@ -209,7 +209,7 @@ def check_compatibility_level_aa(source=None, html_content: str = "", url: str =
     checker = CompatibilityChecker(html_content, url)
     return checker.check_compliance_level('AA')
 
-@keyword("Generate Compatibility Compliance Report")
+@keyword("Generate4_1_ComplianceReport")
 def generate_compatibility_compliance_report(source=None, html_content: str = "", url: str = "", level: str = "A") -> str:
     """
     Generate a compliance report for WCAG 2.1 compatibility at the specified level.
