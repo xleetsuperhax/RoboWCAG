@@ -8,10 +8,11 @@ Library    RoboWCAG.perceivable.distinguishable
 
 *** Variables ***
 ${URL}=    https://example.com
-#Change this URL to the website you want to test
+#Change this URL to the website you want to test, leaving this empty / removing this variable will test the current page in focus
 
 #IMPORTANT: Do not put quotation marks ("" or '' when defining the level (A, AA or AAA))
 ${COMPLIANCE_LEVEL}=    AA
+${CLAUDE_API_KEY}=    ${EMPTY}  # Set this to your API key if available
 
 *** Test Cases ***
 # High-level Compliance Tests for Guideline 1.1 - Text Alternatives
@@ -23,14 +24,14 @@ Verify Text Alternatives Compliance
 Verify Adaptable Compliance
     Run Keyword And Continue On Failure    Test Adaptable Level A Compliance
     Run Keyword And Continue On Failure    Test Adaptable Level AA Compliance
-    Run Keyword If    '${COMPLIANCE_LEVEL}' == 'AAA'    Run Keyword And Continue On Failure    Test Adaptable Level AAA Compliance
+    Run Keyword And Continue On Failure    Test Adaptable Level AAA Compliance
     Generate Adaptable Compliance Report
 
 # High-level Compliance Tests for Guideline 1.4 - Distinguishable
 Verify Distinguishable Compliance
     Run Keyword And Continue On Failure    Test Distinguishable Level A Compliance
     Run Keyword And Continue On Failure    Test Distinguishable Level AA Compliance
-    Run Keyword If    '${COMPLIANCE_LEVEL}' == 'AAA'    Run Keyword And Continue On Failure    Test Distinguishable Level AAA Compliance
+    Run Keyword And Continue On Failure    Test Distinguishable Level AAA Compliance
     Generate Distinguishable Compliance Report
 
 # Specific Text Alternatives Criteria Tests (Guideline 1.1)
