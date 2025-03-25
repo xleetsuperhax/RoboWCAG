@@ -286,40 +286,6 @@ def check_contrast_enhanced(source=None, html_content: str = "", url: str = "", 
     checker = DistinguishableChecker(html_content, url, api_key)
     return checker.check_contrast_enhanced(screenshot)
 
-@keyword("Check1_4_7_LowOrNoBackgroundAudio")
-def check_low_or_no_background_audio(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
-    """
-    Check SC 1.4.7 Low or No Background Audio (Level AAA)
-    For prerecorded audio-only content that contains primarily speech, background sounds are at least 20 decibels
-    lower than the foreground speech, can be turned off, or are not present.
-    
-    Args:
-        source: Source to extract HTML from (URL, file path, or browser instance)
-        html_content: HTML content to analyze (used if source is not provided)
-        url: URL of the web page (for reference, used if source is not provided)
-        
-    Returns:
-        List of issues found
-    """
-    # Extract HTML if source is provided or if no HTML content is provided
-    if source or not html_content:
-        # If source is not specified but HTML content is empty, get current page
-        if not source and not html_content:
-            extraction_result = get_current_page_html()
-        else:
-            extraction_result = extract_and_parse(source)
-        
-        # Check if extraction was successful
-        if extraction_result['status'] == 'error':
-            return [{'error': extraction_result['message']}]
-        
-        # Use the extracted content
-        html_content = extraction_result['html']
-        url = extraction_result['url'] if not url else url
-    
-    checker = DistinguishableChecker(html_content, url)
-    return checker.check_low_or_no_background_audio()
-
 @keyword("Check1_4_8_VisualPresentation")
 def check_visual_presentation(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
@@ -1401,71 +1367,6 @@ class DistinguishableChecker:
                 'issue': 'Element appears to use medium gray text which may have insufficient contrast for AAA',
                 'recommendation': 'Use darker text colors to ensure a minimum contrast ratio of 7:1'
             })
-        
-        return issues
-
-    def check_low_or_no_background_audio(self) -> List[Dict[str, Any]]:
-        """
-        Check SC 1.4.7 Low or No Background Audio (Level AAA)
-        For prerecorded audio-only content that contains primarily speech, background sounds
-        are at least 20 decibels lower than the foreground speech, can be turned off, or are not present.
-        
-        Returns:
-            List of issues found
-        """
-        issues = []
-        
-        if not self.soup:
-            logger.warning("No HTML content provided to analyze")
-            return issues
-        
-        # Find audio elements
-        audio_elements = self.soup.find_all('audio')
-        
-        for audio in audio_elements:
-            # Skip elements with controls (user can control background audio)
-            if audio.has_attr('controls'):
-                continue
-                
-            # Check for descriptions suggesting speech content
-            if audio.has_attr('title') or audio.has_attr('aria-label'):
-                title = audio.get('title', '').lower()
-                aria_label = audio.get('aria-label', '').lower()
-                
-                speech_indicators = ['speech', 'talk', 'interview', 'podcast', 'narration', 'lecture', 'voice']
-                has_speech = any(indicator in title or indicator in aria_label for indicator in speech_indicators)
-                
-                if has_speech:
-                    issues.append({
-                        'criterion': '1.4.7',
-                        'criterion_name': 'Low or No Background Audio',
-                        'level': 'AAA',
-                        'element_info': str(audio)[:100] + ('...' if len(str(audio)) > 100 else ''),
-                        'issue': 'Audio element with speech content should have low or no background sounds',
-                        'recommendation': 'Ensure background sounds are at least 20dB lower than speech or provide a version without background audio'
-                    })
-        
-        # Check for video elements that might contain speech
-        video_elements = self.soup.find_all('video')
-        
-        for video in video_elements:
-            # Check for descriptions suggesting speech content
-            if video.has_attr('title') or video.has_attr('aria-label'):
-                title = video.get('title', '').lower()
-                aria_label = video.get('aria-label', '').lower()
-                
-                speech_indicators = ['speech', 'talk', 'interview', 'podcast', 'narration', 'lecture', 'voice']
-                has_speech = any(indicator in title or indicator in aria_label for indicator in speech_indicators)
-                
-                if has_speech:
-                    issues.append({
-                        'criterion': '1.4.7',
-                        'criterion_name': 'Low or No Background Audio',
-                        'level': 'AAA',
-                        'element_info': str(video)[:100] + ('...' if len(str(video)) > 100 else ''),
-                        'issue': 'Video element with speech content should have low or no background sounds',
-                        'recommendation': 'Ensure background sounds are at least 20dB lower than speech or provide a version without background audio'
-                    })
         
         return issues
 
