@@ -65,6 +65,8 @@ except ImportError:
 @keyword("Check3_3_1_ErrorIdentification")
 def check_error_identification(source=None, html_content: str = "", url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
     """
+    #API-KEY REQUIRED FOR FULL FUNCTIONALITY#
+    
     Check SC 3.3.1 Error Identification (Level A)
     If an input error is automatically detected, the item that is in error is identified
     and the error is described to the user in text.
@@ -133,6 +135,8 @@ def check_labels_or_instructions(source=None, html_content: str = "", url: str =
 @keyword("Check3_3_3_ErrorSuggestion")
 def check_error_suggestion(source=None, html_content: str = "", url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
     """
+    #API-KEY REQUIRED FOR FULL FUNCTIONALITY#
+    
     Check SC 3.3.3 Error Suggestion (Level AA)
     If an input error is automatically detected and suggestions for correction are known,
     then the suggestions are provided to the user, unless it would jeopardize

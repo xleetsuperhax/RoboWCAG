@@ -142,6 +142,8 @@ def check_audio_control(source=None, html_content: str = "", url: str = "") -> L
 @keyword("Check1_4_3_ContrastMinimum")
 def check_contrast_minimum(source=None, html_content: str = "", url: str = "", api_key: str = "", screenshot: str = None) -> List[Dict[str, Any]]:
     """
+    #API-KEY REQUIRED FOR FULL FUNCTIONALITY#
+
     Check SC 1.4.3 Contrast (Minimum) (Level AA)
     The visual presentation of text and images of text has a contrast ratio of at least 4.5:1, except for:
     - Large Text: At least 3:1
@@ -213,6 +215,8 @@ def check_resize_text(source=None, html_content: str = "", url: str = "") -> Lis
 @keyword("Check1_4_5_ImagesOfText")
 def check_images_of_text(source=None, html_content: str = "", url: str = "", api_key: str = "", screenshot: str = None) -> List[Dict[str, Any]]:
     """
+    #API-KEY REQUIRED FOR FULL FUNCTIONALITY#
+
     Check SC 1.4.5 Images of Text (Level AA)
     If the technologies being used can achieve the visual presentation, text is used to convey 
     information rather than images of text except for:
@@ -251,6 +255,8 @@ def check_images_of_text(source=None, html_content: str = "", url: str = "", api
 @keyword("Check1_4_6_ContrastEnhanced")
 def check_contrast_enhanced(source=None, html_content: str = "", url: str = "", api_key: str = "", screenshot: str = None) -> List[Dict[str, Any]]:
     """
+    #API-KEY REQUIRED FOR FULL FUNCTIONALITY#
+
     Check SC 1.4.6 Contrast (Enhanced) (Level AAA)
     The visual presentation of text and images of text has a contrast ratio of at least 7:1, except for:
     - Large Text: At least 4.5:1
@@ -327,6 +333,8 @@ def check_visual_presentation(source=None, html_content: str = "", url: str = ""
 @keyword("Check1_4_9_ImagesOfTextNoException")
 def check_images_of_text_no_exception(source=None, html_content: str = "", url: str = "", api_key: str = "", screenshot: str = None) -> List[Dict[str, Any]]:
     """
+    #API-KEY REQUIRED FOR FULL FUNCTIONALITY#
+
     Check SC 1.4.9 Images of Text (No Exception) (Level AAA)
     Images of text are only used for pure decoration or where a particular presentation of text is essential
     to the information being conveyed.
@@ -399,6 +407,8 @@ def check_reflow(source=None, html_content: str = "", url: str = "") -> List[Dic
 @keyword("Check1_4_11_NonTextContrast")
 def check_non_text_contrast(source=None, html_content: str = "", url: str = "", api_key: str = "", screenshot: str = None) -> List[Dict[str, Any]]:
     """
+    #API-KEY REQUIRED FOR FULL FUNCTIONALITY#
+
     Check SC 1.4.11 Non-text Contrast (Level AA)
     The visual presentation of UI components and graphical objects has a contrast ratio of at least 3:1
     against adjacent color(s).
