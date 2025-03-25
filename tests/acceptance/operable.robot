@@ -11,7 +11,9 @@ ${URL}=    https://ttbasics.com/4G_example.html
 #https://ttbasics.com/4G_example.html
 
 #IMPORTANT: Do not put quotation marks ("" or '' when defining the level (A, AA or AAA))
-${COMPLIANCE_LEVEL}=    AAA
+${COMPLIANCE_LEVEL}=    AA
+${CLAUDE_API_KEY}=    ${EMPTY}  # Set this to your API key if available
+
 
 *** Test Cases ***
 # High-level Compliance Tests

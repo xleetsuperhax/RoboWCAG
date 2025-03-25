@@ -129,6 +129,8 @@ def check_language_of_parts(source=None, html_content: str = "", url: str = "", 
 @keyword("Check3_1_3_UnusualWords")
 def check_unusual_words(source=None, html_content: str = "", url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
     """
+    #API-KEY REQUIRED FOR FULL FUNCTIONALITY#
+
     Check SC 3.1.3 Unusual Words (Level AAA)
     A mechanism is available for identifying specific definitions of words or phrases 
     used in an unusual or restricted way, including idioms and jargon.
@@ -164,6 +166,8 @@ def check_unusual_words(source=None, html_content: str = "", url: str = "", api_
 @keyword("Check3_1_4_Abbreviations")
 def check_abbreviations(source=None, html_content: str = "", url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
     """
+    #API-KEY REQUIRED FOR FULL FUNCTIONALITY#
+
     Check SC 3.1.4 Abbreviations (Level AAA)
     A mechanism is available for identifying the expanded form or meaning of abbreviations.
     
@@ -198,6 +202,8 @@ def check_abbreviations(source=None, html_content: str = "", url: str = "", api_
 @keyword("Check3_1_5_ReadingLevel")
 def check_reading_level(source=None, html_content: str = "", url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
     """
+    #API-KEY REQUIRED FOR FULL FUNCTIONALITY#
+
     Check SC 3.1.5 Reading Level (Level AAA)
     When text requires reading ability more advanced than the lower secondary education level,
     supplemental content or an alternative version is available.
@@ -233,6 +239,8 @@ def check_reading_level(source=None, html_content: str = "", url: str = "", api_
 @keyword("Check3_1_6_Pronunciation")
 def check_pronunciation(source=None, html_content: str = "", url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
     """
+    #API-KEY REQUIRED FOR FULL FUNCTIONALITY#
+
     Check SC 3.1.6 Pronunciation (Level AAA)
     A mechanism is available for identifying specific pronunciation of words where
     meaning is ambiguous without knowing the pronunciation.
