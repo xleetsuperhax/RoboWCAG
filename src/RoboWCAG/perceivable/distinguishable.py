@@ -1826,3 +1826,816 @@ class DistinguishableChecker:
                     'issue': 'SVG graphic may have insufficient contrast',
                     'recommendation': 'Ensure graphical objects have a contrast ratio of at least 3:1 against adjacent colors'
                 })
+        
+        return issues
+
+    def check_text_spacing(self) -> List[Dict[str, Any]]:
+        """
+        Check SC 1.4.12 Text Spacing (Level AA)
+        In content implemented using markup languages that support the following text style properties, no loss
+        of content or functionality occurs by setting all of the following and by changing
+        no other style property:
+        - Line height (line spacing) to at least 1.5 times the font size
+        - Spacing following paragraphs to at least 2 times the font size
+        - Letter spacing (tracking) to at least 0.12 times the font size
+        - Word spacing to at least 0.16 times the font size
+        
+        Returns:
+            List of issues found
+        """
+        issues = []
+        
+        if not self.soup:
+            logger.warning("No HTML content provided to analyze")
+            return issues
+        
+        # 1. Check for CSS that overrides text spacing properties with !important
+        style_elements = self.soup.find_all('style')
+        for style in style_elements:
+            if not style.string:
+                continue
+                
+            css = style.string.lower()
+            
+            # Check for !important declarations that might interfere with text spacing
+            if ('line-height' in css and '!important' in css) or \
+               ('letter-spacing' in css and '!important' in css) or \
+               ('word-spacing' in css and '!important' in css) or \
+               ('margin-bottom' in css and '!important' in css):
+                issues.append({
+                    'criterion': '1.4.12',
+                    'criterion_name': 'Text Spacing',
+                    'level': 'AA',
+                    'element_info': str(style)[:100] + ('...' if len(str(style)) > 100 else ''),
+                    'issue': 'CSS contains !important declarations that may prevent text spacing adjustments',
+                    'recommendation': 'Remove !important from text spacing properties to allow user stylesheets to override them'
+                })
+        
+        # 2. Check for inline styles that might interfere with text spacing
+        elements_with_spacing_styles = []
+        
+        # Find elements with specific inline style properties
+        for element in self.soup.find_all(lambda tag: tag.has_attr('style') and any(prop in tag['style'].lower() for prop in ['line-height', 'letter-spacing', 'word-spacing', 'margin'])):
+            style = element['style'].lower()
+            
+            # Check for explicit fixed or restricted values with !important
+            has_spacing_override = False
+            
+            if 'line-height:' in style and '!important' in style:
+                has_spacing_override = True
+            elif 'letter-spacing:' in style and '!important' in style:
+                has_spacing_override = True
+            elif 'word-spacing:' in style and '!important' in style:
+                has_spacing_override = True
+            elif 'margin-bottom:' in style and '!important' in style:
+                has_spacing_override = True
+                
+            if has_spacing_override:
+                elements_with_spacing_styles.append(element)
+        
+        for element in elements_with_spacing_styles:
+            issues.append({
+                'criterion': '1.4.12',
+                'criterion_name': 'Text Spacing',
+                'level': 'AA',
+                'element_info': str(element)[:100] + ('...' if len(str(element)) > 100 else ''),
+                'issue': 'Element has inline styles with !important that may prevent text spacing adjustments',
+                'recommendation': 'Remove !important from text spacing properties in inline styles'
+            })
+        
+        # 3. Check for text containers with fixed height and overflow: hidden
+        fixed_height_elements = []
+        
+        for element in self.soup.find_all(lambda tag: tag.has_attr('style') and 'height:' in tag['style'].lower()):
+            style = element['style'].lower()
+            
+            # Check for fixed height with overflow hidden
+            if 'height:' in style and 'px' in style and ('overflow: hidden' in style or 'overflow:hidden' in style):
+                # Only include elements that might contain text
+                if element.name in ['p', 'div', 'span', 'article', 'section', 'li', 'td', 'th', 'blockquote'] or element.get_text().strip():
+                    fixed_height_elements.append(element)
+        
+        for element in fixed_height_elements:
+            issues.append({
+                'criterion': '1.4.12',
+                'criterion_name': 'Text Spacing',
+                'level': 'AA',
+                'element_info': str(element)[:100] + ('...' if len(str(element)) > 100 else ''),
+                'issue': 'Element has fixed height with overflow:hidden which may clip text when spacing is increased',
+                'recommendation': 'Use min-height instead of height, or remove overflow:hidden to allow content to expand'
+            })
+        
+        # 4. Check for text containers with fixed width and no wrap
+        fixed_width_nowrap_elements = []
+        
+        for element in self.soup.find_all(lambda tag: tag.has_attr('style') and 'width:' in tag['style'].lower()):
+            style = element['style'].lower()
+            
+            # Check for fixed width with white-space: nowrap
+            if 'width:' in style and 'px' in style and ('white-space: nowrap' in style or 'white-space:nowrap' in style):
+                # Only include elements that might contain text
+                if element.name in ['p', 'div', 'span', 'article', 'section', 'li', 'td', 'th', 'blockquote'] or element.get_text().strip():
+                    fixed_width_nowrap_elements.append(element)
+        
+        for element in fixed_width_nowrap_elements:
+            issues.append({
+                'criterion': '1.4.12',
+                'criterion_name': 'Text Spacing',
+                'level': 'AA',
+                'element_info': str(element)[:100] + ('...' if len(str(element)) > 100 else ''),
+                'issue': 'Element has fixed width with white-space:nowrap which may cause horizontal overflow when letter/word spacing is increased',
+                'recommendation': 'Remove white-space:nowrap or use min-width instead of width'
+            })
+        
+        return issues
+
+    def check_content_on_hover_or_focus(self) -> List[Dict[str, Any]]:
+        """
+        Check SC 1.4.13 Content on Hover or Focus (Level AA)
+        Where receiving and then removing pointer hover or keyboard focus triggers additional content
+        to become visible and then hidden, the following are true:
+        - Dismissible: A mechanism is available to dismiss the additional content without moving pointer hover or keyboard focus
+        - Hoverable: If pointer hover can trigger the additional content, then the pointer can be moved over the additional content without the additional content disappearing
+        - Persistent: The additional content remains visible until the hover or focus trigger is removed, the user dismisses it, or its information is no longer valid
+        
+        Returns:
+            List of issues found
+        """
+        issues = []
+        
+        if not self.soup:
+            logger.warning("No HTML content provided to analyze")
+            return issues
+        
+        # 1. Look for tooltip-like elements
+        tooltips = self.soup.select('[class*="tooltip"], [class*="popover"], [role="tooltip"], [data-toggle="tooltip"], [data-toggle="popover"]')
+        
+        for tooltip in tooltips:
+            # Check for dismissible mechanism
+            has_dismiss_button = bool(tooltip.select('button, [role="button"], .close, .dismiss, [class*="close"], [class*="dismiss"]'))
+            
+            # Check for hover persistence
+            has_hover_persistence = False
+            if tooltip.has_attr('class'):
+                classes = tooltip['class'] if isinstance(tooltip['class'], list) else tooltip['class'].split()
+                persistence_indicators = ['persistent', 'hover', 'focus-within', 'focus']
+                has_hover_persistence = any(indicator in class_name.lower() for class_name in classes for indicator in persistence_indicators)
+            
+            if not (has_dismiss_button or has_hover_persistence):
+                issues.append({
+                    'criterion': '1.4.13',
+                    'criterion_name': 'Content on Hover or Focus',
+                    'level': 'AA',
+                    'element_info': str(tooltip)[:100] + ('...' if len(str(tooltip)) > 100 else ''),
+                    'issue': 'Tooltip-like element may lack dismissal mechanism or hover persistence',
+                    'recommendation': 'Ensure tooltips can be dismissed without moving focus and can be hovered without disappearing'
+                })
+        
+        # 2. Look for dropdown menus
+        dropdowns = self.soup.select('.dropdown, .dropdown-menu, [aria-haspopup="true"], [class*="dropdown"], [role="menu"]')
+        
+        for dropdown in dropdowns:
+            # Check for dismissible mechanism
+            has_dismiss_button = bool(dropdown.select('button, [role="button"], .close, .dismiss, [class*="close"], [class*="dismiss"]'))
+            
+            # Check for ESC key handling (common for dismissable dropdowns)
+            has_keydown_handler = dropdown.has_attr('onkeydown') or dropdown.has_attr('onkeyup') or dropdown.find_parent(attrs={'onkeydown': True}) or dropdown.find_parent(attrs={'onkeyup': True})
+            
+            if not (has_dismiss_button or has_keydown_handler):
+                issues.append({
+                    'criterion': '1.4.13',
+                    'criterion_name': 'Content on Hover or Focus',
+                    'level': 'AA',
+                    'element_info': str(dropdown)[:100] + ('...' if len(str(dropdown)) > 100 else ''),
+                    'issue': 'Dropdown menu may lack dismissal mechanism',
+                    'recommendation': 'Ensure dropdown menus can be dismissed with ESC key or by clicking a close button'
+                })
+        
+        # 3. Check for modal dialogs that might be triggered by hover/focus
+        modals = self.soup.select('.modal, [role="dialog"], [aria-modal="true"], [class*="modal"], [class*="popup"], [class*="lightbox"]')
+        
+        for modal in modals:
+            # Check for dismissible mechanism
+            has_dismiss_button = bool(modal.select('button, [role="button"], .close, .dismiss, [class*="close"], [class*="dismiss"]'))
+            
+            if not has_dismiss_button:
+                issues.append({
+                    'criterion': '1.4.13',
+                    'criterion_name': 'Content on Hover or Focus',
+                    'level': 'AA',
+                    'element_info': str(modal)[:100] + ('...' if len(str(modal)) > 100 else ''),
+                    'issue': 'Modal dialog may lack dismissal mechanism',
+                    'recommendation': 'Ensure modal dialogs have a close button and can be dismissed with ESC key'
+                })
+        
+        # 4. Look for elements with hover effects in CSS
+        elements_with_hover = []
+        
+        # Check style elements for hover pseudoclasses
+        for style in self.soup.find_all('style'):
+            if not style.string:
+                continue
+                
+            css = style.string.lower()
+            
+            # Check for hover effects that might show/hide content
+            if ':hover' in css and ('display:' in css or 'visibility:' in css or 'opacity:' in css):
+                # This is a very basic check; in a real implementation, we'd need CSS parsing
+                issues.append({
+                    'criterion': '1.4.13',
+                    'criterion_name': 'Content on Hover or Focus',
+                    'level': 'AA',
+                    'element_info': str(style)[:100] + ('...' if len(str(style)) > 100 else ''),
+                    'issue': 'CSS contains hover effects that may show/hide content',
+                    'recommendation': 'Ensure hover-revealed content is dismissible, hoverable, and persistent'
+                })
+        
+        return issues
+
+    def _analyze_contrast_with_vision(self, screenshot: str, criterion: str, normal_text_ratio: str, large_text_ratio: str) -> List[Dict[str, Any]]:
+        """
+        Use Claude vision to analyze contrast in a screenshot.
+        
+        Args:
+            screenshot: Base64-encoded screenshot of the page
+            criterion: The WCAG criterion being checked
+            normal_text_ratio: Required contrast ratio for normal text
+            large_text_ratio: Required contrast ratio for large text
+            
+        Returns:
+            List of issues found
+        """
+        issues = []
+        
+        # Prepare prompt for Claude
+        if not screenshot:
+            return issues
+            
+        prompt = f"""
+        Analyze this screenshot for WCAG {criterion} compliance regarding contrast.
+        
+        For {criterion}, the contrast requirements are:
+        - Normal text must have a contrast ratio of at least {normal_text_ratio} against its background
+        - Large text must have a contrast ratio of at least {large_text_ratio} against its background
+        
+        Identify any text that fails to meet these contrast requirements. For each issue:
+        1. Describe where in the image the problem appears
+        2. Estimate the actual contrast ratio if possible
+        3. Indicate if it's normal or large text
+        
+        Exclude from your analysis:
+        - Logos or brand names
+        - Text that appears to be purely decorative or not meant to be read
+        - Disabled UI elements
+        
+        Return your findings as a JSON object with the following structure:
+        {{
+            "contrast_issues": [
+                {{
+                    "location": "Description of where in the image (e.g., top navigation bar, footer, main content)",
+                    "text_content": "The text content if readable",
+                    "estimated_ratio": "2.5:1", 
+                    "text_size": "normal/large",
+                    "severity": "low/medium/high",
+                    "recommendation": "Specific recommendation to fix the issue"
+                }}
+            ],
+            "passes_criterion": true/false,
+            "summary": "Brief summary of overall contrast compliance"
+        }}
+        
+        If you cannot perform the analysis properly for any reason, return a JSON with an "error" field explaining why.
+        """
+        
+        # For vision API, we need the base64 image data
+        if 'data:image/' in screenshot:
+            image_data = screenshot
+        else:
+            image_data = f"data:image/jpeg;base64,{screenshot}"
+        
+        # Call Claude API with image
+        result = self.call_claude_api(image_data, criterion, "vision")
+        
+        # Check for API error
+        if "error" in result:
+            issues.append({
+                'criterion': criterion,
+                'criterion_name': 'Contrast Analysis',
+                'level': 'AA' if criterion == '1.4.3' else 'AAA',
+                'element_info': 'API Error',
+                'issue': f"Error analyzing contrast: {result.get('message', 'API call failed')}",
+                'recommendation': 'Check API key and try again, or perform manual contrast analysis'
+            })
+            return issues
+        
+        # Process API response for contrast issues
+        contrast_issues = result.get("contrast_issues", [])
+        
+        for issue in contrast_issues:
+            issues.append({
+                'criterion': criterion,
+                'criterion_name': 'Contrast (Minimum)' if criterion == '1.4.3' else 'Contrast (Enhanced)',
+                'level': 'AA' if criterion == '1.4.3' else 'AAA',
+                'element_info': f"Location: {issue.get('location', 'Unknown')}, Text: {issue.get('text_content', 'Unknown')}",
+                'issue': f"{issue.get('text_size', 'Text').capitalize()} text with estimated contrast ratio of {issue.get('estimated_ratio', 'unknown')} (below required {normal_text_ratio} for normal text, {large_text_ratio} for large text)",
+                'recommendation': issue.get('recommendation', 'Increase contrast to meet the required ratio')
+            })
+        
+        return issues
+
+    def _analyze_images_of_text_with_vision(self, screenshot: str, criterion: str) -> List[Dict[str, Any]]:
+        """
+        Use Claude vision to analyze images of text in a screenshot.
+        
+        Args:
+            screenshot: Base64-encoded screenshot of the page
+            criterion: The WCAG criterion being checked
+            
+        Returns:
+            List of issues found
+        """
+        issues = []
+        
+        # Prepare prompt for Claude
+        if not screenshot:
+            return issues
+            
+        criterion_name = "Images of Text" if criterion == "1.4.5" else "Images of Text (No Exception)"
+        restrictions = "" if criterion == "1.4.9" else "(exceptions for customizable images and essential presentations)"
+        
+        prompt = f"""
+        Analyze this screenshot for WCAG {criterion} compliance regarding images of text.
+        
+        For {criterion} {criterion_name} {restrictions}, text should be used instead of images of text
+        except for logos or cases where a particular presentation of text is essential to the information.
+        
+        Identify any instances where text appears to be embedded in images rather than rendered as HTML text.
+        For each issue:
+        1. Describe where in the image the text-as-image appears
+        2. Note what the text says if readable
+        3. Determine if it's likely essential or could be replaced with actual text
+        
+        Return your findings as a JSON object with the following structure:
+        {{
+            "text_image_issues": [
+                {{
+                    "location": "Description of where in the image",
+                    "text_content": "The text content if readable",
+                    "appears_essential": true/false,
+                    "recommendation": "Specific recommendation to fix the issue"
+                }}
+            ],
+            "passes_criterion": true/false,
+            "summary": "Brief summary of overall compliance"
+        }}
+        
+        If you cannot perform the analysis properly for any reason, return a JSON with an "error" field explaining why.
+        """
+        
+        # For vision API, we need the base64 image data
+        if 'data:image/' in screenshot:
+            image_data = screenshot
+        else:
+            image_data = f"data:image/jpeg;base64,{screenshot}"
+        
+        # Call Claude API with image
+        result = self.call_claude_api(image_data, criterion, "vision")
+        
+        # Check for API error
+        if "error" in result:
+            issues.append({
+                'criterion': criterion,
+                'criterion_name': criterion_name,
+                'level': 'AA' if criterion == '1.4.5' else 'AAA',
+                'element_info': 'API Error',
+                'issue': f"Error analyzing images of text: {result.get('message', 'API call failed')}",
+                'recommendation': 'Check API key and try again, or perform manual analysis'
+            })
+            return issues
+        
+        # Process API response for images of text issues
+        text_image_issues = result.get("text_image_issues", [])
+        
+        for issue in text_image_issues:
+            # For 1.4.9, ignore "essential" cases since there are no exceptions
+            if criterion == "1.4.9" or not issue.get('appears_essential', False):
+                issues.append({
+                    'criterion': criterion,
+                    'criterion_name': criterion_name,
+                    'level': 'AA' if criterion == '1.4.5' else 'AAA',
+                    'element_info': f"Location: {issue.get('location', 'Unknown')}, Text: {issue.get('text_content', 'Unknown')}",
+                    'issue': f"Text appears to be embedded in an image rather than using HTML text",
+                    'recommendation': issue.get('recommendation', 'Replace image of text with actual text styled with CSS')
+                })
+        
+        return issues
+
+    def _analyze_non_text_contrast_with_vision(self, screenshot: str, criterion: str, required_ratio: str) -> List[Dict[str, Any]]:
+        """
+        Use Claude vision to analyze non-text contrast in a screenshot.
+        
+        Args:
+            screenshot: Base64-encoded screenshot of the page
+            criterion: The WCAG criterion being checked
+            required_ratio: Required contrast ratio for UI components and graphical objects
+            
+        Returns:
+            List of issues found
+        """
+        issues = []
+        
+        # Prepare prompt for Claude
+        if not screenshot:
+            return issues
+            
+        prompt = f"""
+        Analyze this screenshot for WCAG {criterion} compliance regarding non-text contrast.
+        
+        For {criterion}, UI components (like buttons, form controls, focus indicators) and graphical objects
+        (like icons, charts, infographics) must have a contrast ratio of at least {required_ratio} against adjacent colors.
+        
+        Identify any UI components or graphical objects that fail to meet this contrast requirement. For each issue:
+        1. Describe where in the image the component or graphic appears
+        2. Describe what type of UI element or graphic it is
+        3. Estimate the actual contrast ratio if possible
+        
+        Focus on:
+        - Buttons, form controls, and interactive elements
+        - Icons and graphical UI elements
+        - Focus indicators and boundary indicators
+        - Information conveyed through graphics or charts
+        
+        Return your findings as a JSON object with the following structure:
+        {{
+            "non_text_contrast_issues": [
+                {{
+                    "location": "Description of where in the image",
+                    "element_type": "Type of element (button, icon, etc.)",
+                    "estimated_ratio": "2:1", 
+                    "severity": "low/medium/high",
+                    "recommendation": "Specific recommendation to fix the issue"
+                }}
+            ],
+            "passes_criterion": true/false,
+            "summary": "Brief summary of overall non-text contrast compliance"
+        }}
+        
+        If you cannot perform the analysis properly for any reason, return a JSON with an "error" field explaining why.
+        """
+        
+        # For vision API, we need the base64 image data
+        if 'data:image/' in screenshot:
+            image_data = screenshot
+        else:
+            image_data = f"data:image/jpeg;base64,{screenshot}"
+        
+        # Call Claude API with image
+        result = self.call_claude_api(image_data, criterion, "vision")
+        
+        # Check for API error
+        if "error" in result:
+            issues.append({
+                'criterion': criterion,
+                'criterion_name': 'Non-text Contrast',
+                'level': 'AA',
+                'element_info': 'API Error',
+                'issue': f"Error analyzing non-text contrast: {result.get('message', 'API call failed')}",
+                'recommendation': 'Check API key and try again, or perform manual contrast analysis'
+            })
+            return issues
+        
+        # Process API response for non-text contrast issues
+        non_text_contrast_issues = result.get("non_text_contrast_issues", [])
+        
+        for issue in non_text_contrast_issues:
+            issues.append({
+                'criterion': criterion,
+                'criterion_name': 'Non-text Contrast',
+                'level': 'AA',
+                'element_info': f"Location: {issue.get('location', 'Unknown')}, Element: {issue.get('element_type', 'Unknown')}",
+                'issue': f"UI component or graphical object with estimated contrast ratio of {issue.get('estimated_ratio', 'unknown')} (below required {required_ratio})",
+                'recommendation': issue.get('recommendation', f'Increase contrast to at least {required_ratio}')
+            })
+        
+        return issues
+        
+    def run_all_checks(self, screenshot: str = None) -> Dict[str, List[Dict[str, Any]]]:
+        """
+        Run all distinguishable accessibility checks and return consolidated results.
+        
+        Args:
+            screenshot: Base64-encoded screenshot of the page (optional)
+            
+        Returns:
+            Dictionary with results for each criterion
+        """
+        results = {
+            '1.4.1_Use_of_Color': self.check_use_of_color(),
+            '1.4.2_Audio_Control': self.check_audio_control(),
+            '1.4.3_Contrast_Minimum': self.check_contrast_minimum(screenshot),
+            '1.4.4_Resize_Text': self.check_resize_text(),
+            '1.4.5_Images_of_Text': self.check_images_of_text(screenshot),
+            '1.4.6_Contrast_Enhanced': self.check_contrast_enhanced(screenshot),
+            '1.4.7_Low_or_No_Background_Audio': self.check_low_or_no_background_audio(),
+            '1.4.8_Visual_Presentation': self.check_visual_presentation(),
+            '1.4.9_Images_of_Text_No_Exception': self.check_images_of_text_no_exception(screenshot),
+            '1.4.10_Reflow': self.check_reflow(),
+            '1.4.11_Non_Text_Contrast': self.check_non_text_contrast(screenshot),
+            '1.4.12_Text_Spacing': self.check_text_spacing(),
+            '1.4.13_Content_on_Hover_or_Focus': self.check_content_on_hover_or_focus()
+        }
+        return results
+    
+    def check_compliance_level(self, level: str, screenshot: str = None) -> Dict[str, bool]:
+        """
+        Check if the page complies with WCAG distinguishable accessibility at the specified level.
+        
+        Args:
+            level: Compliance level to check ('A', 'AA', or 'AAA')
+            screenshot: Base64-encoded screenshot of the page (optional)
+            
+        Returns:
+            Dictionary with test results for each criterion at the specified level
+        """
+        results = self.run_all_checks(screenshot)
+        compliance = {}
+        
+        # Define which criteria apply to each level
+        level_criteria = {
+            'A': ['1.4.1_Use_of_Color', '1.4.2_Audio_Control'],
+            'AA': ['1.4.1_Use_of_Color', '1.4.2_Audio_Control', '1.4.3_Contrast_Minimum', 
+                  '1.4.4_Resize_Text', '1.4.5_Images_of_Text', '1.4.10_Reflow',
+                  '1.4.11_Non_Text_Contrast', '1.4.12_Text_Spacing', '1.4.13_Content_on_Hover_or_Focus'],
+            'AAA': ['1.4.1_Use_of_Color', '1.4.2_Audio_Control', '1.4.3_Contrast_Minimum', 
+                   '1.4.4_Resize_Text', '1.4.5_Images_of_Text', '1.4.6_Contrast_Enhanced',
+                   '1.4.7_Low_or_No_Background_Audio', '1.4.8_Visual_Presentation', 
+                   '1.4.9_Images_of_Text_No_Exception', '1.4.10_Reflow',
+                   '1.4.11_Non_Text_Contrast', '1.4.12_Text_Spacing', '1.4.13_Content_on_Hover_or_Focus']
+        }
+        
+        # Check compliance for each criterion at the specified level
+        for criterion in level_criteria.get(level, []):
+            # Filter out issues that are just warnings for manual testing
+            actual_issues = [issue for issue in results[criterion] 
+                            if not ("requires manual testing" in issue['issue'] or 
+                                    "requires manual verification" in issue['issue'])]
+            compliance[criterion] = len(actual_issues) == 0
+            
+        # Add overall pass/fail status
+        compliance['overall_pass'] = all(compliance.values())
+        
+        return compliance
+    
+    def generate_report(self, include_html: bool = False, screenshot: str = None) -> str:
+        """
+        Generate a human-readable report of all distinguishable accessibility issues.
+        
+        Args:
+            include_html: Whether to include HTML formatting in the report
+            screenshot: Base64-encoded screenshot of the page (optional)
+            
+        Returns:
+            Formatted report as string
+        """
+        results = self.run_all_checks(screenshot)
+        
+        # Count issues by level
+        issue_count = {'A': 0, 'AA': 0, 'AAA': 0}
+        for criterion, issues in results.items():
+            for issue in issues:
+                issue_count[issue['level']] += 1
+        
+        # Build report
+        if include_html:
+            report = f"<h1>Distinguishable Accessibility Report</h1>\n"
+            report += f"<p>URL: {self.url}</p>\n"
+            report += f"<p>Issues found: {sum(issue_count.values())} "
+            report += f"(Level A: {issue_count['A']}, Level AA: {issue_count['AA']}, Level AAA: {issue_count['AAA']})</p>\n"
+            
+            for criterion, issues in results.items():
+                if issues:
+                    criterion_name = criterion.replace('_', ' ')
+                    report += f"<h2>{criterion_name}</h2>\n"
+                    report += "<ul>\n"
+                    for issue in issues:
+                        report += f"<li><strong>{issue['issue']}</strong><br>\n"
+                        report += f"Element: <code>{issue['element_info']}</code><br>\n"
+                        report += f"Recommendation: {issue['recommendation']}</li>\n"
+                    report += "</ul>\n"
+        else:
+            report = "Distinguishable Accessibility Report\n"
+            report += "====================================\n\n"
+            report += f"URL: {self.url}\n"
+            report += f"Issues found: {sum(issue_count.values())} "
+            report += f"(Level A: {issue_count['A']}, Level AA: {issue_count['AA']}, Level AAA: {issue_count['AAA']})\n\n"
+            
+            for criterion, issues in results.items():
+                if issues:
+                    criterion_name = criterion.replace('_', ' ')
+                    report += f"{criterion_name}\n"
+                    report += "-" * len(criterion_name) + "\n"
+                    for issue in issues:
+                        report += f"Issue: {issue['issue']}\n"
+                        report += f"Element: {issue['element_info']}\n"
+                        report += f"Recommendation: {issue['recommendation']}\n\n"
+        
+        return report
+    
+    def generate_compliance_report(self, level: str, screenshot: str = None) -> str:
+        """
+        Generate a report of compliance with WCAG distinguishable accessibility at the specified level.
+        
+        Args:
+            level: Compliance level to check ('A', 'AA', or 'AAA')
+            screenshot: Base64-encoded screenshot of the page (optional)
+            
+        Returns:
+            Formatted compliance report as string
+        """
+        compliance = self.check_compliance_level(level, screenshot)
+        results = self.run_all_checks(screenshot)
+        
+        report = f"WCAG 2.1 Distinguishable Accessibility Level {level} Compliance Report\n"
+        report += "=" * len(report) + "\n\n"
+        report += f"URL: {self.url}\n"
+        report += f"Overall compliance: {'PASS' if compliance['overall_pass'] else 'FAIL'}\n\n"
+        
+        # Summary section
+        report += "Summary of Results:\n"
+        report += "-----------------\n"
+        for criterion, passes in compliance.items():
+            if criterion != 'overall_pass':
+                status = "PASS" if passes else "FAIL"
+                criterion_name = criterion.replace('_', ' ')
+                report += f"{criterion_name}: {status}\n"
+        
+        # Detailed issues section
+        report += "\nDetailed Issues:\n"
+        report += "---------------\n"
+        
+        # Define WCAG references for each criterion
+        wcag_refs = {
+            '1.4.1_Use_of_Color': "https://www.w3.org/WAI/WCAG21/Understanding/use-of-color.html",
+            '1.4.2_Audio_Control': "https://www.w3.org/WAI/WCAG21/Understanding/audio-control.html",
+            '1.4.3_Contrast_Minimum': "https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html",
+            '1.4.4_Resize_Text': "https://www.w3.org/WAI/WCAG21/Understanding/resize-text.html",
+            '1.4.5_Images_of_Text': "https://www.w3.org/WAI/WCAG21/Understanding/images-of-text.html",
+            '1.4.6_Contrast_Enhanced': "https://www.w3.org/WAI/WCAG21/Understanding/contrast-enhanced.html",
+            '1.4.7_Low_or_No_Background_Audio': "https://www.w3.org/WAI/WCAG21/Understanding/low-or-no-background-audio.html",
+            '1.4.8_Visual_Presentation': "https://www.w3.org/WAI/WCAG21/Understanding/visual-presentation.html",
+            '1.4.9_Images_of_Text_No_Exception': "https://www.w3.org/WAI/WCAG21/Understanding/images-of-text-no-exception.html",
+            '1.4.10_Reflow': "https://www.w3.org/WAI/WCAG21/Understanding/reflow.html",
+            '1.4.11_Non_Text_Contrast': "https://www.w3.org/WAI/WCAG21/Understanding/non-text-contrast.html",
+            '1.4.12_Text_Spacing': "https://www.w3.org/WAI/WCAG21/Understanding/text-spacing.html",
+            '1.4.13_Content_on_Hover_or_Focus': "https://www.w3.org/WAI/WCAG21/Understanding/content-on-hover-or-focus.html"
+        }
+        
+        # Define which levels are included based on the selected level
+        included_levels = {
+            'A': ['A'],
+            'AA': ['A', 'AA'],
+            'AAA': ['A', 'AA', 'AAA']
+        }.get(level, [])
+        
+        has_issues = False
+        for criterion, issues in results.items():
+            # Skip criteria not relevant to the requested level
+            if level == 'A' and ('AA' in criterion or 'AAA' in criterion):
+                continue
+            if level == 'AA' and 'AAA' in criterion:
+                continue
+            
+            # Filter out issues that are just warnings for manual testing
+            # Also filter issues to only include those at the appropriate level or below
+            actual_issues = [
+                issue for issue in issues 
+                if (
+                    # Filter out warnings that are just for manual testing
+                    not ("requires manual testing" in issue['issue'] or 
+                        "requires manual verification" in issue['issue'])
+                    # Only include issues where the level matches the current compliance level or below
+                    and issue['level'] in included_levels
+                )
+            ]
+                    
+            if actual_issues:
+                has_issues = True
+                criterion_name = criterion.replace('_', ' ')
+                wcag_link = wcag_refs.get(criterion, "#")
+                
+                report += f"\n{criterion_name} - WCAG Reference: {wcag_link}\n"
+                report += "-" * (len(criterion_name) + 20) + "\n"
+                
+                for idx, issue in enumerate(actual_issues, 1):
+                    report += f"{idx}. Issue: {issue['issue']}\n"
+                    report += f"   Element: {issue['element_info']}\n"
+                    report += f"   Recommendation: {issue['recommendation']}\n"
+                    report += f"   Level: {issue['level']}\n\n"
+        
+        if not has_issues:
+            report += "\nNo issues found for the criteria at this level (other than those requiring manual verification).\n"
+            report += "Some aspects of distinguishable accessibility may require manual testing for complete verification.\n"
+            
+        return report
+
+if __name__ == "__main__":
+    import sys
+    import argparse
+    
+    parser = argparse.ArgumentParser(description='Analyze distinguishable accessibility of HTML content.')
+    parser.add_argument('input', help='HTML file to analyze, URL, or "current" to use the current page')
+    parser.add_argument('--output', help='Output file for report (defaults to stdout)')
+    parser.add_argument('--html', action='store_true', help='Generate HTML-formatted report')
+    parser.add_argument('--level', choices=['A', 'AA', 'AAA'], default=None, 
+                        help='Check compliance with specific WCAG level')
+    parser.add_argument('--api-key', help='API key for Claude AI services')
+    parser.add_argument('--criterion', choices=['1.4.1', '1.4.2', '1.4.3', '1.4.4', '1.4.5', '1.4.6', 
+                                              '1.4.7', '1.4.8', '1.4.9', '1.4.10', '1.4.11', '1.4.12', '1.4.13'], 
+                       help='Check a specific criterion')
+    parser.add_argument('--screenshot', help='Path to screenshot file for visual analysis (optional)')
+    
+    args = parser.parse_args()
+    
+    try:
+        # Process source
+        source = args.input
+        if source.lower() == 'current':
+            source = None  # Will use get_current_page_html()
+        
+        # Process screenshot if provided
+        screenshot_data = None
+        if args.screenshot:
+            try:
+                import base64
+                with open(args.screenshot, 'rb') as f:
+                    screenshot_data = base64.b64encode(f.read()).decode('utf-8')
+            except Exception as e:
+                logger.error(f"Error loading screenshot: {e}")
+                logger.info("Continuing without visual analysis")
+        
+        # Run specific criterion check if requested
+        if args.criterion:
+            criterion_methods = {
+                '1.4.1': check_use_of_color,
+                '1.4.2': check_audio_control,
+                '1.4.3': check_contrast_minimum,
+                '1.4.4': check_resize_text,
+                '1.4.5': check_images_of_text,
+                '1.4.6': check_contrast_enhanced,
+                '1.4.7': check_low_or_no_background_audio,
+                '1.4.8': check_visual_presentation,
+                '1.4.9': check_images_of_text_no_exception,
+                '1.4.10': check_reflow,
+                '1.4.11': check_non_text_contrast,
+                '1.4.12': check_text_spacing,
+                '1.4.13': check_content_on_hover_or_focus
+            }
+            
+            if args.criterion in criterion_methods:
+                # Determine if this criterion needs screenshot data
+                needs_screenshot = args.criterion in ['1.4.3', '1.4.5', '1.4.6', '1.4.9', '1.4.11']
+                
+                if needs_screenshot and screenshot_data:
+                    issues = criterion_methods[args.criterion](source=source, api_key=args.api_key, screenshot=screenshot_data)
+                else:
+                    issues = criterion_methods[args.criterion](source=source, api_key=args.api_key)
+                
+                report = f"WCAG 2.1 {args.criterion} Check Results\n"
+                report += "=" * len(report) + "\n\n"
+                
+                if issues:
+                    for idx, issue in enumerate(issues, 1):
+                        report += f"{idx}. Issue: {issue['issue']}\n"
+                        report += f"   Element: {issue['element_info']}\n"
+                        report += f"   Recommendation: {issue['recommendation']}\n\n"
+                else:
+                    report += "No issues found.\n"
+            else:
+                report = f"Unknown criterion: {args.criterion}"
+        elif args.level:
+            # Run compliance check for specific level
+            report = generate_distinguishable_compliance_report(
+                source=source, 
+                api_key=args.api_key, 
+                level=args.level,
+                screenshot=screenshot_data
+            )
+        else:
+            # Run full analysis
+            report = generate_distinguishable_accessibility_report(
+                source=source, 
+                api_key=args.api_key, 
+                include_html=args.html,
+                screenshot=screenshot_data
+            )
+        
+        # Output report
+        if args.output:
+            with open(args.output, 'w', encoding='utf-8') as f:
+                f.write(report)
+        else:
+            print(report)
+            
+    except Exception as e:
+        logger.error(f"Error: {e}")
+        sys.exit(1)
