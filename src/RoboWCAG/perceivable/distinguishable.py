@@ -2493,7 +2493,6 @@ if __name__ == "__main__":
                 '1.4.4': check_resize_text,
                 '1.4.5': check_images_of_text,
                 '1.4.6': check_contrast_enhanced,
-                '1.4.7': check_low_or_no_background_audio,
                 '1.4.8': check_visual_presentation,
                 '1.4.9': check_images_of_text_no_exception,
                 '1.4.10': check_reflow,
