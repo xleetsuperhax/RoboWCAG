@@ -10,7 +10,6 @@ success criteria defined in WCAG 2.1 Guideline 1.4, including:
 - 1.4.4: Resize Text (Level AA)
 - 1.4.5: Images of Text (Level AA)
 - 1.4.6: Contrast (Enhanced) (Level AAA)
-- 1.4.7: Low or No Background Audio (Level AAA)
 - 1.4.8: Visual Presentation (Level AAA)
 - 1.4.9: Images of Text (No Exception) (Level AAA)
 - 1.4.10: Reflow (Level AA)
@@ -2247,7 +2246,6 @@ class DistinguishableChecker:
             '1.4.4_Resize_Text': self.check_resize_text(),
             '1.4.5_Images_of_Text': self.check_images_of_text(screenshot),
             '1.4.6_Contrast_Enhanced': self.check_contrast_enhanced(screenshot),
-            '1.4.7_Low_or_No_Background_Audio': self.check_low_or_no_background_audio(),
             '1.4.8_Visual_Presentation': self.check_visual_presentation(),
             '1.4.9_Images_of_Text_No_Exception': self.check_images_of_text_no_exception(screenshot),
             '1.4.10_Reflow': self.check_reflow(),
@@ -2279,7 +2277,7 @@ class DistinguishableChecker:
                   '1.4.11_Non_Text_Contrast', '1.4.12_Text_Spacing', '1.4.13_Content_on_Hover_or_Focus'],
             'AAA': ['1.4.1_Use_of_Color', '1.4.2_Audio_Control', '1.4.3_Contrast_Minimum', 
                    '1.4.4_Resize_Text', '1.4.5_Images_of_Text', '1.4.6_Contrast_Enhanced',
-                   '1.4.7_Low_or_No_Background_Audio', '1.4.8_Visual_Presentation', 
+                    '1.4.8_Visual_Presentation', 
                    '1.4.9_Images_of_Text_No_Exception', '1.4.10_Reflow',
                    '1.4.11_Non_Text_Contrast', '1.4.12_Text_Spacing', '1.4.13_Content_on_Hover_or_Focus']
         }
@@ -2392,7 +2390,6 @@ class DistinguishableChecker:
             '1.4.4_Resize_Text': "https://www.w3.org/WAI/WCAG21/Understanding/resize-text.html",
             '1.4.5_Images_of_Text': "https://www.w3.org/WAI/WCAG21/Understanding/images-of-text.html",
             '1.4.6_Contrast_Enhanced': "https://www.w3.org/WAI/WCAG21/Understanding/contrast-enhanced.html",
-            '1.4.7_Low_or_No_Background_Audio': "https://www.w3.org/WAI/WCAG21/Understanding/low-or-no-background-audio.html",
             '1.4.8_Visual_Presentation': "https://www.w3.org/WAI/WCAG21/Understanding/visual-presentation.html",
             '1.4.9_Images_of_Text_No_Exception': "https://www.w3.org/WAI/WCAG21/Understanding/images-of-text-no-exception.html",
             '1.4.10_Reflow': "https://www.w3.org/WAI/WCAG21/Understanding/reflow.html",

@@ -534,16 +534,16 @@ class ReadableChecker:
             return self.api_response_cache[cache_key]
         
         try:
-            # Set up the request headers
+            # Set up the request headers - update to use the latest API version
             headers = {
                 "x-api-key": self.api_key,
                 "content-type": "application/json",
-                "anthropic-version": "2023-06-01"
+                "anthropic-version": "2023-06-01"  # You may need to update this
             }
             
-            # Set up the request payload
+            # Set up the request payload - simplified to avoid potential formatting issues
             payload = {
-                "model": "claude-3-opus-20240229",
+                "model": "claude-3-7-sonnet-20250219",
                 "max_tokens": 1000,
                 "messages": [
                     {
@@ -551,9 +551,12 @@ class ReadableChecker:
                         "content": prompt
                     }
                 ],
-                "temperature": 0.0,
-                "response_format": {"type": "json_object"}
+                "temperature": 0.0
             }
+            
+            # DEBUG: Print the payload for troubleshooting
+            # import json
+            # print(json.dumps(payload, indent=2))
             
             # Make the request
             response = requests.post(
@@ -567,12 +570,18 @@ class ReadableChecker:
                 result = response.json()
                 # Extract the content from Claude's response
                 content = result.get("content", [{}])[0].get("text", "{}")
-                # Parse the JSON response
-                json_response = json.loads(content)
+                
+                # Parse the JSON response or handle as text
+                try:
+                    json_response = json.loads(content)
+                    response_data = json_response
+                except json.JSONDecodeError:
+                    # Handle as text if JSON parsing fails
+                    response_data = {"text_response": content}
                 
                 # Cache the response
-                self.api_response_cache[cache_key] = json_response
-                return json_response
+                self.api_response_cache[cache_key] = response_data
+                return response_data
             else:
                 return {
                     "error": f"API request failed with status code {response.status_code}",
@@ -891,7 +900,7 @@ class ReadableChecker:
         2. There is a proper mechanism for explaining these terms
         
         Your response must be a JSON object with the following structure:
-        {
+        {{
             "contains_unusual_words": true/false,
             "unusual_terms_found": ["term1", "term2", ...],
             "has_definition_mechanism": true/false, 
@@ -900,7 +909,7 @@ class ReadableChecker:
             "passes_criterion": true/false,
             "issues": ["issue1", "issue2", ...],
             "recommendations": ["recommendation1", "recommendation2", ...]
-        }
+        }}
         """
         
         # Call Claude API
@@ -1036,7 +1045,7 @@ class ReadableChecker:
         2. There is a proper mechanism for explaining these abbreviations
         
         Your response must be a JSON object with the following structure:
-        {
+        {{
             "contains_abbreviations": true/false,
             "abbreviations_found": ["abbr1", "abbr2", ...],
             "has_expansion_mechanism": true/false, 
@@ -1045,7 +1054,7 @@ class ReadableChecker:
             "passes_criterion": true/false,
             "issues": ["issue1", "issue2", ...],
             "recommendations": ["recommendation1", "recommendation2", ...]
-        }
+        }}
         """
         
         # Call Claude API
@@ -1189,20 +1198,20 @@ class ReadableChecker:
         - Vocabulary difficulty assessment
         
         Your response must be a JSON object with the following structure:
-        {
+        {{
             "exceeds_lower_secondary_level": true/false,
             "estimated_grade_level": number,
-            "reading_metrics": {
+            "reading_metrics": {{
                 "sentence_complexity": "low/medium/high",
                 "vocabulary_difficulty": "low/medium/high",
                 "text_structure_complexity": "low/medium/high"
-            },
+            }},
             "has_alternative_version": true/false,
             "alternative_versions_found": ["version1", "version2", ...],
             "passes_criterion": true/false,
             "issues": ["issue1", "issue2", ...],
             "recommendations": ["recommendation1", "recommendation2", ...]
-        }
+        }}
         """
         
         # Call Claude API
@@ -1343,7 +1352,7 @@ class ReadableChecker:
         2. If it does, whether a mechanism is available for identifying the pronunciation
         
         Your response must be a JSON object with the following structure:
-        {
+        {{
             "contains_ambiguous_words": true/false,
             "ambiguous_words_found": ["word1", "word2", ...],
             "has_pronunciation_mechanism": true/false,
@@ -1352,7 +1361,7 @@ class ReadableChecker:
             "passes_criterion": true/false,
             "issues": ["issue1", "issue2", ...],
             "recommendations": ["recommendation1", "recommendation2", ...]
-        }
+        }}
         """
         
         # Call Claude API
