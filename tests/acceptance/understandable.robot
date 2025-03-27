@@ -13,7 +13,7 @@ ${URL}=    https://ttbasics.com/4G_example.html
 #IMPORTANT: Do not put quotation marks ("" or '' when defining the level (A, AA or AAA))
 ${COMPLIANCE_LEVEL}=    AAA
 # Set this to your API key if available
-${CLAUDE_API_KEY}=    ${EMPTY}  # Set this to your API key if available
+${CLAUDE_API_KEY}=    ${EMPTY}
 
 *** Test Cases ***
 # High-level Compliance Tests
@@ -43,12 +43,12 @@ Test Language Of Parts
 Test Unusual Words
     ${issues}=    Check3_1_3_UnusualWords    source=${URL}    api_key=${CLAUDE_API_KEY}  
     Log    ${issues}
-    Should Be Empty    ${issues}    Language of parts issues found
+    Should Be Empty    ${issues}    Unusual words issues found
 
 Test Abbreviations
     ${issues}=    Check3_1_4_Abbreviations    source=${URL}    api_key=${CLAUDE_API_KEY}  
     Log    ${issues}
-    Should Be Empty    ${issues}    Language of parts issues found
+    Should Be Empty    ${issues}    Abbreviation issues found
 
 Test Reading Level
     ${issues}=    Check3_1_5_ReadingLevel    source=${URL}    api_key=${CLAUDE_API_KEY}
@@ -58,7 +58,7 @@ Test Reading Level
 Test Pronounciation
     ${issues}=    Check3_1_6_Pronunciation    source=${URL}    api_key=${CLAUDE_API_KEY}  
     Log    ${issues}
-    Should Be Empty    ${issues}    Language of parts issues found
+    Should Be Empty    ${issues}    Pronounciation issues found
 
 # Specific Input Assistance (3.3) Criteria Tests
 Test Error Identification
@@ -84,12 +84,12 @@ Test Error Prevention Legal
 Test Help
     ${issues}=    Check3_3_5_Help    source=${URL}
     Log    ${issues}
-    Should Be Empty    ${issues}    Error prevention legal issues found
+    Should Be Empty    ${issues}    Help issues found
 
 Test Error Prevention All
     ${issues}=    Check3_3_6_ErrorPreventionAll    source=${URL}
     Log    ${issues}
-    Should Be Empty    ${issues}    Error prevention legal issues found
+    Should Be Empty    ${issues}    Error prevention issues found
 
 *** Keywords ***
 ##                 ##
