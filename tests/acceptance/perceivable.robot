@@ -7,11 +7,9 @@ Library    RoboWCAG.perceivable.adaptable
 Library    RoboWCAG.perceivable.distinguishable
 
 *** Variables ***
-${URL}=    https://ttbasics.com/4G_example.html
-#https://www.york.ac.uk/teaching/cws/wws/webpage1.html
-#https://ttbasics.com/4G_example.html
-#Change this URL to the website you want to test, leaving this empty / removing this variable will test the current page in focus
-
+#Change this URL to the website you want to test, 
+#leaving this empty / removing this variable will test the current page in focus
+${URL}=    https://dequeuniversity.com/demo/mars/
 #IMPORTANT: Do not put quotation marks ("" or '' when defining the level (A, AA or AAA))
 ${COMPLIANCE_LEVEL}=    AAA
 # Set this to your API key if available
