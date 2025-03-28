@@ -1488,10 +1488,67 @@ class InputAssistanceChecker:
             if associated_input:
                 return associated_input
         
-        # Look for input near the error based on error text
+        # Look for input near the error based on error text and context
         error_text = error_element.get_text().strip().lower()
         
-        # Extract keywords that might identify the field
+        # First, try to find the closest form control within the same form group
+        form_group = error_element.find_parent('div', class_='form-group')
+        if form_group:
+            # Look for input within the same form group
+            form_control = form_group.find(['input', 'select', 'textarea'])
+            if form_control:
+                return form_control
+        
+        # If no form group or no control found, try finding the closest form control
+        closest_control = None
+        min_distance = float('inf')
+        
+        # Get all form controls
+        form_controls = self.soup.find_all(['input', 'select', 'textarea'])
+        
+        # Find the closest form control by checking siblings and parents
+        for control in form_controls:
+            # Skip hidden controls
+            if control.has_attr('hidden') or (control.has_attr('style') and 'display: none' in control['style']):
+                continue
+                
+            # Calculate distance by checking common ancestors
+            distance = 0
+            error_parent = error_element.parent
+            control_parent = control.parent
+            
+            while error_parent and control_parent:
+                if error_parent == control_parent:
+                    break
+                distance += 1
+                error_parent = error_parent.parent
+                control_parent = control_parent.parent
+            
+            if distance < min_distance:
+                min_distance = distance
+                closest_control = control
+        
+        # If we found a close control, check if it's likely associated with the error
+        if closest_control:
+            # Check if the error text mentions the control's name, id, or label
+            control_name = closest_control.get('name', '').lower()
+            control_id = closest_control.get('id', '').lower()
+            control_label = ''
+            
+            # Find associated label
+            if control_id:
+                label = self.soup.find('label', attrs={'for': control_id})
+                if label:
+                    control_label = label.get_text().strip().lower()
+            
+            # Check if error text mentions any of these identifiers
+            if (control_name in error_text or 
+                control_id in error_text or 
+                control_label in error_text or
+                any(word in error_text for word in control_label.split())):
+                return closest_control
+        
+        # If no close control was found or it wasn't associated, try pattern matching
         field_keywords = set()
         field_patterns = [
             r'enter.{1,20}([a-z]+)',
@@ -1556,11 +1613,11 @@ class InputAssistanceChecker:
         4. Does it point to a specific field or input that needs correction?
         
         Your response must be a JSON object with the following structure:
-        {
+        {{
             "is_descriptive": true/false,
             "reason": "Brief explanation of why the error message is or isn't descriptive",
             "recommendation": "Specific recommendation for improving the error message if needed"
-        }
+        }}
         """
         
         # Call Claude API
@@ -1612,11 +1669,11 @@ class InputAssistanceChecker:
         4. Is the suggestion clear and actionable?
         
         Your response must be a JSON object with the following structure:
-        {
+        {{
             "has_suggestion": true/false,
             "reason": "Brief explanation of why the error message does or doesn't provide sufficient suggestions",
             "recommendation": "Specific recommendation for improving the error message if needed"
-        }
+        }}
         """
         
         # Call Claude API
