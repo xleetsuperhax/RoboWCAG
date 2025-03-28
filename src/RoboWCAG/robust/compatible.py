@@ -571,25 +571,37 @@ class CompatibilityChecker:
         for id_name in status_ids:
             elements = self.soup.select(f'#{id_name}, [id*="{id_name}"]')
             potential_status_messages.extend(elements)
+
+        # Check elements with role="status" or aria-live
+        elements_with_role = self.soup.find_all(attrs={'role': 'status'})
+        elements_with_live = self.soup.find_all(attrs={'aria-live': True})
+        potential_status_messages.extend(elements_with_role)
+        potential_status_messages.extend(elements_with_live)
         
-        # Check for proper ARIA roles on potential status messages
+        # Remove duplicates while preserving order
+        seen = set()
+        potential_status_messages = [x for x in potential_status_messages if not (x in seen or seen.add(x))]
+        
+        # Check for proper ARIA roles and attributes on potential status messages
         status_roles = ['status', 'alert', 'alertdialog', 'log', 'marquee', 'progressbar', 'timer']
         
         for element in potential_status_messages:
-            if element in potential_status_messages:  # Avoid checking duplicates
-                # Skip elements that already have appropriate roles
-                if element.has_attr('role') and element['role'] in status_roles:
-                    continue
-                    
-                # Skip elements with live regions
-                if element.has_attr('aria-live'):
-                    continue
-                    
-                # Check if this is likely a status message without proper ARIA attributes
-                element_text = element.get_text().strip()
-                is_likely_status = False
-                
+            has_role = element.has_attr('role') and element['role'] in status_roles
+            has_live = element.has_attr('aria-live')
+            
+            # Skip if element has both required attributes
+            if has_role and has_live:
+                continue
+            
+            # Check if this is likely a status message
+            is_likely_status = False
+            
+            # If it has either role or aria-live, it's definitely a status message
+            if has_role or has_live:
+                is_likely_status = True
+            else:
                 # Check for common status message patterns in the text
+                element_text = element.get_text().strip()
                 status_patterns = [
                     r'success', r'error', r'fail', r'invalid', r'valid',
                     r'saved', r'complete', r'done', r'finished',
@@ -601,15 +613,34 @@ class CompatibilityChecker:
                     if re.search(pattern, element_text, re.IGNORECASE):
                         is_likely_status = True
                         break
-                
-                if is_likely_status:
+            
+            if is_likely_status:
+                if not has_role and not has_live:
                     issues.append({
                         'criterion': '4.1.3',
                         'criterion_name': 'Status Messages',
                         'level': 'AA',
                         'element_info': str(element)[:100] + ('...' if len(str(element)) > 100 else ''),
-                        'issue': 'Potential status message without appropriate ARIA role or live region',
-                        'recommendation': 'Add role="status", role="alert", or aria-live attribute to ensure the status message is announced by assistive technologies'
+                        'issue': 'Status message without appropriate ARIA role and live region',
+                        'recommendation': 'Add both role="status" and aria-live attributes to ensure the status message is announced by assistive technologies'
+                    })
+                elif not has_role:
+                    issues.append({
+                        'criterion': '4.1.3',
+                        'criterion_name': 'Status Messages',
+                        'level': 'AA',
+                        'element_info': str(element)[:100] + ('...' if len(str(element)) > 100 else ''),
+                        'issue': 'Status message with aria-live but missing appropriate role',
+                        'recommendation': 'Add role="status" or another appropriate role to the element'
+                    })
+                elif not has_live:
+                    issues.append({
+                        'criterion': '4.1.3',
+                        'criterion_name': 'Status Messages',
+                        'level': 'AA',
+                        'element_info': str(element)[:100] + ('...' if len(str(element)) > 100 else ''),
+                        'issue': 'Status message with role but missing aria-live',
+                        'recommendation': 'Add aria-live attribute to ensure the status message is announced'
                     })
         
         # JavaScript event message check
@@ -643,7 +674,7 @@ class CompatibilityChecker:
                         'level': 'AA',
                         'element_info': 'JavaScript code potentially generating dynamic messages',
                         'issue': 'JavaScript may be creating dynamic status messages without appropriate ARIA attributes',
-                        'recommendation': 'When dynamically creating status messages, ensure they have appropriate role="status", role="alert", or aria-live attributes'
+                        'recommendation': 'When dynamically creating status messages, ensure they have appropriate role="status" and aria-live attributes'
                     })
                     break
         
