@@ -4,7 +4,6 @@ from bs4 import BeautifulSoup
 from RoboWCAG.operable.navigable import (
     check_bypass_blocks,
     check_page_titled,
-    check_focus_order,
     check_link_purpose_in_context,
     check_multiple_ways,
     check_headings_and_labels,

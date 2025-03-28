@@ -23,7 +23,7 @@ from RoboWCAG.utils.html_extractor import extract_and_parse, get_current_page_ht
 
 
 # Configure logging
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+logging.basicConfig(level=logging.INFO, format='%(message)s')
 logger = logging.getLogger(__name__)
 
 @keyword("Check2_1_1_KeyboardOperable")
@@ -51,6 +51,7 @@ def check_keyboard_operable(source=None, html_content: str = "", url: str = "") 
         
         # Check if extraction was successful
         if extraction_result['status'] == 'error':
+            logger.error(f"Error extracting HTML: {extraction_result['message']}")
             return [{'error': extraction_result['message']}]
         
         # Use the extracted content
@@ -58,7 +59,22 @@ def check_keyboard_operable(source=None, html_content: str = "", url: str = "") 
         url = extraction_result['url'] if not url else url
     
     checker = KeyboardAccessibilityChecker(html_content, url)
-    return checker.check_keyboard_operable()
+    issues = checker.check_keyboard_operable()
+    
+
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Keyboard Operable Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+
+    return issues
 
 @keyword("Check2_1_2_KeyboardTrap")
 def check_no_keyboard_trap(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
@@ -86,6 +102,7 @@ def check_no_keyboard_trap(source=None, html_content: str = "", url: str = "") -
         
         # Check if extraction was successful
         if extraction_result['status'] == 'error':
+            logger.error(f"Error extracting HTML: {extraction_result['message']}")
             return [{'error': extraction_result['message']}]
         
         # Use the extracted content
@@ -93,7 +110,21 @@ def check_no_keyboard_trap(source=None, html_content: str = "", url: str = "") -
         url = extraction_result['url'] if not url else url
     
     checker = KeyboardAccessibilityChecker(html_content, url)
-    return checker.check_no_keyboard_trap()
+    issues = checker.check_no_keyboard_trap()
+    
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Keyboard Trap Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+    
+    return issues
 
 @keyword("Check2_1_3_KeyboardNoException")
 def check_keyboard_no_exception(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
@@ -119,6 +150,7 @@ def check_keyboard_no_exception(source=None, html_content: str = "", url: str = 
         
         # Check if extraction was successful
         if extraction_result['status'] == 'error':
+            logger.error(f"Error extracting HTML: {extraction_result['message']}")
             return [{'error': extraction_result['message']}]
         
         # Use the extracted content
@@ -126,7 +158,21 @@ def check_keyboard_no_exception(source=None, html_content: str = "", url: str = 
         url = extraction_result['url'] if not url else url
     
     checker = KeyboardAccessibilityChecker(html_content, url)
-    return checker.check_keyboard_no_exception()
+    issues = checker.check_keyboard_no_exception()
+    
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Keyboard No Exception Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+    
+    return issues
 
 @keyword("Check2_1_4_CharacterKeyShortcuts")
 def check_character_key_shortcuts(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
@@ -156,6 +202,7 @@ def check_character_key_shortcuts(source=None, html_content: str = "", url: str 
         
         # Check if extraction was successful
         if extraction_result['status'] == 'error':
+            logger.error(f"Error extracting HTML: {extraction_result['message']}")
             return [{'error': extraction_result['message']}]
         
         # Use the extracted content
@@ -163,7 +210,21 @@ def check_character_key_shortcuts(source=None, html_content: str = "", url: str 
         url = extraction_result['url'] if not url else url
     
     checker = KeyboardAccessibilityChecker(html_content, url)
-    return checker.check_character_key_shortcuts()
+    issues = checker.check_character_key_shortcuts()
+    
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Character Key Shortcut Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+    
+    return issues
 
 @keyword("Analyze2_1_Accessibility")
 def analyze_keyboard_accessibility(source=None, html_content: str = "", url: str = "") -> Dict[str, List[Dict[str, Any]]]:
@@ -253,6 +314,7 @@ def check_keyboard_accessibility_level_a(source=None, html_content: str = "", ur
         
         # Check if extraction was successful
         if extraction_result['status'] == 'error':
+            logger.error(f"Error extracting HTML: {extraction_result['message']}")
             return {'error': extraction_result['message'], 'overall_pass': False}
         
         # Use the extracted content
@@ -260,7 +322,48 @@ def check_keyboard_accessibility_level_a(source=None, html_content: str = "", ur
         url = extraction_result['url'] if not url else url
     
     checker = KeyboardAccessibilityChecker(html_content, url)
-    return checker.check_compliance_level('A')
+    compliance = checker.check_compliance_level('A')
+    results = checker.run_all_checks()
+    
+    # Log results
+    logger.info(f"\nWCAG 2.1 Level A Keyboard Accessibility Results for {url}")
+    logger.info("=" * 50)
+    logger.info(f"Overall compliance: {'PASS' if compliance['overall_pass'] else 'FAIL'}\n")
+    
+    # Log summary
+    logger.info("Summary of Results:")
+    logger.info("-----------------")
+    for criterion, passes in compliance.items():
+        if criterion != 'overall_pass':
+            status = "PASS" if passes else "FAIL"
+            criterion_name = criterion.replace('_', ' ')
+            logger.info(f"{criterion_name}: {status}")
+    
+    # Log detailed issues
+    logger.info("\nDetailed Issues:")
+    logger.info("---------------")
+    
+    has_issues = False
+    for criterion, issues in results.items():
+        # Only show Level A criteria
+        if '2.1.3' in criterion:  # Skip AAA criteria
+            continue
+            
+        if issues:
+            has_issues = True
+            criterion_name = criterion.replace('_', ' ')
+            logger.info(f"\n{criterion_name}")
+            logger.info("-" * len(criterion_name))
+            
+            for i, issue in enumerate(issues, 1):
+                logger.info(f"\n{i}. {issue['issue']}")
+                logger.info(f"   Element: {issue['element_info']}")
+                logger.info(f"   Recommendation: {issue['recommendation']}")
+    
+    if not has_issues:
+        logger.info("\nNo issues found for Level A criteria.\n")
+    
+    return compliance
 
 @keyword("VerifyGuideline2_1_ComplianceAA")
 def check_keyboard_accessibility_level_aa(source=None, html_content: str = "", url: str = "") -> Dict[str, bool]:
@@ -285,6 +388,7 @@ def check_keyboard_accessibility_level_aa(source=None, html_content: str = "", u
         
         # Check if extraction was successful
         if extraction_result['status'] == 'error':
+            logger.error(f"Error extracting HTML: {extraction_result['message']}")
             return {'error': extraction_result['message'], 'overall_pass': False}
         
         # Use the extracted content
@@ -292,7 +396,48 @@ def check_keyboard_accessibility_level_aa(source=None, html_content: str = "", u
         url = extraction_result['url'] if not url else url
     
     checker = KeyboardAccessibilityChecker(html_content, url)
-    return checker.check_compliance_level('AA')
+    compliance = checker.check_compliance_level('AA')
+    results = checker.run_all_checks()
+    
+    # Log results
+    logger.info(f"\nWCAG 2.1 Level AA Keyboard Accessibility Results for {url}")
+    logger.info("=" * 50)
+    logger.info(f"Overall compliance: {'PASS' if compliance['overall_pass'] else 'FAIL'}\n")
+    
+    # Log summary
+    logger.info("Summary of Results:")
+    logger.info("-----------------")
+    for criterion, passes in compliance.items():
+        if criterion != 'overall_pass':
+            status = "PASS" if passes else "FAIL"
+            criterion_name = criterion.replace('_', ' ')
+            logger.info(f"{criterion_name}: {status}")
+    
+    # Log detailed issues
+    logger.info("\nDetailed Issues:")
+    logger.info("---------------")
+    
+    has_issues = False
+    for criterion, issues in results.items():
+        # Only show Level A and AA criteria
+        if '2.1.3' in criterion:  # Skip AAA criteria
+            continue
+            
+        if issues:
+            has_issues = True
+            criterion_name = criterion.replace('_', ' ')
+            logger.info(f"\n{criterion_name}")
+            logger.info("-" * len(criterion_name))
+            
+            for i, issue in enumerate(issues, 1):
+                logger.info(f"\n{i}. {issue['issue']}")
+                logger.info(f"   Element: {issue['element_info']}")
+                logger.info(f"   Recommendation: {issue['recommendation']}")
+    
+    if not has_issues:
+        logger.info("\nNo issues found for Level A and AA criteria.\n")
+    
+    return compliance
 
 @keyword("VerifyGuideline2_1_ComplianceAAA")
 def check_keyboard_accessibility_level_aaa(source=None, html_content: str = "", url: str = "") -> Dict[str, bool]:
@@ -317,6 +462,7 @@ def check_keyboard_accessibility_level_aaa(source=None, html_content: str = "", 
         
         # Check if extraction was successful
         if extraction_result['status'] == 'error':
+            logger.error(f"Error extracting HTML: {extraction_result['message']}")
             return {'error': extraction_result['message'], 'overall_pass': False}
         
         # Use the extracted content
@@ -324,7 +470,44 @@ def check_keyboard_accessibility_level_aaa(source=None, html_content: str = "", 
         url = extraction_result['url'] if not url else url
     
     checker = KeyboardAccessibilityChecker(html_content, url)
-    return checker.check_compliance_level('AAA')
+    compliance = checker.check_compliance_level('AAA')
+    results = checker.run_all_checks()
+    
+    # Log results
+    logger.info(f"\nWCAG 2.1 Level AAA Keyboard Accessibility Results for {url}")
+    logger.info("=" * 50)
+    logger.info(f"Overall compliance: {'PASS' if compliance['overall_pass'] else 'FAIL'}\n")
+    
+    # Log summary
+    logger.info("Summary of Results:")
+    logger.info("-----------------")
+    for criterion, passes in compliance.items():
+        if criterion != 'overall_pass':
+            status = "PASS" if passes else "FAIL"
+            criterion_name = criterion.replace('_', ' ')
+            logger.info(f"{criterion_name}: {status}")
+    
+    # Log detailed issues
+    logger.info("\nDetailed Issues:")
+    logger.info("---------------")
+    
+    has_issues = False
+    for criterion, issues in results.items():
+        if issues:
+            has_issues = True
+            criterion_name = criterion.replace('_', ' ')
+            logger.info(f"\n{criterion_name}")
+            logger.info("-" * len(criterion_name))
+            
+            for i, issue in enumerate(issues, 1):
+                logger.info(f"\n{i}. {issue['issue']}")
+                logger.info(f"   Element: {issue['element_info']}")
+                logger.info(f"   Recommendation: {issue['recommendation']}")
+    
+    if not has_issues:
+        logger.info("\nNo issues found for any criteria.\n")
+    
+    return compliance
 
 @keyword("Generate2_1_ComplianceReport")
 def generate_keyboard_accessibility_compliance_report(source=None, html_content: str = "", url: str = "", level: str = "A") -> str:
