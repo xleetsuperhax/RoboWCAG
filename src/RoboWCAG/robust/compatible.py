@@ -89,7 +89,21 @@ def check_parsing(source=None, html_content: str = "", url: str = "") -> List[Di
         url = extraction_result['url'] if not url else url
     
     checker = CompatibilityChecker(html_content, url)
-    return checker.check_parsing()
+    issues = checker.check_parsing()
+    
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Parsing Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+    
+    return issues
 
 @keyword("Check4_1_2_NameRoleValue")
 def check_name_role_value(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
@@ -124,7 +138,21 @@ def check_name_role_value(source=None, html_content: str = "", url: str = "") ->
         url = extraction_result['url'] if not url else url
     
     checker = CompatibilityChecker(html_content, url)
-    return checker.check_name_role_value()
+    issues = checker.check_name_role_value()
+    
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Name, Role, Value Issues Found")
+        print("=====================================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+    
+    return issues
 
 @keyword("Check4_1_3_StatusMessages")
 def check_status_messages(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
@@ -159,7 +187,21 @@ def check_status_messages(source=None, html_content: str = "", url: str = "") ->
         url = extraction_result['url'] if not url else url
     
     checker = CompatibilityChecker(html_content, url)
-    return checker.check_status_messages()
+    issues = checker.check_status_messages()
+    
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Status Messages Issues Found")
+        print("====================================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+    
+    return issues
 
 @keyword("VerifyGuideline4_1_ComplianceA")
 def check_compatibility_level_a(source=None, html_content: str = "", url: str = "") -> Dict[str, bool]:
@@ -797,6 +839,41 @@ class CompatibilityChecker:
             '4.1.2_Name_Role_Value': self.check_name_role_value(),
             '4.1.3_Status_Messages': self.check_status_messages()
         }
+        
+        # Print formatted results if there are any issues
+        has_issues = any(len(issues) > 0 for issues in results.values())
+        if has_issues:
+            print("\nWCAG 2.1 Compatibility Issues Found")
+            print("===================================\n")
+            
+            # Define WCAG references for each criterion
+            wcag_refs = {
+                '4.1.1_Parsing': "https://www.w3.org/WAI/WCAG21/Understanding/parsing.html",
+                '4.1.2_Name_Role_Value': "https://www.w3.org/WAI/WCAG21/Understanding/name-role-value.html",
+                '4.1.3_Status_Messages': "https://www.w3.org/WAI/WCAG21/Understanding/status-messages.html"
+            }
+            
+            for criterion, issues in results.items():
+                if issues:
+                    criterion_name = criterion.replace('_', ' ')
+                    wcag_link = wcag_refs.get(criterion, "#")
+                    
+                    print(f"\n{criterion_name} - WCAG Reference: {wcag_link}")
+                    print("-" * (len(criterion_name) + 20))
+                    
+                    for idx, issue in enumerate(issues, 1):
+                        print(f"{idx}. Issue: {issue['issue']}")
+                        print(f"   Element: {issue['element_info']}")
+                        print(f"   Recommendation: {issue['recommendation']}")
+                        print(f"   Level: {issue['level']}\n")
+            
+            print("\nTotal Issues Found:")
+            print("-------------------")
+            for criterion, issues in results.items():
+                if issues:
+                    criterion_name = criterion.replace('_', ' ')
+                    print(f"{criterion_name}: {len(issues)} issues")
+        
         return results
     
     def check_compliance_level(self, level: str) -> Dict[str, bool]:
