@@ -9,8 +9,6 @@ Library    RoboWCAG.operable.navigable
 #Change this URL to the website you want to test, 
 #leaving this empty / removing this variable will test the current page in focus
 ${URL}=    https://dequeuniversity.com/demo/mars/
-#IMPORTANT: Do not put quotation marks ("" or '' when defining the level (A, AA or AAA))
-${COMPLIANCE_LEVEL}=    AAA
 
 *** Test Cases ***
 # High-level Compliance Tests
@@ -24,7 +22,6 @@ Verify Navigation Compliance
     Run Keyword And Continue On Failure    Test Navigation Level A Compliance
     Run Keyword And Continue On Failure    Test Navigation Level AA Compliance
     Run Keyword And Continue On Failure    Test Navigation Level AAA Compliance
-    Generate Navigation Compliance Report
 
 # Specific Keyboard Criteria Tests
 Test Keyboard Operability
@@ -38,6 +35,11 @@ Test No Keyboard Trap
     Should Be Empty    ${issues}    Keyboard trap issues found
 
 # Specific Navigation Criteria Tests
+Test Page Title
+    ${issues}=    Check2_4_1_BypassBlocks   source=${URL}
+    Log    ${issues}
+    Should Be Empty    ${issues}    Page title issues found
+
 Test Page Title
     ${issues}=    Check2_4_2_PageTitle    source=${URL}
     Log    ${issues}
@@ -85,7 +87,3 @@ Test Navigation Level AAA Compliance
     ${compliance}=    VerifyGuideline2_4_ComplianceAAA    source=${URL}
     Log    ${compliance}
     Should Be True    ${compliance}[overall_pass]
-
-Generate Navigation Compliance Report
-    ${report}=    Generate2_4_ComplianceReport    source=${URL}    level=${COMPLIANCE_LEVEL}
-    Log    ${report}

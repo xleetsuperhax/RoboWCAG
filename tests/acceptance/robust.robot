@@ -8,8 +8,6 @@ Library    RoboWCAG.robust.compatible
 #Change this URL to the website you want to test, 
 #leaving this empty / removing this variable will test the current page in focus
 ${URL}=    https://www.visionaustralia.org/
-#IMPORTANT: Do not put quotation marks ("" or '' when defining the level (A, AA or AAA))
-${COMPLIANCE_LEVEL}=    AAA
 
 *** Test Cases ***
 Verify Compatibility Compliance

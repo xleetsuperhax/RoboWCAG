@@ -10,8 +10,6 @@ Library    RoboWCAG.perceivable.distinguishable
 #Change this URL to the website you want to test, 
 #leaving this empty / removing this variable will test the current page in focus
 ${URL}=    https://dequeuniversity.com/demo/mars/
-#IMPORTANT: Do not put quotation marks ("" or '' when defining the level (A, AA or AAA))
-${COMPLIANCE_LEVEL}=    AAA
 # Set this to your API key if available
 ${CLAUDE_API_KEY}=    ${EMPTY}
 

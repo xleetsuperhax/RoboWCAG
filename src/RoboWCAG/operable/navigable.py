@@ -61,7 +61,21 @@ def check_bypass_blocks(source=None, html_content: str = "", url: str = "") -> L
         url = extraction_result['url'] if not url else url
     
     checker = NavigableChecker(html_content, url)
-    return checker.check_bypass_blocks()
+    issues = checker.check_bypass_blocks()
+    
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.4 Bypass Blocks Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+    
+    return issues
 
 @keyword("Check2_4_2_PageTitle")
 def check_page_titled(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
@@ -94,7 +108,21 @@ def check_page_titled(source=None, html_content: str = "", url: str = "") -> Lis
         url = extraction_result['url'] if not url else url
     
     checker = NavigableChecker(html_content, url)
-    return checker.check_page_titled()
+    issues = checker.check_page_titled()
+    
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.4 Page Title Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+    
+    return issues
 
 @keyword("Check2_4_4_LinkPurposeInContext")
 def check_link_purpose_in_context(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
@@ -128,7 +156,21 @@ def check_link_purpose_in_context(source=None, html_content: str = "", url: str 
         url = extraction_result['url'] if not url else url
     
     checker = NavigableChecker(html_content, url)
-    return checker.check_link_purpose_in_context()
+    issues = checker.check_link_purpose_in_context()
+    
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.4 Link Purpose In Context Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+    
+    return issues
 
 @keyword("Check2_4_5_MultipleWays")
 def check_multiple_ways(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
@@ -162,7 +204,21 @@ def check_multiple_ways(source=None, html_content: str = "", url: str = "") -> L
         url = extraction_result['url'] if not url else url
     
     checker = NavigableChecker(html_content, url)
-    return checker.check_multiple_ways()
+    issues = checker.check_multiple_ways()
+    
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.4 Multiple Ways Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+    
+    return issues
 
 @keyword("Check2_4_6_HeadingsAndLabels")
 def check_headings_and_labels(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
@@ -195,7 +251,21 @@ def check_headings_and_labels(source=None, html_content: str = "", url: str = ""
         url = extraction_result['url'] if not url else url
     
     checker = NavigableChecker(html_content, url)
-    return checker.check_headings_and_labels()
+    issues = checker.check_headings_and_labels()
+    
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.4 Headings and Labels Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+    
+    return issues
 
 @keyword("Check2_4_7_FocusVisible")
 def check_focus_visible(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
@@ -229,7 +299,21 @@ def check_focus_visible(source=None, html_content: str = "", url: str = "") -> L
         url = extraction_result['url'] if not url else url
     
     checker = NavigableChecker(html_content, url)
-    return checker.check_focus_visible()
+    issues = checker.check_focus_visible()
+    
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.4 Focus Visible Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+    
+    return issues
 
 @keyword("Check2_4_8_Location")
 def check_location(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
@@ -262,15 +346,27 @@ def check_location(source=None, html_content: str = "", url: str = "") -> List[D
         url = extraction_result['url'] if not url else url
     
     checker = NavigableChecker(html_content, url)
-    return checker.check_location()
+    issues = checker.check_location()
+    
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.4 Location Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+    
+    return issues
 
 @keyword("Check2_4_9_LinkPurposeLinkOnly")
 def check_link_purpose_link_only(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
     """
     Check SC 2.4.9 Link Purpose (Link Only) (Level AAA)
-    A mechanism is available to allow the purpose of each link to be identified
-    from link text alone, except where the purpose of the link would be ambiguous
-    to users in general.
+    A mechanism is available to allow the purpose of each link to be identified from link text alone.
     
     Args:
         source: Source to extract HTML from (URL, file path, or browser instance)
@@ -297,7 +393,21 @@ def check_link_purpose_link_only(source=None, html_content: str = "", url: str =
         url = extraction_result['url'] if not url else url
     
     checker = NavigableChecker(html_content, url)
-    return checker.check_link_purpose_link_only()
+    issues = checker.check_link_purpose_link_only()
+    
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.4 Link Purpose (Link Only) Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+    
+    return issues
 
 @keyword("Check2_4_10_SectionHeadings")
 def check_section_headings(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
@@ -330,7 +440,21 @@ def check_section_headings(source=None, html_content: str = "", url: str = "") -
         url = extraction_result['url'] if not url else url
     
     checker = NavigableChecker(html_content, url)
-    return checker.check_section_headings()
+    issues = checker.check_section_headings()
+    
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.4 Section Headings Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+    
+    return issues
 
 @keyword("Analyze2_4_Accessibility")
 def analyze_navigable_accessibility(source=None, html_content: str = "", url: str = "") -> Dict[str, List[Dict[str, Any]]]:
@@ -492,43 +616,6 @@ def check_navigable_accessibility_level_aaa(source=None, html_content: str = "",
     
     checker = NavigableChecker(html_content, url)
     return checker.check_compliance_level('AAA')
-
-@keyword("Generate2_4_ComplianceReport")
-def generate_navigable_accessibility_compliance_report(source=None, html_content: str = "", url: str = "", level: str = "A") -> str:
-    """
-    Generate a compliance report for WCAG 2.1 navigable accessibility at the specified level.
-    
-    Args:
-        source: Source to extract HTML from (URL, file path, or browser instance)
-        html_content: HTML content to analyze (used if source is not provided)
-        url: URL of the web page (for reference, used if source is not provided)
-        level: Compliance level to check ('A', 'AA', or 'AAA')
-        
-    Returns:
-        Formatted compliance report as string with:
-        - Overall compliance status
-        - Summary of results by criterion
-        - Detailed issues with WCAG references
-        - Recommendations for fixes
-    """
-    # Extract HTML if source is provided or if no HTML content is provided
-    if source or not html_content:
-        # If source is not specified but HTML content is empty, get current page
-        if not source and not html_content:
-            extraction_result = get_current_page_html()
-        else:
-            extraction_result = extract_and_parse(source)
-        
-        # Check if extraction was successful
-        if extraction_result['status'] == 'error':
-            return f"Error: {extraction_result['message']}"
-        
-        # Use the extracted content
-        html_content = extraction_result['html']
-        url = extraction_result['url'] if not url else url
-    
-    checker = NavigableChecker(html_content, url)
-    return checker.generate_compliance_report(level)
 
 class NavigableChecker:
     """Analyzes web content for compliance with WCAG 2.1 navigable requirements."""
@@ -959,9 +1046,7 @@ class NavigableChecker:
     def check_link_purpose_link_only(self) -> List[Dict[str, Any]]:
         """
         Check SC 2.4.9 Link Purpose (Link Only) (Level AAA)
-        A mechanism is available to allow the purpose of each link to be identified
-        from link text alone, except where the purpose of the link would be ambiguous
-        to users in general.
+        A mechanism is available to allow the purpose of each link to be identified from link text alone.
         
         Returns:
             List of issues found
@@ -1120,6 +1205,47 @@ class NavigableChecker:
             '2.4.9_Link_Purpose_Link_Only': self.check_link_purpose_link_only(),
             '2.4.10_Section_Headings': self.check_section_headings()
         }
+        
+        # Print formatted results if there are any issues
+        has_issues = any(len(issues) > 0 for issues in results.values())
+        if has_issues:
+            print("\nWCAG 2.1 Navigable Issues Found")
+            print("===================================\n")
+            
+            # Define WCAG references for each criterion
+            wcag_refs = {
+                '2.4.1_Bypass_Blocks': "https://www.w3.org/WAI/WCAG21/Understanding/bypass-blocks.html",
+                '2.4.2_Page_Titled': "https://www.w3.org/WAI/WCAG21/Understanding/page-titled.html",
+                '2.4.4_Link_Purpose_In_Context': "https://www.w3.org/WAI/WCAG21/Understanding/link-purpose-in-context.html",
+                '2.4.5_Multiple_Ways': "https://www.w3.org/WAI/WCAG21/Understanding/multiple-ways.html",
+                '2.4.6_Headings_and_Labels': "https://www.w3.org/WAI/WCAG21/Understanding/headings-and-labels.html",
+                '2.4.7_Focus_Visible': "https://www.w3.org/WAI/WCAG21/Understanding/focus-visible.html",
+                '2.4.8_Location': "https://www.w3.org/WAI/WCAG21/Understanding/location.html",
+                '2.4.9_Link_Purpose_Link_Only': "https://www.w3.org/WAI/WCAG21/Understanding/link-purpose-link-only.html",
+                '2.4.10_Section_Headings': "https://www.w3.org/WAI/WCAG21/Understanding/section-headings.html"
+            }
+            
+            for criterion, issues in results.items():
+                if issues:
+                    criterion_name = criterion.replace('_', ' ')
+                    wcag_link = wcag_refs.get(criterion, "#")
+                    
+                    print(f"\n{criterion_name} - WCAG Reference: {wcag_link}")
+                    print("-" * (len(criterion_name) + 20))
+                    
+                    for idx, issue in enumerate(issues, 1):
+                        print(f"{idx}. Issue: {issue['issue']}")
+                        print(f"   Element: {issue['element_info']}")
+                        print(f"   Recommendation: {issue['recommendation']}")
+                        print(f"   Level: {issue['level']}\n")
+            
+            print("\nTotal Issues Found:")
+            print("-------------------")
+            for criterion, issues in results.items():
+                if issues:
+                    criterion_name = criterion.replace('_', ' ')
+                    print(f"{criterion_name}: {len(issues)} issues")
+        
         return results
     
     def check_compliance_level(self, level: str) -> Dict[str, bool]:
