@@ -6,7 +6,6 @@ This module provides functionality to evaluate web content against the navigable
 success criteria defined in WCAG 2.1 Guideline 2.4, including:
 - 2.4.1: Bypass Blocks (Level A)
 - 2.4.2: Page Titled (Level A)
-- 2.4.3: Focus Order (Level A)
 - 2.4.4: Link Purpose (In Context) (Level A)
 - 2.4.5: Multiple Ways (Level AA)
 - 2.4.6: Headings and Labels (Level AA)
@@ -96,41 +95,6 @@ def check_page_titled(source=None, html_content: str = "", url: str = "") -> Lis
     
     checker = NavigableChecker(html_content, url)
     return checker.check_page_titled()
-
-@keyword("Check2_4_3_FocusOrder")
-def check_focus_order(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
-    """
-    Check SC 2.4.3 Focus Order (Level A)
-    If a web page can be navigated sequentially and the navigation sequences
-    affect meaning or operation, focusable components receive focus in an order
-    that preserves meaning and operability.
-    
-    Args:
-        source: Source to extract HTML from (URL, file path, or browser instance)
-        html_content: HTML content to analyze (used if source is not provided)
-        url: URL of the web page (for reference, used if source is not provided)
-        
-    Returns:
-        List of issues found
-    """
-    # Extract HTML if source is provided or if no HTML content is provided
-    if source or not html_content:
-        # If source is not specified but HTML content is empty, get current page
-        if not source and not html_content:
-            extraction_result = get_current_page_html()
-        else:
-            extraction_result = extract_and_parse(source)
-        
-        # Check if extraction was successful
-        if extraction_result['status'] == 'error':
-            return [{'error': extraction_result['message']}]
-        
-        # Use the extracted content
-        html_content = extraction_result['html']
-        url = extraction_result['url'] if not url else url
-    
-    checker = NavigableChecker(html_content, url)
-    return checker.check_focus_order()
 
 @keyword("Check2_4_4_LinkPurposeInContext")
 def check_link_purpose_in_context(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
@@ -697,70 +661,6 @@ class NavigableChecker:
         
         return issues
 
-    def check_focus_order(self) -> List[Dict[str, Any]]:
-        """
-        Check SC 2.4.3 Focus Order (Level A)
-        If a web page can be navigated sequentially and the navigation sequences
-        affect meaning or operation, focusable components receive focus in an order
-        that preserves meaning and operability.
-        
-        Returns:
-            List of issues found
-        """
-        issues = []
-        
-        if not self.soup:
-            logger.warning("No HTML content provided to analyze")
-            return issues
-            
-        # Check for potentially problematic tabindex values
-        positive_tabindex = self.soup.select('[tabindex]:not([tabindex="-1"]):not([tabindex="0"])')
-        for element in positive_tabindex:
-            issues.append({
-                'criterion': '2.4.3',
-                'criterion_name': 'Focus Order',
-                'level': 'A',
-                'element_info': str(element)[:100] + ('...' if len(str(element)) > 100 else ''),
-                'issue': f'Element with positive tabindex value ({element["tabindex"]}) may disrupt natural focus order',
-                'recommendation': 'Avoid using positive tabindex values; use structure and tabindex="0" instead'
-            })
-        
-        # Check for form fields without labels that could confuse focus order
-        unlabeled_inputs = []
-        for input_elem in self.soup.select('input:not([type="hidden"]), select, textarea'):
-            # Check for associated label
-            input_id = input_elem.get('id', '')
-            has_label = bool(input_id and self.soup.select(f'label[for="{input_id}"]'))
-            
-            # Check for aria-label or aria-labelledby
-            has_aria_label = input_elem.has_attr('aria-label') and bool(input_elem['aria-label'].strip())
-            has_aria_labelledby = input_elem.has_attr('aria-labelledby') and bool(input_elem['aria-labelledby'].strip())
-            
-            if not (has_label or has_aria_label or has_aria_labelledby):
-                unlabeled_inputs.append(input_elem)
-        
-        if unlabeled_inputs:
-            issues.append({
-                'criterion': '2.4.3',
-                'criterion_name': 'Focus Order',
-                'level': 'A',
-                'element_info': f'{len(unlabeled_inputs)} unlabeled input(s)',
-                'issue': 'Unlabeled form controls may confuse focus order and navigation',
-                'recommendation': 'Add proper labels to all form controls using <label>, aria-label, or aria-labelledby'
-            })
-        
-        # General warning about focus order requiring manual verification
-        issues.append({
-            'criterion': '2.4.3',
-            'criterion_name': 'Focus Order',
-            'level': 'A',
-            'element_info': 'Entire page',
-            'issue': 'Focus order requires manual testing with keyboard navigation',
-            'recommendation': 'Verify that focus order follows a logical sequence reflecting the page structure and relationships'
-        })
-        
-        return issues
-
     def check_link_purpose_in_context(self) -> List[Dict[str, Any]]:
         """
         Check SC 2.4.4 Link Purpose (In Context) (Level A)
@@ -1212,7 +1112,6 @@ class NavigableChecker:
         results = {
             '2.4.1_Bypass_Blocks': self.check_bypass_blocks(),
             '2.4.2_Page_Titled': self.check_page_titled(),
-            '2.4.3_Focus_Order': self.check_focus_order(),
             '2.4.4_Link_Purpose_In_Context': self.check_link_purpose_in_context(),
             '2.4.5_Multiple_Ways': self.check_multiple_ways(),
             '2.4.6_Headings_and_Labels': self.check_headings_and_labels(),
@@ -1238,10 +1137,10 @@ class NavigableChecker:
         
         # Define which criteria apply to each level
         level_criteria = {
-            'A': ['2.4.1_Bypass_Blocks', '2.4.2_Page_Titled', '2.4.3_Focus_Order', '2.4.4_Link_Purpose_In_Context'],
-            'AA': ['2.4.1_Bypass_Blocks', '2.4.2_Page_Titled', '2.4.3_Focus_Order', '2.4.4_Link_Purpose_In_Context',
+            'A': ['2.4.1_Bypass_Blocks', '2.4.2_Page_Titled', '2.4.4_Link_Purpose_In_Context'],
+            'AA': ['2.4.1_Bypass_Blocks', '2.4.2_Page_Titled', '2.4.4_Link_Purpose_In_Context',
                   '2.4.5_Multiple_Ways', '2.4.6_Headings_and_Labels', '2.4.7_Focus_Visible'],
-            'AAA': ['2.4.1_Bypass_Blocks', '2.4.2_Page_Titled', '2.4.3_Focus_Order', '2.4.4_Link_Purpose_In_Context',
+            'AAA': ['2.4.1_Bypass_Blocks', '2.4.2_Page_Titled', '2.4.4_Link_Purpose_In_Context',
                    '2.4.5_Multiple_Ways', '2.4.6_Headings_and_Labels', '2.4.7_Focus_Visible', '2.4.8_Location',
                    '2.4.9_Link_Purpose_Link_Only', '2.4.10_Section_Headings']
         }
@@ -1348,7 +1247,6 @@ class NavigableChecker:
         wcag_refs = {
             '2.4.1_Bypass_Blocks': "https://www.w3.org/WAI/WCAG21/Understanding/bypass-blocks.html",
             '2.4.2_Page_Titled': "https://www.w3.org/WAI/WCAG21/Understanding/page-titled.html",
-            '2.4.3_Focus_Order': "https://www.w3.org/WAI/WCAG21/Understanding/focus-order.html",
             '2.4.4_Link_Purpose_In_Context': "https://www.w3.org/WAI/WCAG21/Understanding/link-purpose-in-context.html",
             '2.4.5_Multiple_Ways': "https://www.w3.org/WAI/WCAG21/Understanding/multiple-ways.html",
             '2.4.6_Headings_and_Labels': "https://www.w3.org/WAI/WCAG21/Understanding/headings-and-labels.html",

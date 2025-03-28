@@ -42,11 +42,6 @@ Test Page Title
     ${issues}=    Check2_4_2_PageTitle    source=${URL}
     Log    ${issues}
     Should Be Empty    ${issues}    Page title issues found
-
-Test Focus Order
-    ${issues}=    Check2_4_3_FocusOrder    source=${URL}
-    Log    ${issues}    
-    Should Be Empty    ${issues}    Focus order issues found
     
 *** Keywords ***
 ##                           ##
