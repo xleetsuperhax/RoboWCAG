@@ -19,6 +19,7 @@ from bs4 import BeautifulSoup
 from typing import Dict, List, Tuple, Optional, Any, Union, Set
 from robot.api.deco import keyword, not_keyword
 from RoboWCAG.utils.html_extractor import extract_and_parse, get_current_page_html
+from html.parser import HTMLParser
 
 # Add parent directory to sys.path to import utility modules
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -39,6 +40,21 @@ except ImportError:
     # Fallback to basic logging if utils modules are not found
     logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
     logger = logging.getLogger(__name__)
+
+class DuplicateAttributeParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.duplicate_attrs = []
+        self.current_tag = None
+        self.current_attrs = set()
+    
+    def handle_starttag(self, tag, attrs):
+        self.current_tag = tag
+        self.current_attrs = set()
+        for name, value in attrs:
+            if name in self.current_attrs:
+                self.duplicate_attrs.append((tag, name, value))
+            self.current_attrs.add(name)
 
 @keyword("Check4_1_1_Parsing")
 def check_parsing(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
@@ -316,18 +332,20 @@ class CompatibilityChecker:
                     'recommendation': 'Ensure each ID is unique within the document'
                 })
         
-        # Check for elements with duplicate attributes
-        for element in self.soup.find_all():
-            attributes = element.attrs
-            attribute_names = [attr.lower() for attr in attributes.keys()]
-            if len(attribute_names) != len(set(attribute_names)):
-                duplicate_attrs = [attr for attr in set(attribute_names) if attribute_names.count(attr) > 1]
+        # Check for elements with duplicate attributes using HTMLParser
+        parser = DuplicateAttributeParser()
+        parser.feed(self.html_content)
+        
+        for tag, attr_name, attr_value in parser.duplicate_attrs:
+            # Find the element in BeautifulSoup that matches this tag and attribute
+            element = self.soup.find(tag, attrs={attr_name: attr_value})
+            if element:
                 issues.append({
                     'criterion': '4.1.1',
                     'criterion_name': 'Parsing',
                     'level': 'A',
                     'element_info': str(element)[:100] + ('...' if len(str(element)) > 100 else ''),
-                    'issue': f'Element has duplicate attributes: {", ".join(duplicate_attrs)}',
+                    'issue': f'Element has duplicate attributes: {attr_name}',
                     'recommendation': 'Remove duplicate attributes from elements'
                 })
         
@@ -578,6 +596,29 @@ class CompatibilityChecker:
         potential_status_messages.extend(elements_with_role)
         potential_status_messages.extend(elements_with_live)
         
+        # Check all div elements for potential status messages based on content
+        all_divs = self.soup.find_all('div')
+        for div in all_divs:
+            # Skip if div is already in potential_status_messages
+            if div in potential_status_messages:
+                continue
+                
+            # Check text content for status message patterns
+            text_content = div.get_text().strip()
+            if text_content:
+                status_patterns = [
+                    r'success', r'error', r'fail', r'invalid', r'valid',
+                    r'saved', r'complete', r'done', r'finished',
+                    r'processing', r'loading', r'sending', r'updating',
+                    r'warning', r'alert', r'notification', r'message',
+                    r'operation completed', r'error occurred'
+                ]
+                
+                for pattern in status_patterns:
+                    if re.search(pattern, text_content, re.IGNORECASE):
+                        potential_status_messages.append(div)
+                        break
+        
         # Remove duplicates while preserving order
         seen = set()
         potential_status_messages = [x for x in potential_status_messages if not (x in seen or seen.add(x))]
@@ -606,7 +647,8 @@ class CompatibilityChecker:
                     r'success', r'error', r'fail', r'invalid', r'valid',
                     r'saved', r'complete', r'done', r'finished',
                     r'processing', r'loading', r'sending', r'updating',
-                    r'warning', r'alert', r'notification', r'message'
+                    r'warning', r'alert', r'notification', r'message',
+                    r'operation completed', r'error occurred'
                 ]
                 
                 for pattern in status_patterns:
