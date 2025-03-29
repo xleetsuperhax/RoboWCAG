@@ -33,6 +33,16 @@ Test No Keyboard Trap
     Log    ${issues}
     Should Be Empty    ${issues}    Keyboard trap issues found
 
+Test Keyboard No Exception
+    ${issues}=    Check2_1_3_KeyboardNoException   source=${URL}
+    Log    ${issues}
+    Should Be Empty    ${issues}    Keyboard no exception issues found
+
+Test Character Key Shortcuts
+    ${issues}=    Check2_1_4_CharacterKeyShortcuts    source=${URL}
+    Log    ${issues}
+    Should Be Empty    ${issues}    Character key shortcuts issues found
+
 # Specific Navigation Criteria Tests
 Test Bypass Blocks
     ${issues}=    Check2_4_1_BypassBlocks   source=${URL}
@@ -119,4 +129,3 @@ Test Navigation Level AAA Compliance
     ${compliance}=    VerifyGuideline2_4_ComplianceAAA    source=${URL}
     Log    ${compliance}
     Should Be True    ${compliance}[overall_pass]
-e
