@@ -18,13 +18,11 @@ Verify Readable Compliance
     Run Keyword And Continue On Failure    Test Readable Level A Compliance
     Run Keyword And Continue On Failure    Test Readable Level AA Compliance    
     Run Keyword And Continue On Failure    Test Readable Level AAA Compliance
-    Generate Readable Compliance Report
 
 Verify Input Assistance Compliance
     Run Keyword And Continue On Failure    Test Input Assistance Level A Compliance
     Run Keyword And Continue On Failure    Test Input Assistance Level AA Compliance
     Run Keyword And Continue On Failure    Test Input Assistance Level AAA Compliance
-    Generate Input Assistance Compliance Report
 
 # Specific Readable (3.1) Criteria Tests
 Test Language Of Page
@@ -108,10 +106,6 @@ Test Readable Level AAA Compliance
     Log    ${compliance}
     Should Be True    ${compliance}[overall_pass]
 
-Generate Readable Compliance Report
-    ${report}=    Generate3_1_ComplianceReport    source=${URL}    api_key=${CLAUDE_API_KEY}    level=${COMPLIANCE_LEVEL}
-    Log    ${report}
-
 ##                        ##
 ##    Input Assistance    ##
 ##                        ##
@@ -130,7 +124,3 @@ Test Input Assistance Level AAA Compliance
     ${compliance}=    VerifyGuideline3_3_ComplianceAAA    source=${URL}    api_key=${CLAUDE_API_KEY}
     Log    ${compliance}
     Should Be True    ${compliance}[overall_pass]
-
-Generate Input Assistance Compliance Report
-    ${report}=    Generate3_3_ComplianceReport    source=${URL}    api_key=${CLAUDE_API_KEY}    level=${COMPLIANCE_LEVEL}
-    Log    ${report}

@@ -16,7 +16,6 @@ Verify Keyboard Compliance
     Run Keyword And Continue On Failure    Test Keyboard Level A Compliance
     Run Keyword And Continue On Failure    Test Keyboard Level AA Compliance    
     Run Keyword And Continue On Failure    Test Keyboard Level AAA Compliance
-    Generate Keyboard Compliance Report
 
 Verify Navigation Compliance
     Run Keyword And Continue On Failure    Test Navigation Level A Compliance
@@ -64,10 +63,6 @@ Test Keyboard Level AAA Compliance
     ${compliance}=    VerifyGuideline2_1_ComplianceAAA    source=${URL}
     Log    ${compliance}
     Should Be True    ${compliance}[overall_pass]
-
-Generate Keyboard Compliance Report
-    ${report}=    Generate2_1_ComplianceReport    source=${URL}    level=${COMPLIANCE_LEVEL}
-    Log    ${report}
 
 ##                 ##
 ##    Navigable    ##

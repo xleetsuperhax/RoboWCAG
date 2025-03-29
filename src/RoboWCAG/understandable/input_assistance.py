@@ -442,40 +442,6 @@ def check_input_assistance_level_aaa(source=None, html_content: str = "", url: s
     checker = InputAssistanceChecker(html_content, url, api_key)
     return checker.check_compliance_level('AAA')
 
-@keyword("Generate3_3_ComplianceReport")
-def generate_input_assistance_compliance_report(source=None, html_content: str = "", url: str = "", api_key: str = "", level: str = "A") -> str:
-    """
-    Generate a compliance report for WCAG 2.1 input assistance at the specified level.
-    
-    Args:
-        source: Source to extract HTML from (URL, file path, or browser instance)
-        html_content: HTML content to analyze (used if source is not provided)
-        url: URL of the web page (for reference, used if source is not provided)
-        api_key: Optional API key for Claude AI services
-        level: Compliance level to check ('A', 'AA', or 'AAA')
-        
-    Returns:
-        Formatted compliance report as string
-    """
-    # Extract HTML if source is provided or if no HTML content is provided
-    if source or not html_content:
-        # If source is not specified but HTML content is empty, get current page
-        if not source and not html_content:
-            extraction_result = get_current_page_html()
-        else:
-            extraction_result = extract_and_parse(source)
-        
-        # Check if extraction was successful
-        if extraction_result['status'] == 'error':
-            return f"Error: {extraction_result['message']}"
-        
-        # Use the extracted content
-        html_content = extraction_result['html']
-        url = extraction_result['url'] if not url else url
-    
-    checker = InputAssistanceChecker(html_content, url, api_key)
-    return checker.generate_compliance_report(level)
-
 class InputAssistanceChecker:
     """Analyzes web content for compliance with WCAG 2.1 input assistance requirements."""
     

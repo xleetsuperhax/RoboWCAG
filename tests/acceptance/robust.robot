@@ -13,7 +13,6 @@ ${URL}=    https://www.visionaustralia.org/
 Verify Compatibility Compliance
     Run Keyword And Continue On Failure    Test Compatible Level A Compliance
     Run Keyword And Continue On Failure    Test Compatible Level AA Compliance
-    Generate Compatible Compliance Report
 
 # Specific Compatibility Tests
 Test Parsing
@@ -41,7 +40,3 @@ Test Compatible Level AA Compliance
     ${compliance}=    VerifyGuideline4_1_ComplianceAA    source=${URL}
     Log    ${compliance}
     Should Be True    ${compliance}[overall_pass]
-
-Generate Compatible Compliance Report
-    ${report}=    Generate4_1_ComplianceReport    source=${URL}    level=${COMPLIANCE_LEVEL}
-    Log    ${report}

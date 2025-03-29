@@ -399,43 +399,6 @@ def check_keyboard_accessibility_level_aaa(source=None, html_content: str = "", 
     
     return compliance
 
-@keyword("Generate2_1_ComplianceReport")
-def generate_keyboard_accessibility_compliance_report(source=None, html_content: str = "", url: str = "", level: str = "A") -> str:
-    """
-    Generate a compliance report for WCAG 2.1 keyboard accessibility at the specified level.
-    
-    Args:
-        source: Source to extract HTML from (URL, file path, or browser instance)
-        html_content: HTML content to analyze (used if source is not provided)
-        url: URL of the web page (for reference, used if source is not provided)
-        level: Compliance level to check ('A', 'AA', or 'AAA')
-        
-    Returns:
-        Formatted compliance report as string with:
-        - Overall compliance status
-        - Summary of results by criterion
-        - Detailed issues with WCAG references
-        - Recommendations for fixes
-    """
-    # Extract HTML if source is provided or if no HTML content is provided
-    if source or not html_content:
-        # If source is not specified but HTML content is empty, get current page
-        if not source and not html_content:
-            extraction_result = get_current_page_html()
-        else:
-            extraction_result = extract_and_parse(source)
-        
-        # Check if extraction was successful
-        if extraction_result['status'] == 'error':
-            return f"Error: {extraction_result['message']}"
-        
-        # Use the extracted content
-        html_content = extraction_result['html']
-        url = extraction_result['url'] if not url else url
-    
-    checker = KeyboardAccessibilityChecker(html_content, url)
-    return checker.generate_compliance_report(level)
-
 class KeyboardAccessibilityChecker:
     """Analyzes web content for compliance with WCAG 2.1 keyboard accessibility requirements."""
     

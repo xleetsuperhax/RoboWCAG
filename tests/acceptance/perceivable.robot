@@ -17,21 +17,18 @@ ${CLAUDE_API_KEY}=    ${EMPTY}
 # High-level Compliance Tests for Guideline 1.1 - Text Alternatives
 Verify Text Alternatives Compliance
     Run Keyword And Continue On Failure    Test Text Alternatives Level A Compliance
-    Generate Text Alternatives Compliance Report
 
 # High-level Compliance Tests for Guideline 1.3 - Adaptable
 Verify Adaptable Compliance
     Run Keyword And Continue On Failure    Test Adaptable Level A Compliance
     Run Keyword And Continue On Failure    Test Adaptable Level AA Compliance
     Run Keyword And Continue On Failure    Test Adaptable Level AAA Compliance
-    Generate Adaptable Compliance Report
 
 # High-level Compliance Tests for Guideline 1.4 - Distinguishable
 Verify Distinguishable Compliance
     Run Keyword And Continue On Failure    Test Distinguishable Level A Compliance
     Run Keyword And Continue On Failure    Test Distinguishable Level AA Compliance
     Run Keyword And Continue On Failure    Test Distinguishable Level AAA Compliance
-    Generate Distinguishable Compliance Report
 
 # Specific Text Alternatives Criteria Tests (Guideline 1.1)
 Test Non Text Content
@@ -156,10 +153,6 @@ Test Text Alternatives Level A Compliance
     Log    ${compliance}
     Should Be True    ${compliance}[overall_pass]
 
-Generate Text Alternatives Compliance Report
-    ${report}=    Generate1_1_ComplianceReport    source=${URL}    level=${COMPLIANCE_LEVEL}
-    Log    ${report}
-
 ##                 ##
 ##    Adaptable    ##
 ##                 ##
@@ -179,10 +172,6 @@ Test Adaptable Level AAA Compliance
     Log    ${compliance}
     Should Be True    ${compliance}[overall_pass]
 
-Generate Adaptable Compliance Report
-    ${report}=    Generate1_3_ComplianceReport    source=${URL}    level=${COMPLIANCE_LEVEL}
-    Log    ${report}
-
 ##                       ##
 ##    Distinguishable    ##
 ##                       ##
@@ -201,7 +190,3 @@ Test Distinguishable Level AAA Compliance
     ${compliance}=    VerifyGuideline1_4_ComplianceAAA    source=${URL}
     Log    ${compliance}
     Should Be True    ${compliance}[overall_pass]
-
-Generate Distinguishable Compliance Report
-    ${report}=    Generate1_4_ComplianceReport    source=${URL}    level=${COMPLIANCE_LEVEL}
-    Log    ${report}
