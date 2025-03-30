@@ -254,8 +254,7 @@ def test_error_suggestion_analysis_format(checker):
         assert 'has_suggestion' in result
         assert 'reason' in result
         assert 'recommendation' in result
-
-# New tests for Robot Framework keyword functions
+        
 def test_check_error_identification_keyword(sample_html):
     """Test the check_error_identification Robot Framework keyword."""
     with patch('RoboWCAG.understandable.input_assistance.InputAssistanceChecker') as MockChecker:
