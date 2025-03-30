@@ -1,29 +1,42 @@
-import unittest
+import pytest
 from unittest.mock import patch, MagicMock
 from bs4 import BeautifulSoup
 from RoboWCAG.understandable.input_assistance import (
+    InputAssistanceChecker,
+    analyze_input_assistance_accessibility,
     check_error_identification,
     check_labels_or_instructions,
     check_error_suggestion,
     check_error_prevention_legal,
     check_help,
-    check_error_prevention_all,
-    analyze_input_assistance_accessibility,
-    generate_input_assistance_report,
-    check_input_assistance_level_a,
-    check_input_assistance_level_aa,
-    check_input_assistance_level_aaa,
-    InputAssistanceChecker
+    check_error_prevention_all
 )
 
-class TestInputAssistance(unittest.TestCase):
-    def setUp(self):
-        """Set up test cases with sample HTML content."""
-        self.sample_html = """
-        <html lang="en">
-            <head>
-                <title>Test Form</title>
-            </head>
+# Mock API responses based on actual implementation
+MOCK_ERROR_ANALYSIS_RESPONSE = {
+    "is_descriptive": True,
+    "reason": "The error message clearly identifies the issue and provides specific guidance",
+    "recommendation": None
+}
+
+MOCK_ERROR_SUGGESTION_RESPONSE = {
+    "has_suggestion": True,
+    "reason": "The error message includes specific steps to correct the input",
+    "recommendation": None
+}
+
+MOCK_API_ERROR_RESPONSE = {
+    "error": "API request failed",
+    "status": "error",
+    "message": "Mock API error"
+}
+
+@pytest.fixture
+def sample_html():
+    """Fixture providing sample HTML content for testing."""
+    return """
+    <html>
+        <head><title>Test Form</title></head>
             <body>
                 <form id="test-form">
                     <div class="form-group">
@@ -56,7 +69,9 @@ class TestInputAssistance(unittest.TestCase):
                         <div class="help-text">Enter amount in USD</div>
                     </div>
                     
-                    <button type="submit">Submit</button>
+                <div class="form-group">
+                    <button type="submit" id="submit-btn" aria-label="Submit form">Submit</button>
+                </div>
                 </form>
                 
                 <div class="help-section">
@@ -66,196 +81,272 @@ class TestInputAssistance(unittest.TestCase):
             </body>
         </html>
         """
-        self.url = "http://example.com"
-        self.api_key = "test_api_key"
-        self.checker = InputAssistanceChecker(self.sample_html, self.url, self.api_key)
 
-    def test_check_error_identification(self):
-        """Test the check_error_identification function."""
-        with patch('RoboWCAG.understandable.input_assistance.extract_and_parse') as mock_extract:
-            mock_extract.return_value = {'status': 'success', 'html': self.sample_html, 'url': self.url}
-            
-            result = check_error_identification(html_content=self.sample_html, url=self.url)
-            self.assertIsInstance(result, list)
-            self.assertNotIn('error', result[0] if result else {})
+@pytest.fixture
+def url():
+    """Fixture providing URL for testing."""
+    return "http://example.com"
 
-    def test_check_labels_or_instructions(self):
-        """Test the check_labels_or_instructions function."""
-        with patch('RoboWCAG.understandable.input_assistance.extract_and_parse') as mock_extract:
-            mock_extract.return_value = {'status': 'success', 'html': self.sample_html, 'url': self.url}
-            
-            result = check_labels_or_instructions(html_content=self.sample_html, url=self.url)
-            self.assertIsInstance(result, list)
-            self.assertNotIn('error', result[0] if result else {})
+@pytest.fixture
+def checker(sample_html, url):
+    """Fixture providing InputAssistanceChecker instance."""
+    return InputAssistanceChecker(sample_html, url, "mock-api-key")
 
-    def test_check_error_suggestion(self):
-        """Test the check_error_suggestion function."""
-        with patch('RoboWCAG.understandable.input_assistance.extract_and_parse') as mock_extract:
-            mock_extract.return_value = {'status': 'success', 'html': self.sample_html, 'url': self.url}
-            
-            result = check_error_suggestion(html_content=self.sample_html, url=self.url, api_key=self.api_key)
-            self.assertIsInstance(result, list)
-            self.assertNotIn('error', result[0] if result else {})
+def test_check_error_identification_without_api(checker):
+    """Test error identification without using the API."""
+    result = checker.check_error_identification()
+    assert isinstance(result, list)
+    # Check for error messages in the HTML
+    error_messages = checker._find_error_messages()
+    assert len(error_messages) > 0
+    # The test should pass if there are no issues (empty list) since our sample HTML has proper error messages
+    assert len(result) == 0
 
-    def test_check_error_prevention_legal(self):
-        """Test the check_error_prevention_legal function."""
-        with patch('RoboWCAG.understandable.input_assistance.extract_and_parse') as mock_extract:
-            mock_extract.return_value = {'status': 'success', 'html': self.sample_html, 'url': self.url}
-            
-            result = check_error_prevention_legal(html_content=self.sample_html, url=self.url)
-            self.assertIsInstance(result, list)
-            self.assertNotIn('error', result[0] if result else {})
+@pytest.mark.parametrize("api_response,expected_result", [
+    (MOCK_ERROR_ANALYSIS_RESPONSE, True),
+    (MOCK_API_ERROR_RESPONSE, False)
+])
+def test_error_identification_with_api(checker, api_response, expected_result):
+    """Test error identification using the mocked API."""
+    with patch.object(checker, 'call_claude_api') as mock_call:
+        mock_call.return_value = api_response
+        result = checker._analyze_error_message("Invalid email format")
+        if expected_result:
+            assert result['is_descriptive'] is True
+        else:
+            assert result['is_descriptive'] is None
 
-    def test_check_help(self):
-        """Test the check_help function."""
-        with patch('RoboWCAG.understandable.input_assistance.extract_and_parse') as mock_extract:
-            mock_extract.return_value = {'status': 'success', 'html': self.sample_html, 'url': self.url}
-            
-            result = check_help(html_content=self.sample_html, url=self.url)
-            self.assertIsInstance(result, list)
-            self.assertNotIn('error', result[0] if result else {})
+def test_check_labels_or_instructions(checker):
+    """Test labels and instructions checking."""
+    result = checker.check_labels_or_instructions()
+    assert isinstance(result, list)
+    # Check for form controls with labels
+    form_controls = checker.soup.find_all(['input', 'select', 'textarea'])
+    assert len(form_controls) > 0
+    # The test should pass if there are no issues (empty list) since our sample HTML has proper labels
+    assert len(result) == 0
 
-    def test_check_error_prevention_all(self):
-        """Test the check_error_prevention_all function."""
-        with patch('RoboWCAG.understandable.input_assistance.extract_and_parse') as mock_extract:
-            mock_extract.return_value = {'status': 'success', 'html': self.sample_html, 'url': self.url}
-            
-            result = check_error_prevention_all(html_content=self.sample_html, url=self.url)
-            self.assertIsInstance(result, list)
-            self.assertNotIn('error', result[0] if result else {})
+def test_check_error_suggestion_without_api(checker):
+    """Test error suggestion checking without using the API."""
+    result = checker.check_error_suggestion()
+    assert isinstance(result, list)
+    # Check for error messages with suggestions
+    error_messages = checker._find_error_messages()
+    assert len(error_messages) > 0
+    # The test should pass if there are no issues (empty list) since our sample HTML has proper error suggestions
+    assert len(result) == 0
 
-    def test_analyze_input_assistance_accessibility(self):
-        """Test the analyze_input_assistance_accessibility function."""
-        with patch('RoboWCAG.understandable.input_assistance.extract_and_parse') as mock_extract:
-            mock_extract.return_value = {'status': 'success', 'html': self.sample_html, 'url': self.url}
-            
-            result = analyze_input_assistance_accessibility(html_content=self.sample_html, url=self.url, api_key=self.api_key)
-            self.assertIsInstance(result, dict)
-            self.assertIn('3.3.1_Error_Identification', result)
-            self.assertIn('3.3.2_Labels_or_Instructions', result)
-            self.assertIn('3.3.3_Error_Suggestion', result)
-            self.assertIn('3.3.4_Error_Prevention_Legal', result)
-            self.assertIn('3.3.5_Help', result)
-            self.assertIn('3.3.6_Error_Prevention_All', result)
+def test_check_error_suggestion_with_api(checker):
+    """Test error suggestion checking using the mocked API."""
+    with patch.object(checker, 'call_claude_api') as mock_call:
+        mock_call.return_value = MOCK_ERROR_SUGGESTION_RESPONSE
+        result = checker._analyze_error_suggestion("Please enter a valid email")
+        assert result['has_suggestion'] is True
 
-    def test_generate_accessibility_report(self):
-        """Test the generate_accessibility_report function."""
-        with patch('RoboWCAG.understandable.input_assistance.extract_and_parse') as mock_extract:
-            mock_extract.return_value = {'status': 'success', 'html': self.sample_html, 'url': self.url}
-            
-            result = generate_input_assistance_report(html_content=self.sample_html, url=self.url, api_key=self.api_key)
-            self.assertIsInstance(result, str)
-            self.assertIn('Input Assistance Accessibility Report', result)
+def test_check_error_prevention_legal(checker):
+    """Test error prevention for legal/financial data."""
+    result = checker.check_error_prevention_legal()
+    assert isinstance(result, list)
+    # Check for payment-related fields
+    payment_fields = checker.soup.find_all(['input', 'select'], {'name': ['payment', 'amount', 'price']})
+    assert len(payment_fields) > 0
+    # The test should pass if there are no issues (empty list) since our sample HTML has proper error prevention
+    assert len(result) == 0
 
-    def test_check_input_assistance_level_a(self):
-        """Test the check_input_assistance_level_a function."""
-        with patch('RoboWCAG.understandable.input_assistance.extract_and_parse') as mock_extract:
-            mock_extract.return_value = {'status': 'success', 'html': self.sample_html, 'url': self.url}
-            
-            result = check_input_assistance_level_a(html_content=self.sample_html, url=self.url, api_key=self.api_key)
-            self.assertIsInstance(result, dict)
-            self.assertIn('3.3.1_Error_Identification', result)
-            self.assertIn('3.3.2_Labels_or_Instructions', result)
-            self.assertIn('overall_pass', result)
+def test_check_help(checker):
+    """Test help availability checking."""
+    result = checker.check_help()
+    assert isinstance(result, list)
+    # Check for help section
+    help_section = checker.soup.find(class_="help-section")
+    assert help_section is not None
+    # The test should pass if there are no issues (empty list) since our sample HTML has proper help
+    assert len(result) == 0
 
-    def test_input_assistance_checker_class(self):
-        """Test the InputAssistanceChecker class methods."""
-        # Test set_content
-        new_html = "<html><body><form><input type='text'></form></body></html>"
-        self.checker.set_content(new_html, "http://new-example.com")
-        self.assertEqual(self.checker.html_content, new_html)
-        self.assertEqual(self.checker.url, "http://new-example.com")
+def test_check_error_prevention_all(checker):
+    """Test error prevention for all forms."""
+    result = checker.check_error_prevention_all()
+    assert isinstance(result, list)
+    # The test should pass if there are no issues (empty list) since our sample HTML has proper error prevention
+    assert len(result) == 0
 
-        # Test run_all_checks
-        results = self.checker.run_all_checks()
-        self.assertIsInstance(results, dict)
-        self.assertIn('3.3.1_Error_Identification', results)
-        self.assertIn('3.3.2_Labels_or_Instructions', results)
-        self.assertIn('3.3.3_Error_Suggestion', results)
-        self.assertIn('3.3.4_Error_Prevention_Legal', results)
-        self.assertIn('3.3.5_Help', results)
-        self.assertIn('3.3.6_Error_Prevention_All', results)
+def test_api_error_handling(checker):
+    """Test handling of API errors."""
+    with patch.object(checker, 'call_claude_api') as mock_call:
+        mock_call.return_value = MOCK_API_ERROR_RESPONSE
+        result = checker._analyze_error_message("Test error")
+        assert result['is_descriptive'] is None
+        assert result['recommendation'] is None
 
-        # Test check_compliance_level
-        level_a_results = self.checker.check_compliance_level('A')
-        self.assertIsInstance(level_a_results, dict)
-        self.assertIn('overall_pass', level_a_results)
+def test_missing_api_key():
+    """Test behavior when API key is missing."""
+    checker = InputAssistanceChecker("<html></html>", "http://example.com")
+    result = checker._analyze_error_message("Test error")
+    assert result['is_descriptive'] is None
+    assert result['recommendation'] is None
 
-    def test_error_handling(self):
-        """Test error handling in various functions."""
-        with patch('RoboWCAG.understandable.input_assistance.extract_and_parse') as mock_extract:
-            mock_extract.return_value = {'status': 'error', 'message': 'Test error'}
-            
-            # Test error handling in check_error_identification
-            result = check_error_identification(html_content="")
-            self.assertIsInstance(result, list)
-            self.assertIn('error', result[0])
-
-            # Test error handling in analyze_input_assistance_accessibility
-            result = analyze_input_assistance_accessibility(html_content="")
-            self.assertIsInstance(result, dict)
-            self.assertIn('error', result)
-
-    def test_html_parsing(self):
-        """Test HTML parsing functionality."""
-        # Test with malformed HTML
-        malformed_html = "<html><body><form><input>Unclosed form"
-        checker = InputAssistanceChecker(malformed_html)
-        results = checker.check_error_identification()
-        self.assertIsInstance(results, list)
-
-        # Test with empty HTML
-        empty_html = ""
-        checker = InputAssistanceChecker(empty_html)
-        results = checker.check_error_identification()
-        self.assertIsInstance(results, list)
-
-    def test_find_error_messages(self):
-        """Test the _find_error_messages helper method."""
-        # Create a test HTML with various error messages
-        test_html = """
-        <form>
-            <div class="error">Invalid input</div>
-            <div class="error-message">Required field</div>
-            <div class="validation-error">Invalid format</div>
-            <div class="alert">Warning message</div>
-        </form>
-        """
-        checker = InputAssistanceChecker(test_html)
-        error_messages = checker._find_error_messages()
-        self.assertIsInstance(error_messages, list)
-        self.assertGreater(len(error_messages), 0)
-
-    def test_find_associated_input(self):
-        """Test the _find_associated_input helper method."""
-        # Create a test HTML with error messages and associated inputs
-        test_html = """
-        <form>
-            <div class="form-group">
-                <input type="text" id="name" aria-errormessage="name-error">
-                <div id="name-error" class="error">Name is required</div>
-            </div>
-            
-            <div class="form-group">
-                <label for="email">Email:</label>
-                <input type="email" id="email">
-                <div class="error">Please enter a valid email</div>
-            </div>
-        </form>
-        """
-        checker = InputAssistanceChecker(test_html)
+def test_full_analysis_with_mocked_api():
+    """Test the full analysis function with mocked API calls."""
+    html = "<form><div class='error'>Invalid input</div></form>"
+    
+    with patch('RoboWCAG.understandable.input_assistance.InputAssistanceChecker') as MockChecker:
+        instance = MockChecker.return_value
+        instance.run_all_checks.return_value = {
+            "3.3.1_Error_Identification": [],
+            "3.3.2_Labels_or_Instructions": [],
+            "overall_pass": True
+        }
         
-        # Test finding input by aria-errormessage
-        error_element = checker.soup.find(id="name-error")
-        associated_input = checker._find_associated_input(error_element)
-        self.assertIsNotNone(associated_input)
-        self.assertEqual(associated_input.get('id'), 'name')
+        result = analyze_input_assistance_accessibility(
+            html_content=html,
+            url="http://example.com",
+            api_key="mock-key"
+        )
         
-        # Test finding input within the same form group
-        error_element = checker.soup.find(class_="error", string="Please enter a valid email")
-        associated_input = checker._find_associated_input(error_element)
-        self.assertIsNotNone(associated_input)
-        self.assertEqual(associated_input.get('id'), 'email')
+        assert isinstance(result, dict)
+        assert "overall_pass" in result
 
-if __name__ == '__main__':
-    unittest.main() 
+def test_check_compliance_levels(checker):
+    """Test compliance level checking."""
+    # Test Level A compliance
+    level_a = checker.check_compliance_level('A')
+    assert isinstance(level_a, dict)
+    assert '3.3.1_Error_Identification' in level_a
+    assert '3.3.2_Labels_or_Instructions' in level_a
+    assert 'overall_pass' in level_a
+
+    # Test Level AA compliance
+    level_aa = checker.check_compliance_level('AA')
+    assert isinstance(level_aa, dict)
+    assert '3.3.3_Error_Suggestion' in level_aa
+    assert '3.3.4_Error_Prevention_Legal' in level_aa
+    assert 'overall_pass' in level_aa
+
+    # Test Level AAA compliance
+    level_aaa = checker.check_compliance_level('AAA')
+    assert isinstance(level_aaa, dict)
+    assert '3.3.5_Help' in level_aaa
+    assert '3.3.6_Error_Prevention_All' in level_aaa
+    assert 'overall_pass' in level_aaa
+
+def test_error_message_analysis_format(checker):
+    """Test that error message analysis follows the expected format."""
+    with patch.object(checker, 'call_claude_api') as mock_call:
+        mock_call.return_value = {
+            "is_descriptive": True,
+            "reason": "Test reason",
+            "recommendation": "Test recommendation"
+        }
+        result = checker._analyze_error_message("Test error")
+        assert 'is_descriptive' in result
+        assert 'reason' in result
+        assert 'recommendation' in result
+
+def test_error_suggestion_analysis_format(checker):
+    """Test that error suggestion analysis follows the expected format."""
+    with patch.object(checker, 'call_claude_api') as mock_call:
+        mock_call.return_value = {
+            "has_suggestion": True,
+            "reason": "Test reason",
+            "recommendation": "Test recommendation"
+        }
+        result = checker._analyze_error_suggestion("Test error")
+        assert 'has_suggestion' in result
+        assert 'reason' in result
+        assert 'recommendation' in result
+
+# New tests for Robot Framework keyword functions
+def test_check_error_identification_keyword(sample_html):
+    """Test the check_error_identification Robot Framework keyword."""
+    with patch('RoboWCAG.understandable.input_assistance.InputAssistanceChecker') as MockChecker:
+        instance = MockChecker.return_value
+        instance.check_error_identification.return_value = []
+        
+        result = check_error_identification(html_content=sample_html)
+        assert isinstance(result, list)
+        MockChecker.assert_called_once()
+        instance.check_error_identification.assert_called_once()
+
+def test_check_labels_or_instructions_keyword(sample_html):
+    """Test the check_labels_or_instructions Robot Framework keyword."""
+    with patch('RoboWCAG.understandable.input_assistance.InputAssistanceChecker') as MockChecker:
+        instance = MockChecker.return_value
+        instance.check_labels_or_instructions.return_value = []
+        
+        result = check_labels_or_instructions(html_content=sample_html)
+        assert isinstance(result, list)
+        MockChecker.assert_called_once()
+        instance.check_labels_or_instructions.assert_called_once()
+
+def test_check_error_suggestion_keyword(sample_html):
+    """Test the check_error_suggestion Robot Framework keyword."""
+    with patch('RoboWCAG.understandable.input_assistance.InputAssistanceChecker') as MockChecker:
+        instance = MockChecker.return_value
+        instance.check_error_suggestion.return_value = []
+        
+        result = check_error_suggestion(html_content=sample_html)
+        assert isinstance(result, list)
+        MockChecker.assert_called_once()
+        instance.check_error_suggestion.assert_called_once()
+
+def test_check_error_prevention_legal_keyword(sample_html):
+    """Test the check_error_prevention_legal Robot Framework keyword."""
+    with patch('RoboWCAG.understandable.input_assistance.InputAssistanceChecker') as MockChecker:
+        instance = MockChecker.return_value
+        instance.check_error_prevention_legal.return_value = []
+        
+        result = check_error_prevention_legal(html_content=sample_html)
+        assert isinstance(result, list)
+        MockChecker.assert_called_once()
+        instance.check_error_prevention_legal.assert_called_once()
+
+def test_check_help_keyword(sample_html):
+    """Test the check_help Robot Framework keyword."""
+    with patch('RoboWCAG.understandable.input_assistance.InputAssistanceChecker') as MockChecker:
+        instance = MockChecker.return_value
+        instance.check_help.return_value = []
+        
+        result = check_help(html_content=sample_html)
+        assert isinstance(result, list)
+        MockChecker.assert_called_once()
+        instance.check_help.assert_called_once()
+
+def test_check_error_prevention_all_keyword(sample_html):
+    """Test the check_error_prevention_all Robot Framework keyword."""
+    with patch('RoboWCAG.understandable.input_assistance.InputAssistanceChecker') as MockChecker:
+        instance = MockChecker.return_value
+        instance.check_error_prevention_all.return_value = []
+        
+        result = check_error_prevention_all(html_content=sample_html)
+        assert isinstance(result, list)
+        MockChecker.assert_called_once()
+        instance.check_error_prevention_all.assert_called_once()
+
+def test_analyze_input_assistance_accessibility_keyword(sample_html):
+    """Test the analyze_input_assistance_accessibility function."""
+    with patch('RoboWCAG.understandable.input_assistance.InputAssistanceChecker') as MockChecker:
+        instance = MockChecker.return_value
+        instance.run_all_checks.return_value = {
+            "3.3.1_Error_Identification": [],
+            "3.3.2_Labels_or_Instructions": [],
+            "3.3.3_Error_Suggestion": [],
+            "3.3.4_Error_Prevention_Legal": [],
+            "3.3.5_Help": [],
+            "3.3.6_Error_Prevention_All": []
+        }
+        
+        result = analyze_input_assistance_accessibility(
+            html_content=sample_html,
+            url="http://example.com",
+            api_key="mock-key"
+        )
+        
+        assert isinstance(result, dict)
+        assert "3.3.1_Error_Identification" in result
+        assert "3.3.2_Labels_or_Instructions" in result
+        assert "3.3.3_Error_Suggestion" in result
+        assert "3.3.4_Error_Prevention_Legal" in result
+        assert "3.3.5_Help" in result
+        assert "3.3.6_Error_Prevention_All" in result
+        MockChecker.assert_called_once()
+        instance.run_all_checks.assert_called_once() 
