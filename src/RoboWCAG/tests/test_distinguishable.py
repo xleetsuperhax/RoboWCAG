@@ -19,7 +19,6 @@ from RoboWCAG.perceivable.distinguishable import (
     check_distinguishable_level_a,
     check_distinguishable_level_aa,
     check_distinguishable_level_aaa,
-    generate_distinguishable_compliance_report,
     DistinguishableChecker
 )
 

@@ -13,7 +13,6 @@ from RoboWCAG.understandable.input_assistance import (
     check_input_assistance_level_a,
     check_input_assistance_level_aa,
     check_input_assistance_level_aaa,
-    generate_input_assistance_compliance_report,
     InputAssistanceChecker
 )
 

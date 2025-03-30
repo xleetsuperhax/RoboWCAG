@@ -13,7 +13,6 @@ from RoboWCAG.perceivable.adaptable import (
     check_adaptable_accessibility_level_a,
     check_adaptable_accessibility_level_aa,
     check_adaptable_accessibility_level_aaa,
-    generate_adaptable_accessibility_compliance_report,
     AdaptableChecker
 )
 

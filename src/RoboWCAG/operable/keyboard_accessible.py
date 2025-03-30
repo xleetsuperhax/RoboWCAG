@@ -323,7 +323,7 @@ def check_keyboard_accessibility_level_a(source=None, html_content: str = "", ur
     
     checker = KeyboardAccessibilityChecker(html_content, url)
     compliance = checker.check_compliance_level('A')
-    results = checker.run_all_checks()
+    #results = checker.run_all_checks()
     
     return compliance
 

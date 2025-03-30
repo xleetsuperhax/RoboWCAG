@@ -13,7 +13,6 @@ from RoboWCAG.understandable.readable import (
     check_readable_accessibility_level_a,
     check_readable_accessibility_level_aa,
     check_readable_accessibility_level_aaa,
-    generate_readable_accessibility_compliance_report,
     ReadableChecker
 )
 

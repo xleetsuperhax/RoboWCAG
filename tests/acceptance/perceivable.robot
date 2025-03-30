@@ -149,7 +149,7 @@ Test Content On Hover Or Focus
 ##                           ##
 
 Test Text Alternatives Level A Compliance
-    ${compliance}=    VerifyGuideline1_1_ComplianceA    source=${URL}
+    ${compliance}=    VerifyGuideline1_1_ComplianceA    source=${URL}    api_key=${CLAUDE_API_KEY}
     Log    ${compliance}
     Should Be True    ${compliance}[overall_pass]
 
@@ -177,16 +177,16 @@ Test Adaptable Level AAA Compliance
 ##                       ##
 
 Test Distinguishable Level A Compliance
-    ${compliance}=    VerifyGuideline1_4_ComplianceA    source=${URL}
+    ${compliance}=    VerifyGuideline1_4_ComplianceA    source=${URL}    api_key=${CLAUDE_API_KEY}
     Log    ${compliance}
     Should Be True    ${compliance}[overall_pass]
 
 Test Distinguishable Level AA Compliance
-    ${compliance}=    VerifyGuideline1_4_ComplianceAA    source=${URL}
+    ${compliance}=    VerifyGuideline1_4_ComplianceAA    source=${URL}    api_key=${CLAUDE_API_KEY}
     Log    ${compliance}
     Should Be True    ${compliance}[overall_pass]
 
 Test Distinguishable Level AAA Compliance
-    ${compliance}=    VerifyGuideline1_4_ComplianceAAA    source=${URL}
+    ${compliance}=    VerifyGuideline1_4_ComplianceAAA    source=${URL}    api_key=${CLAUDE_API_KEY}
     Log    ${compliance}
     Should Be True    ${compliance}[overall_pass]

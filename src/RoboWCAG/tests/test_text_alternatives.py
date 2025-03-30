@@ -8,7 +8,6 @@ from RoboWCAG.perceivable.text_alternatives import (
     check_text_alternatives_level_a,
     check_text_alternatives_level_aa,
     check_text_alternatives_level_aaa,
-    generate_text_alternatives_compliance_report,
     check_image_alt_text,
     check_multimedia_alternatives,
     check_iframe_alternatives,

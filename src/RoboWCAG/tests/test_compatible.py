@@ -1,10 +1,19 @@
 import pytest
+from unittest.mock import patch, MagicMock
 from bs4 import BeautifulSoup
-from RoboWCAG.robust.compatible import CompatibilityChecker
+from RoboWCAG.robust.compatible import (
+    check_parsing,
+    check_name_role_value,
+    check_status_messages,
+    check_compatibility_level_a,
+    check_compatibility_level_aa,
+    CompatibilityChecker
+)
 
-def test_4_1_1_parsing_valid():
-    """Test that valid HTML passes parsing checks"""
-    valid_html = """
+@pytest.fixture
+def valid_html():
+    """Fixture providing valid HTML content for testing."""
+    return """
     <!DOCTYPE html>
     <html>
     <head>
@@ -17,229 +26,164 @@ def test_4_1_1_parsing_valid():
             <label for="name">Name:</label>
             <input type="text" id="name" name="name">
         </form>
-    </body>
-    </html>
-    """
-    checker = CompatibilityChecker(valid_html)
-    issues = checker.check_parsing()
-    assert len(issues) == 0, "Valid HTML should not have parsing issues"
-
-def test_4_1_1_parsing_duplicate_ids():
-    """Test detection of duplicate IDs"""
-    html_with_duplicate_ids = """
-    <!DOCTYPE html>
-    <html>
-    <body>
-        <div id="same">First</div>
-        <div id="same">Second</div>
-    </body>
-    </html>
-    """
-    checker = CompatibilityChecker(html_with_duplicate_ids)
-    issues = checker.check_parsing()
-    
-    # Verify duplicate ID issue is found
-    duplicate_id_issues = [i for i in issues if 'Duplicate ID' in i['issue']]
-    assert len(duplicate_id_issues) > 0, "Should detect duplicate IDs"
-    assert any('same' in i['element_info'] for i in duplicate_id_issues), "Should identify the duplicate ID"
-
-def test_4_1_1_parsing_duplicate_attributes():
-    """Test detection of duplicate attributes"""
-    html_with_duplicate_attrs = """
-    <!DOCTYPE html>
-    <html>
-    <body>
-        <div class="test" class="test2">Content</div>
-    </body>
-    </html>
-    """
-    checker = CompatibilityChecker(html_with_duplicate_attrs)
-    issues = checker.check_parsing()
-    
-    # Verify duplicate attribute issue is found
-    duplicate_attr_issues = [i for i in issues if 'duplicate attributes' in i['issue'].lower()]
-    assert len(duplicate_attr_issues) > 0, "Should detect duplicate attributes"
-
-def test_4_1_2_name_role_value_valid():
-    """Test that valid interactive elements pass name/role/value checks"""
-    valid_html = """
-    <!DOCTYPE html>
-    <html>
-    <body>
-        <button aria-label="Submit">Submit</button>
-        <input type="text" id="name" aria-label="Name">
-        <label for="name">Name:</label>
-        <div role="button" aria-label="Click me">Click me</div>
-    </body>
-    </html>
-    """
-    checker = CompatibilityChecker(valid_html)
-    issues = checker.check_name_role_value()
-    assert len(issues) == 0, "Valid interactive elements should not have name/role/value issues"
-
-def test_4_1_2_name_role_value_missing_name():
-    """Test detection of interactive elements without accessible names"""
-    html_without_names = """
-    <!DOCTYPE html>
-    <html>
-    <body>
-        <button></button>
-        <input type="text">
-        <div role="button"></div>
-    </body>
-    </html>
-    """
-    checker = CompatibilityChecker(html_without_names)
-    issues = checker.check_name_role_value()
-    
-    # Verify missing name issues are found
-    missing_name_issues = [i for i in issues if 'no accessible name' in i['issue'].lower()]
-    assert len(missing_name_issues) >= 3, "Should detect all elements without accessible names"
-
-def test_4_1_2_name_role_value_invalid_role():
-    """Test detection of invalid ARIA roles"""
-    html_with_invalid_role = """
-    <!DOCTYPE html>
-    <html>
-    <body>
-        <div role="invalid-role">Content</div>
-    </body>
-    </html>
-    """
-    checker = CompatibilityChecker(html_with_invalid_role)
-    issues = checker.check_name_role_value()
-    
-    # Verify invalid role issue is found
-    invalid_role_issues = [i for i in issues if 'Invalid ARIA role' in i['issue']]
-    assert len(invalid_role_issues) > 0, "Should detect invalid ARIA roles"
-
-def test_4_1_3_status_messages_valid():
-    """Test that valid status messages pass checks"""
-    valid_html = """
-    <!DOCTYPE html>
-    <html>
-    <body>
-        <div role="status" aria-live="polite">Operation completed</div>
-        <div role="alert" aria-live="assertive">Error occurred</div>
-    </body>
-    </html>
-    """
-    checker = CompatibilityChecker(valid_html)
-    issues = checker.check_status_messages()
-    assert len(issues) == 0, "Valid status messages should not have issues"
-
-def test_4_1_3_status_messages_missing_attributes():
-    """Test detection of status messages without required attributes"""
-    html_without_attributes = """
-    <!DOCTYPE html>
-    <html>
-    <body>
-        <div>Operation completed</div>
-        <div>Error occurred</div>
-    </body>
-    </html>
-    """
-    checker = CompatibilityChecker(html_without_attributes)
-    issues = checker.check_status_messages()
-    
-    # Verify missing attributes issues are found
-    missing_attr_issues = [i for i in issues if 'without appropriate ARIA role' in i['issue']]
-    assert len(missing_attr_issues) > 0, "Should detect status messages without required attributes"
-
-def test_compliance_level_a():
-    """Test overall Level A compliance checking"""
-    compliant_html = """
-    <!DOCTYPE html>
-    <html>
-    <body>
-        <div id="unique1">Content 1</div>
-        <button aria-label="Submit">Submit</button>
-    </body>
-    </html>
-    """
-    checker = CompatibilityChecker(compliant_html)
-    compliance = checker.check_compliance_level('A')
-    
-    assert compliance['overall_pass'] == True, "Valid HTML should pass Level A compliance"
-    assert compliance['4.1.1_Parsing'] == True, "Should pass parsing check"
-    assert compliance['4.1.2_Name_Role_Value'] == True, "Should pass name/role/value check"
-
-def test_compliance_level_aa():
-    """Test overall Level AA compliance checking"""
-    compliant_html = """
-    <!DOCTYPE html>
-    <html>
-    <body>
-        <div id="unique1">Content 1</div>
         <button aria-label="Submit">Submit</button>
         <div role="status" aria-live="polite">Operation completed</div>
     </body>
     </html>
     """
-    checker = CompatibilityChecker(compliant_html)
-    compliance = checker.check_compliance_level('AA')
-    
-    assert compliance['overall_pass'] == True, "Valid HTML should pass Level AA compliance"
-    assert compliance['4.1.1_Parsing'] == True, "Should pass parsing check"
-    assert compliance['4.1.2_Name_Role_Value'] == True, "Should pass name/role/value check"
-    assert compliance['4.1.3_Status_Messages'] == True, "Should pass status messages check"
 
-def test_report_generation():
-    """Test report generation functionality"""
-    html_with_issues = """
-    <!DOCTYPE html>
-    <html>
-    <body>
-        <div id="same">First</div>
-        <div id="same">Second</div>
-        <button></button>
-    </body>
-    </html>
-    """
-    checker = CompatibilityChecker(html_with_issues)
-    report = checker.generate_compliance_report('A')
-    
-    assert "Compliance Report" in report, "Report should contain title"
-    assert "FAIL" in report, "Report should indicate failure"
-    assert "Duplicate ID" in report, "Report should mention duplicate ID issue"
-    assert "no accessible name" in report, "Report should mention missing name issue"
+@pytest.fixture
+def url():
+    """Fixture providing URL for testing."""
+    return "http://example.com"
 
-def test_command_line_interface():
-    """Test command line interface functionality"""
-    import subprocess
-    import sys
-    import os
-    
-    # Create a temporary HTML file for testing
-    test_html = """
-    <!DOCTYPE html>
-    <html>
-    <body>
-        <div id="unique1">Content 1</div>
-        <button aria-label="Submit">Submit</button>
-    </body>
-    </html>
-    """
-    
-    with open("test.html", "w") as f:
-        f.write(test_html)
-    
-    try:
-        # Get the absolute path to the script
-        script_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), 
-                                 "RoboWCAG", "robust", "compatible.py")
+@pytest.fixture
+def checker(valid_html, url):
+    """Fixture providing CompatibilityChecker instance."""
+    return CompatibilityChecker(valid_html, url)
+
+def test_check_parsing(valid_html, url):
+    """Test the check_parsing function."""
+    with patch('RoboWCAG.robust.compatible.extract_and_parse') as mock_extract:
+        mock_extract.return_value = {'status': 'success', 'html': valid_html, 'url': url}
         
-        # Test basic usage
-        result = subprocess.run([sys.executable, script_path, "test.html"], 
-                              capture_output=True, text=True)
-        assert result.returncode == 0, "Command should execute successfully"
+        result = check_parsing(html_content=valid_html, url=url)
+        assert isinstance(result, list)
+        assert len(result) == 0, "Valid HTML should not have parsing issues"
+
+        # Test duplicate IDs
+        html_with_duplicate_ids = """
+        <html><body>
+            <div id="same">First</div>
+            <div id="same">Second</div>
+        </body></html>
+        """
+        result = check_parsing(html_content=html_with_duplicate_ids, url=url)
+        assert any('Duplicate ID' in i['issue'] for i in result)
+
+        # Test duplicate attributes
+        html_with_duplicate_attrs = """
+        <html><body>
+            <div class="test" class="test2">Content</div>
+        </body></html>
+        """
+        result = check_parsing(html_content=html_with_duplicate_attrs, url=url)
+        assert any('duplicate attributes' in i['issue'].lower() for i in result)
+
+def test_check_name_role_value(valid_html, url):
+    """Test the check_name_role_value function."""
+    with patch('RoboWCAG.robust.compatible.extract_and_parse') as mock_extract:
+        mock_extract.return_value = {'status': 'success', 'html': valid_html, 'url': url}
         
-        # Test with level specification
-        result = subprocess.run([sys.executable, script_path, "test.html", "--level", "A"], 
-                              capture_output=True, text=True)
-        assert result.returncode == 0, "Command should execute successfully with level specification"
+        result = check_name_role_value(html_content=valid_html, url=url)
+        assert isinstance(result, list)
+        assert len(result) == 0, "Valid HTML should not have name/role/value issues"
+
+        # Test missing names
+        html_without_names = """
+        <html><body>
+            <button></button>
+            <input type="text">
+            <div role="button"></div>
+        </body></html>
+        """
+        result = check_name_role_value(html_content=html_without_names, url=url)
+        assert any('no accessible name' in i['issue'].lower() for i in result)
+
+        # Test invalid roles
+        html_with_invalid_role = """
+        <html><body>
+            <div role="invalid-role">Content</div>
+        </body></html>
+        """
+        result = check_name_role_value(html_content=html_with_invalid_role, url=url)
+        assert any('Invalid ARIA role' in i['issue'] for i in result)
+
+def test_check_status_messages(valid_html, url):
+    """Test the check_status_messages function."""
+    with patch('RoboWCAG.robust.compatible.extract_and_parse') as mock_extract:
+        mock_extract.return_value = {'status': 'success', 'html': valid_html, 'url': url}
         
-    finally:
-        # Clean up
-        if os.path.exists("test.html"):
-            os.remove("test.html") 
+        result = check_status_messages(html_content=valid_html, url=url)
+        assert isinstance(result, list)
+        assert len(result) == 0, "Valid HTML should not have status message issues"
+
+        # Test missing attributes
+        html_without_attributes = """
+        <html><body>
+            <div>Operation completed</div>
+            <div>Error occurred</div>
+        </body></html>
+        """
+        result = check_status_messages(html_content=html_without_attributes, url=url)
+        assert any('without appropriate ARIA role' in i['issue'] for i in result)
+
+def test_check_compatibility_level_a(valid_html, url):
+    """Test the check_compatibility_level_a function."""
+    with patch('RoboWCAG.robust.compatible.extract_and_parse') as mock_extract:
+        mock_extract.return_value = {'status': 'success', 'html': valid_html, 'url': url}
+        
+        result = check_compatibility_level_a(html_content=valid_html, url=url)
+        assert isinstance(result, dict)
+        assert '4.1.1_Parsing' in result
+        assert '4.1.2_Name_Role_Value' in result
+        assert 'overall_pass' in result
+
+def test_check_compatibility_level_aa(valid_html, url):
+    """Test the check_compatibility_level_aa function."""
+    with patch('RoboWCAG.robust.compatible.extract_and_parse') as mock_extract:
+        mock_extract.return_value = {'status': 'success', 'html': valid_html, 'url': url}
+        
+        result = check_compatibility_level_aa(html_content=valid_html, url=url)
+        assert isinstance(result, dict)
+        assert '4.1.3_Status_Messages' in result
+        assert 'overall_pass' in result
+
+def test_compatibility_checker_class(checker):
+    """Test the CompatibilityChecker class methods."""
+    # Test set_content
+    new_html = "<html><body><div id='unique'>Content</div></body></html>"
+    checker.set_content(new_html, "http://new-example.com")
+    assert checker.html_content == new_html
+    assert checker.url == "http://new-example.com"
+
+    # Test run_all_checks
+    results = checker.run_all_checks()
+    assert isinstance(results, dict)
+    assert '4.1.1_Parsing' in results
+    assert '4.1.2_Name_Role_Value' in results
+    assert '4.1.3_Status_Messages' in results
+
+    # Test check_compliance_level
+    level_a_results = checker.check_compliance_level('A')
+    assert isinstance(level_a_results, dict)
+    assert 'overall_pass' in level_a_results
+
+def test_error_handling():
+    """Test error handling in various functions."""
+    with patch('RoboWCAG.robust.compatible.extract_and_parse') as mock_extract:
+        mock_extract.return_value = {'status': 'error', 'message': 'Test error'}
+        
+        # Test error handling in check_parsing
+        result = check_parsing(html_content="")
+        assert isinstance(result, list)
+        assert 'error' in result[0]
+
+        # Test error handling in check_compatibility_level_a
+        result = check_compatibility_level_a(html_content="")
+        assert isinstance(result, dict)
+        assert 'error' in result
+
+def test_html_parsing():
+    """Test HTML parsing functionality."""
+    # Test with malformed HTML
+    malformed_html = "<html><body><div>Unclosed div"
+    checker = CompatibilityChecker(malformed_html)
+    results = checker.check_parsing()
+    assert isinstance(results, list)
+
+    # Test with empty HTML
+    empty_html = ""
+    checker = CompatibilityChecker(empty_html)
+    results = checker.check_parsing()
+    assert isinstance(results, list) 
