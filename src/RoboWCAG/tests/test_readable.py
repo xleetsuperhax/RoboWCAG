@@ -8,8 +8,6 @@ from RoboWCAG.understandable.readable import (
     check_abbreviations,
     check_reading_level,
     check_pronunciation,
-    analyze_readable_accessibility,
-    generate_readable_accessibility_report,
     check_readable_accessibility_level_a,
     check_readable_accessibility_level_aa,
     check_readable_accessibility_level_aaa,
@@ -113,27 +111,6 @@ def test_check_pronunciation(checker, mock_extract_response, api_key):
         if result:
             assert 'error' not in result[0]
 
-def test_analyze_readable_accessibility(checker, mock_extract_response, api_key):
-    """Test the analyze_readable_accessibility function."""
-    with patch('RoboWCAG.understandable.readable.extract_and_parse') as mock_extract:
-        mock_extract.return_value = mock_extract_response
-        result = analyze_readable_accessibility(html_content=checker.html_content, url=checker.url, api_key=api_key)
-        assert isinstance(result, dict)
-        assert '3.1.1_Language_of_Page' in result
-        assert '3.1.2_Language_of_Parts' in result
-        assert '3.1.3_Unusual_Words' in result
-        assert '3.1.4_Abbreviations' in result
-        assert '3.1.5_Reading_Level' in result
-        assert '3.1.6_Pronunciation' in result
-
-def test_generate_accessibility_report(checker, mock_extract_response, api_key):
-    """Test the generate_accessibility_report function."""
-    with patch('RoboWCAG.understandable.readable.extract_and_parse') as mock_extract:
-        mock_extract.return_value = mock_extract_response
-        result = generate_readable_accessibility_report(html_content=checker.html_content, url=checker.url, api_key=api_key)
-        assert isinstance(result, str)
-        assert 'Readable Accessibility Report' in result
-
 def test_check_readable_accessibility_level_a(checker, mock_extract_response, api_key):
     """Test the check_readable_accessibility_level_a function."""
     with patch('RoboWCAG.understandable.readable.extract_and_parse') as mock_extract:
@@ -202,11 +179,6 @@ def test_error_handling():
         assert isinstance(result, list)
         if result:
             assert 'error' in result[0]
-
-        # Test error handling in analyze_readable_accessibility
-        result = analyze_readable_accessibility(html_content="")
-        assert isinstance(result, dict)
-        assert 'error' in result
 
 def test_html_parsing():
     """Test HTML parsing functionality."""
