@@ -524,7 +524,7 @@ def generate_navigable_accessibility_report(source=None, html_content: str = "",
 @keyword("VerifyGuideline2_4_ComplianceA")
 def check_navigable_accessibility_level_a(source=None, html_content: str = "", url: str = "") -> Dict[str, bool]:
     """
-    Check if the HTML content passes WCAG 2.1 Level A navigable accessibility requirements.
+    Check if the HTML content passes WCAG 2.1 Level A navigable requirements.
     
     Args:
         source: Source to extract HTML from (URL, file path, or browser instance)
@@ -551,12 +551,56 @@ def check_navigable_accessibility_level_a(source=None, html_content: str = "", u
         url = extraction_result['url'] if not url else url
     
     checker = NavigableChecker(html_content, url)
-    return checker.check_compliance_level('A')
+    results = checker.run_all_checks()
+    
+    # Filter results to only include Level A criteria
+    level_a_criteria = ['2.4.1_Bypass_Blocks', '2.4.2_Page_Titled', '2.4.4_Link_Purpose_In_Context']
+    filtered_results = {k: v for k, v in results.items() if k in level_a_criteria}
+    
+    # Count total issues
+    total_issues = sum(len(issues) for issues in filtered_results.values())
+    
+    # Print formatted results if there are any issues
+    if total_issues > 0:
+        print("\nWCAG 2.1 Navigable Issues Found")
+        print("==============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {total_issues}\n")
+        
+        # Define WCAG references for each criterion
+        wcag_refs = {
+            '2.4.1_Bypass_Blocks': "https://www.w3.org/WAI/WCAG21/Understanding/bypass-blocks.html",
+            '2.4.2_Page_Titled': "https://www.w3.org/WAI/WCAG21/Understanding/page-titled.html",
+            '2.4.4_Link_Purpose_In_Context': "https://www.w3.org/WAI/WCAG21/Understanding/link-purpose-in-context.html"
+        }
+        
+        for criterion, issues in filtered_results.items():
+            if issues:
+                criterion_name = criterion.replace('_', ' ')
+                wcag_link = wcag_refs.get(criterion, "#")
+                
+                print(f"\n{criterion_name} - WCAG Reference: {wcag_link}")
+                print("-" * (len(criterion_name) + 20))
+                
+                for idx, issue in enumerate(issues, 1):
+                    print(f"{idx}. Issue: {issue['issue']}")
+                    print(f"   Element: {issue['element_info']}")
+                    print(f"   Recommendation: {issue['recommendation']}\n")
+    
+    # Check compliance for each criterion
+    compliance = {}
+    for criterion in level_a_criteria:
+        compliance[criterion] = len(filtered_results.get(criterion, [])) == 0
+    
+    # Add overall pass/fail status
+    compliance['overall_pass'] = all(compliance.values())
+    
+    return compliance
 
 @keyword("VerifyGuideline2_4_ComplianceAA")
 def check_navigable_accessibility_level_aa(source=None, html_content: str = "", url: str = "") -> Dict[str, bool]:
     """
-    Check if the HTML content passes WCAG 2.1 Level AA navigable accessibility requirements.
+    Check if the HTML content passes WCAG 2.1 Level AA navigable requirements.
     
     Args:
         source: Source to extract HTML from (URL, file path, or browser instance)
@@ -583,12 +627,62 @@ def check_navigable_accessibility_level_aa(source=None, html_content: str = "", 
         url = extraction_result['url'] if not url else url
     
     checker = NavigableChecker(html_content, url)
-    return checker.check_compliance_level('AA')
+    results = checker.run_all_checks()
+    
+    # Filter results to include Level A and AA criteria
+    level_aa_criteria = [
+        '2.4.1_Bypass_Blocks', '2.4.2_Page_Titled', '2.4.4_Link_Purpose_In_Context',
+        '2.4.5_Multiple_Ways', '2.4.6_Headings_And_Labels', '2.4.7_Focus_Visible'
+    ]
+    filtered_results = {k: v for k, v in results.items() if k in level_aa_criteria}
+    
+    # Count total issues
+    total_issues = sum(len(issues) for issues in filtered_results.values())
+    
+    # Print formatted results if there are any issues
+    if total_issues > 0:
+        print("\nWCAG 2.1 Navigable Issues Found")
+        print("==============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {total_issues}\n")
+        
+        # Define WCAG references for each criterion
+        wcag_refs = {
+            '2.4.1_Bypass_Blocks': "https://www.w3.org/WAI/WCAG21/Understanding/bypass-blocks.html",
+            '2.4.2_Page_Titled': "https://www.w3.org/WAI/WCAG21/Understanding/page-titled.html",
+            '2.4.4_Link_Purpose_In_Context': "https://www.w3.org/WAI/WCAG21/Understanding/link-purpose-in-context.html",
+            '2.4.5_Multiple_Ways': "https://www.w3.org/WAI/WCAG21/Understanding/multiple-ways.html",
+            '2.4.6_Headings_And_Labels': "https://www.w3.org/WAI/WCAG21/Understanding/headings-and-labels.html",
+            '2.4.7_Focus_Visible': "https://www.w3.org/WAI/WCAG21/Understanding/focus-visible.html"
+        }
+        
+        for criterion, issues in filtered_results.items():
+            if issues:
+                criterion_name = criterion.replace('_', ' ')
+                wcag_link = wcag_refs.get(criterion, "#")
+                
+                print(f"\n{criterion_name} - WCAG Reference: {wcag_link}")
+                print("-" * (len(criterion_name) + 20))
+                
+                for idx, issue in enumerate(issues, 1):
+                    print(f"{idx}. Issue: {issue['issue']}")
+                    print(f"   Element: {issue['element_info']}")
+                    print(f"   Recommendation: {issue['recommendation']}\n")
+    
+    # Check compliance for each criterion
+    compliance = {}
+    for criterion in level_aa_criteria:
+        compliance[criterion] = len(filtered_results.get(criterion, [])) == 0
+    
+    # Add overall pass/fail status
+    compliance['overall_pass'] = all(compliance.values())
+    
+    return compliance
 
 @keyword("VerifyGuideline2_4_ComplianceAAA")
 def check_navigable_accessibility_level_aaa(source=None, html_content: str = "", url: str = "") -> Dict[str, bool]:
     """
-    Check if the HTML content passes WCAG 2.1 Level AAA navigable accessibility requirements.
+    Check if the HTML content passes WCAG 2.1 Level AAA navigable requirements.
     
     Args:
         source: Source to extract HTML from (URL, file path, or browser instance)
@@ -615,7 +709,53 @@ def check_navigable_accessibility_level_aaa(source=None, html_content: str = "",
         url = extraction_result['url'] if not url else url
     
     checker = NavigableChecker(html_content, url)
-    return checker.check_compliance_level('AAA')
+    results = checker.run_all_checks()
+    
+    # Count total issues
+    total_issues = sum(len(issues) for issues in results.values())
+    
+    # Print formatted results if there are any issues
+    if total_issues > 0:
+        print("\nWCAG 2.1 Navigable Issues Found")
+        print("==============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {total_issues}\n")
+        
+        # Define WCAG references for each criterion
+        wcag_refs = {
+            '2.4.1_Bypass_Blocks': "https://www.w3.org/WAI/WCAG21/Understanding/bypass-blocks.html",
+            '2.4.2_Page_Titled': "https://www.w3.org/WAI/WCAG21/Understanding/page-titled.html",
+            '2.4.4_Link_Purpose_In_Context': "https://www.w3.org/WAI/WCAG21/Understanding/link-purpose-in-context.html",
+            '2.4.5_Multiple_Ways': "https://www.w3.org/WAI/WCAG21/Understanding/multiple-ways.html",
+            '2.4.6_Headings_And_Labels': "https://www.w3.org/WAI/WCAG21/Understanding/headings-and-labels.html",
+            '2.4.7_Focus_Visible': "https://www.w3.org/WAI/WCAG21/Understanding/focus-visible.html",
+            '2.4.8_Location': "https://www.w3.org/WAI/WCAG21/Understanding/location.html",
+            '2.4.9_Link_Purpose_Link_Only': "https://www.w3.org/WAI/WCAG21/Understanding/link-purpose-link-only.html",
+            '2.4.10_Section_Headings': "https://www.w3.org/WAI/WCAG21/Understanding/section-headings.html"
+        }
+        
+        for criterion, issues in results.items():
+            if issues:
+                criterion_name = criterion.replace('_', ' ')
+                wcag_link = wcag_refs.get(criterion, "#")
+                
+                print(f"\n{criterion_name} - WCAG Reference: {wcag_link}")
+                print("-" * (len(criterion_name) + 20))
+                
+                for idx, issue in enumerate(issues, 1):
+                    print(f"{idx}. Issue: {issue['issue']}")
+                    print(f"   Element: {issue['element_info']}")
+                    print(f"   Recommendation: {issue['recommendation']}\n")
+    
+    # Check compliance for each criterion
+    compliance = {}
+    for criterion in results.keys():
+        compliance[criterion] = len(results.get(criterion, [])) == 0
+    
+    # Add overall pass/fail status
+    compliance['overall_pass'] = all(compliance.values())
+    
+    return compliance
 
 class NavigableChecker:
     """Analyzes web content for compliance with WCAG 2.1 navigable requirements."""
@@ -1189,7 +1329,7 @@ class NavigableChecker:
         
     def run_all_checks(self) -> Dict[str, List[Dict[str, Any]]]:
         """
-        Run all navigable accessibility checks and return consolidated results.
+        Run all navigable checks and return consolidated results.
         
         Returns:
             Dictionary with results for each criterion
@@ -1199,53 +1339,12 @@ class NavigableChecker:
             '2.4.2_Page_Titled': self.check_page_titled(),
             '2.4.4_Link_Purpose_In_Context': self.check_link_purpose_in_context(),
             '2.4.5_Multiple_Ways': self.check_multiple_ways(),
-            '2.4.6_Headings_and_Labels': self.check_headings_and_labels(),
+            '2.4.6_Headings_And_Labels': self.check_headings_and_labels(),
             '2.4.7_Focus_Visible': self.check_focus_visible(),
             '2.4.8_Location': self.check_location(),
             '2.4.9_Link_Purpose_Link_Only': self.check_link_purpose_link_only(),
             '2.4.10_Section_Headings': self.check_section_headings()
         }
-        
-        # Print formatted results if there are any issues
-        has_issues = any(len(issues) > 0 for issues in results.values())
-        if has_issues:
-            print("\nWCAG 2.1 Navigable Issues Found")
-            print("===================================\n")
-            
-            # Define WCAG references for each criterion
-            wcag_refs = {
-                '2.4.1_Bypass_Blocks': "https://www.w3.org/WAI/WCAG21/Understanding/bypass-blocks.html",
-                '2.4.2_Page_Titled': "https://www.w3.org/WAI/WCAG21/Understanding/page-titled.html",
-                '2.4.4_Link_Purpose_In_Context': "https://www.w3.org/WAI/WCAG21/Understanding/link-purpose-in-context.html",
-                '2.4.5_Multiple_Ways': "https://www.w3.org/WAI/WCAG21/Understanding/multiple-ways.html",
-                '2.4.6_Headings_and_Labels': "https://www.w3.org/WAI/WCAG21/Understanding/headings-and-labels.html",
-                '2.4.7_Focus_Visible': "https://www.w3.org/WAI/WCAG21/Understanding/focus-visible.html",
-                '2.4.8_Location': "https://www.w3.org/WAI/WCAG21/Understanding/location.html",
-                '2.4.9_Link_Purpose_Link_Only': "https://www.w3.org/WAI/WCAG21/Understanding/link-purpose-link-only.html",
-                '2.4.10_Section_Headings': "https://www.w3.org/WAI/WCAG21/Understanding/section-headings.html"
-            }
-            
-            for criterion, issues in results.items():
-                if issues:
-                    criterion_name = criterion.replace('_', ' ')
-                    wcag_link = wcag_refs.get(criterion, "#")
-                    
-                    print(f"\n{criterion_name} - WCAG Reference: {wcag_link}")
-                    print("-" * (len(criterion_name) + 20))
-                    
-                    for idx, issue in enumerate(issues, 1):
-                        print(f"{idx}. Issue: {issue['issue']}")
-                        print(f"   Element: {issue['element_info']}")
-                        print(f"   Recommendation: {issue['recommendation']}")
-                        print(f"   Level: {issue['level']}\n")
-            
-            print("\nTotal Issues Found:")
-            print("-------------------")
-            for criterion, issues in results.items():
-                if issues:
-                    criterion_name = criterion.replace('_', ' ')
-                    print(f"{criterion_name}: {len(issues)} issues")
-        
         return results
     
     def check_compliance_level(self, level: str) -> Dict[str, bool]:
@@ -1265,9 +1364,9 @@ class NavigableChecker:
         level_criteria = {
             'A': ['2.4.1_Bypass_Blocks', '2.4.2_Page_Titled', '2.4.4_Link_Purpose_In_Context'],
             'AA': ['2.4.1_Bypass_Blocks', '2.4.2_Page_Titled', '2.4.4_Link_Purpose_In_Context',
-                  '2.4.5_Multiple_Ways', '2.4.6_Headings_and_Labels', '2.4.7_Focus_Visible'],
+                  '2.4.5_Multiple_Ways', '2.4.6_Headings_And_Labels', '2.4.7_Focus_Visible'],
             'AAA': ['2.4.1_Bypass_Blocks', '2.4.2_Page_Titled', '2.4.4_Link_Purpose_In_Context',
-                   '2.4.5_Multiple_Ways', '2.4.6_Headings_and_Labels', '2.4.7_Focus_Visible', '2.4.8_Location',
+                   '2.4.5_Multiple_Ways', '2.4.6_Headings_And_Labels', '2.4.7_Focus_Visible', '2.4.8_Location',
                    '2.4.9_Link_Purpose_Link_Only', '2.4.10_Section_Headings']
         }
         
@@ -1375,7 +1474,7 @@ class NavigableChecker:
             '2.4.2_Page_Titled': "https://www.w3.org/WAI/WCAG21/Understanding/page-titled.html",
             '2.4.4_Link_Purpose_In_Context': "https://www.w3.org/WAI/WCAG21/Understanding/link-purpose-in-context.html",
             '2.4.5_Multiple_Ways': "https://www.w3.org/WAI/WCAG21/Understanding/multiple-ways.html",
-            '2.4.6_Headings_and_Labels': "https://www.w3.org/WAI/WCAG21/Understanding/headings-and-labels.html",
+            '2.4.6_Headings_And_Labels': "https://www.w3.org/WAI/WCAG21/Understanding/headings-and-labels.html",
             '2.4.7_Focus_Visible': "https://www.w3.org/WAI/WCAG21/Understanding/focus-visible.html",
             '2.4.8_Location': "https://www.w3.org/WAI/WCAG21/Understanding/location.html",
             '2.4.9_Link_Purpose_Link_Only': "https://www.w3.org/WAI/WCAG21/Understanding/link-purpose-link-only.html",

@@ -154,7 +154,7 @@ def test_analyze_navigable_accessibility(sample_html, url):
         assert '2.4.2_Page_Titled' in result
         assert '2.4.4_Link_Purpose_In_Context' in result
         assert '2.4.5_Multiple_Ways' in result
-        assert '2.4.6_Headings_and_Labels' in result
+        assert '2.4.6_Headings_And_Labels' in result
         assert '2.4.7_Focus_Visible' in result
         assert '2.4.8_Location' in result
         assert '2.4.9_Link_Purpose_Link_Only' in result
@@ -180,7 +180,7 @@ def test_check_navigable_accessibility_level_aa(sample_html, url):
         result = check_navigable_accessibility_level_aa(html_content=sample_html, url=url)
         assert isinstance(result, dict)
         assert '2.4.5_Multiple_Ways' in result
-        assert '2.4.6_Headings_and_Labels' in result
+        assert '2.4.6_Headings_And_Labels' in result
         assert '2.4.7_Focus_Visible' in result
         assert 'overall_pass' in result
 
@@ -211,7 +211,7 @@ def test_navigable_checker_class(checker):
     assert '2.4.2_Page_Titled' in results
     assert '2.4.4_Link_Purpose_In_Context' in results
     assert '2.4.5_Multiple_Ways' in results
-    assert '2.4.6_Headings_and_Labels' in results
+    assert '2.4.6_Headings_And_Labels' in results
     assert '2.4.7_Focus_Visible' in results
     assert '2.4.8_Location' in results
     assert '2.4.9_Link_Purpose_Link_Only' in results

@@ -323,7 +323,51 @@ def check_keyboard_accessibility_level_a(source=None, html_content: str = "", ur
     
     checker = KeyboardAccessibilityChecker(html_content, url)
     compliance = checker.check_compliance_level('A')
-    #results = checker.run_all_checks()
+    results = checker.run_all_checks()
+    
+    # Print formatted results
+    print(f"\nWCAG 2.1 Keyboard Accessibility Issues Found (Level A)")
+    print("===================================\n")
+    print(f"URL: {url}")
+    
+    # Define WCAG references for each criterion
+    wcag_refs = {
+        '2.1.1_Keyboard': "https://www.w3.org/WAI/WCAG21/Understanding/keyboard.html",
+        '2.1.2_No_Keyboard_Trap': "https://www.w3.org/WAI/WCAG21/Understanding/no-keyboard-trap.html",
+        '2.1.4_Character_Key_Shortcuts': "https://www.w3.org/WAI/WCAG21/Understanding/character-key-shortcuts.html"
+    }
+    
+    has_issues = False
+    total_issues = 0
+    for criterion, issues in results.items():
+        # Skip criteria not relevant to level A
+        if '2.1.3' in criterion:
+            continue
+            
+        if issues:
+            has_issues = True
+            total_issues += len(issues)
+            criterion_name = criterion.replace('_', ' ')
+            wcag_link = wcag_refs.get(criterion, "#")
+            
+            print(f"\n{criterion_name} - WCAG Reference: {wcag_link}")
+            print("-" * (len(criterion_name) + 20))
+            
+            for idx, issue in enumerate(issues, 1):
+                print(f"{idx}. Issue: {issue['issue']}")
+                print(f"   Element: {issue['element_info']}")
+                print(f"   Recommendation: {issue['recommendation']}\n")
+    
+    if not has_issues:
+        print("\nNo issues found for the criteria at this level.\n")
+    else:
+        print("\nTotal Issues Found:")
+        print("-------------------")
+        for criterion, issues in results.items():
+            if '2.1.3' not in criterion and issues:
+                criterion_name = criterion.replace('_', ' ')
+                print(f"{criterion_name}: {len(issues)} issues")
+        print(f"\nTotal: {total_issues} issues\n")
     
     return compliance
 
@@ -361,6 +405,50 @@ def check_keyboard_accessibility_level_aa(source=None, html_content: str = "", u
     compliance = checker.check_compliance_level('AA')
     results = checker.run_all_checks()
     
+    # Print formatted results
+    print(f"\nWCAG 2.1 Keyboard Accessibility Issues Found (Level AA)")
+    print("===================================\n")
+    print(f"URL: {url}")
+    
+    # Define WCAG references for each criterion
+    wcag_refs = {
+        '2.1.1_Keyboard': "https://www.w3.org/WAI/WCAG21/Understanding/keyboard.html",
+        '2.1.2_No_Keyboard_Trap': "https://www.w3.org/WAI/WCAG21/Understanding/no-keyboard-trap.html",
+        '2.1.4_Character_Key_Shortcuts': "https://www.w3.org/WAI/WCAG21/Understanding/character-key-shortcuts.html"
+    }
+    
+    has_issues = False
+    total_issues = 0
+    for criterion, issues in results.items():
+        # Skip criteria not relevant to level AA
+        if '2.1.3' in criterion:
+            continue
+            
+        if issues:
+            has_issues = True
+            total_issues += len(issues)
+            criterion_name = criterion.replace('_', ' ')
+            wcag_link = wcag_refs.get(criterion, "#")
+            
+            print(f"\n{criterion_name} - WCAG Reference: {wcag_link}")
+            print("-" * (len(criterion_name) + 20))
+            
+            for idx, issue in enumerate(issues, 1):
+                print(f"{idx}. Issue: {issue['issue']}")
+                print(f"   Element: {issue['element_info']}")
+                print(f"   Recommendation: {issue['recommendation']}\n")
+    
+    if not has_issues:
+        print("\nNo issues found for the criteria at this level.\n")
+    else:
+        print("\nTotal Issues Found:")
+        print("-------------------")
+        for criterion, issues in results.items():
+            if '2.1.3' not in criterion and issues:
+                criterion_name = criterion.replace('_', ' ')
+                print(f"{criterion_name}: {len(issues)} issues")
+        print(f"\nTotal: {total_issues} issues\n")
+    
     return compliance
 
 @keyword("VerifyGuideline2_1_ComplianceAAA")
@@ -396,6 +484,47 @@ def check_keyboard_accessibility_level_aaa(source=None, html_content: str = "", 
     checker = KeyboardAccessibilityChecker(html_content, url)
     compliance = checker.check_compliance_level('AAA')
     results = checker.run_all_checks()
+    
+    # Print formatted results
+    print(f"\nWCAG 2.1 Keyboard Accessibility Issues Found (Level AAA)")
+    print("===================================\n")
+    print(f"URL: {url}")
+    
+    # Define WCAG references for each criterion
+    wcag_refs = {
+        '2.1.1_Keyboard': "https://www.w3.org/WAI/WCAG21/Understanding/keyboard.html",
+        '2.1.2_No_Keyboard_Trap': "https://www.w3.org/WAI/WCAG21/Understanding/no-keyboard-trap.html",
+        '2.1.3_Keyboard_No_Exception': "https://www.w3.org/WAI/WCAG21/Understanding/keyboard-no-exception.html",
+        '2.1.4_Character_Key_Shortcuts': "https://www.w3.org/WAI/WCAG21/Understanding/character-key-shortcuts.html"
+    }
+    
+    has_issues = False
+    total_issues = 0
+    for criterion, issues in results.items():
+        if issues:
+            has_issues = True
+            total_issues += len(issues)
+            criterion_name = criterion.replace('_', ' ')
+            wcag_link = wcag_refs.get(criterion, "#")
+            
+            print(f"\n{criterion_name} - WCAG Reference: {wcag_link}")
+            print("-" * (len(criterion_name) + 20))
+            
+            for idx, issue in enumerate(issues, 1):
+                print(f"{idx}. Issue: {issue['issue']}")
+                print(f"   Element: {issue['element_info']}")
+                print(f"   Recommendation: {issue['recommendation']}\n")
+    
+    if not has_issues:
+        print("\nNo issues found for the criteria at this level.\n")
+    else:
+        print("\nTotal Issues Found:")
+        print("-------------------")
+        for criterion, issues in results.items():
+            if issues:
+                criterion_name = criterion.replace('_', ' ')
+                print(f"{criterion_name}: {len(issues)} issues")
+        print(f"\nTotal: {total_issues} issues\n")
     
     return compliance
 
