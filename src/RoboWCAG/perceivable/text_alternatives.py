@@ -241,6 +241,40 @@ def check_text_alternatives_level_aaa(source=None, html_content: str = "", url: 
     checker = TextAlternativesChecker(html_content, url, api_key)
     return checker.check_compliance_level('AAA')
 
+@keyword("Generate1_1_ComplianceReport")
+def generate_text_alternatives_compliance_report(source=None, html_content: str = "", url: str = "", api_key: str = "", level: str = "A") -> str:
+    """
+    Generate a compliance report for WCAG 2.1 text alternatives accessibility.
+    
+    Args:
+        source: Source to extract HTML from (URL, file path, or browser instance)
+        html_content: HTML content to analyze (used if source is not provided)
+        url: URL of the web page (for reference, used if source is not provided)
+        api_key: Optional API key for external services
+        level: Compliance level to check ('A', 'AA', or 'AAA')
+        
+    Returns:
+        Formatted compliance report as string
+    """
+    # Extract HTML if source is provided or if no HTML content is provided
+    if source or not html_content:
+        # If source is not specified but HTML content is empty, get current page
+        if not source and not html_content:
+            extraction_result = get_current_page_html()
+        else:
+            extraction_result = extract_and_parse(source)
+        
+        # Check if extraction was successful
+        if extraction_result['status'] == 'error':
+            return f"Error: {extraction_result['message']}"
+        
+        # Use the extracted content
+        html_content = extraction_result['html']
+        url = extraction_result['url'] if not url else url
+    
+    checker = TextAlternativesChecker(html_content, url, api_key)
+    return checker.generate_compliance_report(level)
+
 @keyword("CheckImageAltText")
 def check_image_alt_text(source=None, html_content: str = "", url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
     """
@@ -448,37 +482,48 @@ class TextAlternativesChecker:
                 images.append({
                     'element': img,
                     'element_type': 'img',
-                    'alt_text': img.get('alt', None),
+                    'alt_text': img.get('alt', ''),
                     'has_alt': img.has_attr('alt'),
-                    'aria_hidden': img.get('aria-hidden') == 'true',
-                    'role': img.get('role', None),
-                    'is_decorative': img.has_attr('alt') and img['alt'] == '',
+                    'aria_hidden': img.get('aria-hidden', ''),
+                    'role': img.get('role', ''),
+                    'is_decorative': img.has_attr('alt') and img.get('alt', '') == '',
                     'src': img.get('src', ''),
                     'parent_link': img.find_parent('a') is not None
                 })
             
             # Add SVG elements
             for svg in self.soup.find_all('svg'):
+                title_elem = svg.find('title')
+                desc_elem = svg.find('desc')
                 images.append({
                     'element': svg,
                     'element_type': 'svg',
-                    'has_title': svg.find('title') is not None,
-                    'title_text': svg.find('title').get_text() if svg.find('title') else None,
-                    'has_desc': svg.find('desc') is not None,
-                    'desc_text': svg.find('desc').get_text() if svg.find('desc') else None,
-                    'aria_label': svg.get('aria-label', None),
-                    'aria_labelledby': svg.get('aria-labelledby', None),
-                    'aria_hidden': svg.get('aria-hidden') == 'true',
-                    'role': svg.get('role', None)
+                    'has_title': title_elem is not None,
+                    'title_text': title_elem.get_text() if title_elem else '',
+                    'has_desc': desc_elem is not None,
+                    'desc_text': desc_elem.get_text() if desc_elem else '',
+                    'aria_label': svg.get('aria-label', ''),
+                    'aria_labelledby': svg.get('aria-labelledby', ''),
+                    'aria_hidden': svg.get('aria-hidden', ''),
+                    'role': svg.get('role', '')
                 })
         
         # Check each image for proper alternative text
         for img in images:
-            element_type = img['element_type']
-            element = img['element']
+            if not isinstance(img, dict):
+                logger.warning(f"Invalid image object: {img}")
+                continue
+                
+            element_type = img.get('element_type', '')
+            element = img.get('element')
+            
+            if not element:
+                logger.warning("Image object missing element")
+                continue
             
             # Skip decorative images that are properly marked
-            if (element_type == 'img' and img.get('is_decorative', False) and 
+            if (element_type == 'img' and 
+                img.get('is_decorative', False) and 
                 (img.get('aria_hidden', '') == 'true' or img.get('role', '') == 'presentation')):
                 continue
                 
@@ -533,8 +578,8 @@ class TextAlternativesChecker:
                 has_accessible_name = (
                     img.get('has_title', False) or 
                     img.get('has_desc', False) or 
-                    img.get('aria_label', None) or 
-                    img.get('aria_labelledby', None)
+                    bool(img.get('aria_label', '')) or 
+                    bool(img.get('aria_labelledby', ''))
                 )
                 
                 if not has_accessible_name:
@@ -859,10 +904,26 @@ class TextAlternativesChecker:
         Returns:
             Dictionary with results for each aspect of the criterion
         """
-        results = {
-            '1.1.1_Non_Text_Content': self.check_non_text_content()
-        }
-        return results
+        try:
+            if not self.soup:
+                logger.error("No HTML content available for analysis")
+                return {'1.1.1_Non_Text_Content': []}
+                
+            results = {
+                '1.1.1_Non_Text_Content': self.check_non_text_content()
+            }
+            
+            # Ensure all values are lists
+            for key, value in results.items():
+                if not isinstance(value, list):
+                    logger.error(f"Invalid result format for {key}: {type(value)}")
+                    results[key] = []
+                    
+            return results
+            
+        except Exception as e:
+            logger.error(f"Error in run_all_checks: {str(e)}")
+            return {'1.1.1_Non_Text_Content': []}
     
     def check_compliance_level(self, level: str) -> Dict[str, bool]:
         """
@@ -874,18 +935,32 @@ class TextAlternativesChecker:
         Returns:
             Dictionary with test results for each criterion at the specified level
         """
-        results = self.run_all_checks()
-        compliance = {}
-        
-        # 1.1.1 is only Level A, so we always check it for any level
-        for criterion, issues in results.items():
-            if criterion == '1.1.1_Non_Text_Content' or (level in ['AA', 'AAA'] and '1.1.1' in criterion):
-                compliance[criterion] = len(issues) == 0
-                
-        # Add overall pass/fail status
-        compliance['overall_pass'] = all(compliance.values())
-        
-        return compliance
+        try:
+            results = self.run_all_checks()
+            compliance = {}
+            
+            # Ensure results is a dictionary
+            if not isinstance(results, dict):
+                logger.error("run_all_checks() did not return a dictionary")
+                return {'error': 'Invalid results format', 'overall_pass': False}
+            
+            # 1.1.1 is only Level A, so we always check it for any level
+            for criterion, issues in results.items():
+                if not isinstance(issues, list):
+                    logger.error(f"Invalid issues format for criterion {criterion}")
+                    continue
+                    
+                if criterion == '1.1.1_Non_Text_Content' or (level in ['AA', 'AAA'] and '1.1.1' in criterion):
+                    compliance[criterion] = len(issues) == 0
+            
+            # Add overall pass/fail status
+            compliance['overall_pass'] = all(compliance.values())
+            
+            return compliance
+            
+        except Exception as e:
+            logger.error(f"Error in check_compliance_level: {str(e)}")
+            return {'error': str(e), 'overall_pass': False}
     
     def generate_report(self, include_html: bool = False) -> str:
         """

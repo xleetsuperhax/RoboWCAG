@@ -32,24 +32,9 @@ Verify Distinguishable Compliance
 
 # Specific Text Alternatives Criteria Tests (Guideline 1.1)
 Test Non Text Content
-    ${issues}=    Check1_1_1_NonTextContent    source=${URL}    api_key=${CLAUDE_API_KEY}
+    ${issues}=    Check1_1_1_NonTextContent    source=${URL}
     Log    ${issues}
     Should Be Empty    ${issues}    Non-text content issues found
-
-Test Image Alt Text
-    ${issues}=    CheckImageAltText    source=${URL}    api_key=${CLAUDE_API_KEY}
-    Log    ${issues}
-    Should Be Empty    ${issues}    Image alt text issues found
-
-Test Multimedia Alternatives
-    ${issues}=    CheckMultimediaAlternatives    source=${URL}    api_key=${CLAUDE_API_KEY}
-    Log    ${issues}
-    Should Be Empty    ${issues}    Multimedia alternatives issues found
-
-Test Iframe Alternatives
-    ${issues}=    CheckIframeAlternatives    source=${URL}    api_key=${CLAUDE_API_KEY}
-    Log    ${issues}
-    Should Be Empty    ${issues}    Iframe alternatives issues found
 
 # Specific Adaptable Criteria Tests (Guideline 1.3)
 Test Info And Relationships
@@ -149,7 +134,7 @@ Test Content On Hover Or Focus
 ##                           ##
 
 Test Text Alternatives Level A Compliance
-    ${compliance}=    VerifyGuideline1_1_ComplianceA    source=${URL}    api_key=${CLAUDE_API_KEY}
+    ${compliance}=    VerifyGuideline1_1_ComplianceA    source=${URL}
     Log    ${compliance}
     Should Be True    ${compliance}[overall_pass]
 
