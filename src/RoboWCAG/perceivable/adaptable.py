@@ -317,7 +317,8 @@ def generate_adaptable_accessibility_report(source=None, html_content: str = "",
     return checker.generate_report(include_html)
 
 @keyword("VerifyGuideline1_3_ComplianceA")
-def check_adaptable_accessibility_level_a(source=None, html_content: str = "", url: str = "") -> Dict[str, bool]:
+
+def check_adaptable_accessibility_level_a(source=None, html_content: str = "", url: str = "") -> Dict[str, Union[bool, str]]:
     """
     Check if the HTML content passes WCAG 2.1 Level A adaptable accessibility requirements.
     
@@ -327,7 +328,7 @@ def check_adaptable_accessibility_level_a(source=None, html_content: str = "", u
         url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
-        Dictionary with test results for each criterion and overall pass/fail status
+        Dictionary with test results for each criterion, overall pass/fail status, and compliance report
     """
     # Extract HTML if source is provided or if no HTML content is provided
     if source or not html_content:
@@ -339,17 +340,59 @@ def check_adaptable_accessibility_level_a(source=None, html_content: str = "", u
         
         # Check if extraction was successful
         if extraction_result['status'] == 'error':
-            return {'error': extraction_result['message'], 'overall_pass': False}
+            return {'error': extraction_result['message'], 'overall_pass': False, 'report': f"Error: {extraction_result['message']}"}
         
         # Use the extracted content
         html_content = extraction_result['html']
         url = extraction_result['url'] if not url else url
     
     checker = AdaptableChecker(html_content, url)
-    return checker.check_compliance_level('A')
+    compliance = checker.check_compliance_level('A')
+    results = checker.run_all_checks()
+    
+    # Filter results to only include Level A criteria
+    level_a_criteria = ['1.3.1_Info_and_Relationships', '1.3.2_Meaningful_Sequence', '1.3.3_Sensory_Characteristics']
+    filtered_results = {k: v for k, v in results.items() if k in level_a_criteria}
+    
+    # Count total issues
+    total_issues = sum(len(issues) for issues in filtered_results.values())
+    
+    # Print formatted results if there are any issues
+    if total_issues > 0:
+        print("\nWCAG 2.1 Adaptable Accessibility Issues Found (Level A)")
+        print("=================================================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {total_issues}\n")
+        
+        # Define WCAG references for each criterion
+        wcag_refs = {
+            '1.3.1_Info_and_Relationships': "https://www.w3.org/WAI/WCAG21/Understanding/info-and-relationships.html",
+            '1.3.2_Meaningful_Sequence': "https://www.w3.org/WAI/WCAG21/Understanding/meaningful-sequence.html",
+            '1.3.3_Sensory_Characteristics': "https://www.w3.org/WAI/WCAG21/Understanding/sensory-characteristics.html"
+        }
+        
+        for criterion, issues in filtered_results.items():
+            if issues:
+                criterion_name = criterion.replace('_', ' ')
+                wcag_link = wcag_refs.get(criterion, "#")
+                
+                print(f"\n{criterion_name} - WCAG Reference: {wcag_link}")
+                print("-" * (len(criterion_name) + 20))
+                
+                for idx, issue in enumerate(issues, 1):
+                    print(f"{idx}. Issue: {issue['issue']}")
+                    print(f"   Element: {issue['element_info']}")
+                    print(f"   Recommendation: {issue['recommendation']}\n")
+    else:
+        print("\nNo WCAG 2.1 Level A adaptable accessibility issues found.")
+        print(f"URL: {url}")
+        print("All checks passed!\n")
+    
+    report = checker.generate_compliance_report('A')
+    return {**compliance, 'report': report}
 
 @keyword("VerifyGuideline1_3_ComplianceAA")
-def check_adaptable_accessibility_level_aa(source=None, html_content: str = "", url: str = "") -> Dict[str, bool]:
+def check_adaptable_accessibility_level_aa(source=None, html_content: str = "", url: str = "") -> Dict[str, Union[bool, str]]:
     """
     Check if the HTML content passes WCAG 2.1 Level AA adaptable accessibility requirements.
     
@@ -359,7 +402,7 @@ def check_adaptable_accessibility_level_aa(source=None, html_content: str = "", 
         url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
-        Dictionary with test results for each criterion and overall pass/fail status
+        Dictionary with test results for each criterion, overall pass/fail status, and compliance report
     """
     # Extract HTML if source is provided or if no HTML content is provided
     if source or not html_content:
@@ -371,17 +414,64 @@ def check_adaptable_accessibility_level_aa(source=None, html_content: str = "", 
         
         # Check if extraction was successful
         if extraction_result['status'] == 'error':
-            return {'error': extraction_result['message'], 'overall_pass': False}
+            return {'error': extraction_result['message'], 'overall_pass': False, 'report': f"Error: {extraction_result['message']}"}
         
         # Use the extracted content
         html_content = extraction_result['html']
         url = extraction_result['url'] if not url else url
     
     checker = AdaptableChecker(html_content, url)
-    return checker.check_compliance_level('AA')
+    compliance = checker.check_compliance_level('AA')
+    results = checker.run_all_checks()
+    
+    # Filter results to include Level A and AA criteria
+    level_aa_criteria = [
+        '1.3.1_Info_and_Relationships', '1.3.2_Meaningful_Sequence', '1.3.3_Sensory_Characteristics',
+        '1.3.4_Orientation', '1.3.5_Identify_Input_Purpose'
+    ]
+    filtered_results = {k: v for k, v in results.items() if k in level_aa_criteria}
+    
+    # Count total issues
+    total_issues = sum(len(issues) for issues in filtered_results.values())
+    
+    # Print formatted results if there are any issues
+    if total_issues > 0:
+        print("\nWCAG 2.1 Adaptable Accessibility Issues Found (Level AA)")
+        print("==================================================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {total_issues}\n")
+        
+        # Define WCAG references for each criterion
+        wcag_refs = {
+            '1.3.1_Info_and_Relationships': "https://www.w3.org/WAI/WCAG21/Understanding/info-and-relationships.html",
+            '1.3.2_Meaningful_Sequence': "https://www.w3.org/WAI/WCAG21/Understanding/meaningful-sequence.html",
+            '1.3.3_Sensory_Characteristics': "https://www.w3.org/WAI/WCAG21/Understanding/sensory-characteristics.html",
+            '1.3.4_Orientation': "https://www.w3.org/WAI/WCAG21/Understanding/orientation.html",
+            '1.3.5_Identify_Input_Purpose': "https://www.w3.org/WAI/WCAG21/Understanding/identify-input-purpose.html"
+        }
+        
+        for criterion, issues in filtered_results.items():
+            if issues:
+                criterion_name = criterion.replace('_', ' ')
+                wcag_link = wcag_refs.get(criterion, "#")
+                
+                print(f"\n{criterion_name} - WCAG Reference: {wcag_link}")
+                print("-" * (len(criterion_name) + 20))
+                
+                for idx, issue in enumerate(issues, 1):
+                    print(f"{idx}. Issue: {issue['issue']}")
+                    print(f"   Element: {issue['element_info']}")
+                    print(f"   Recommendation: {issue['recommendation']}\n")
+    else:
+        print("\nNo WCAG 2.1 Level AA adaptable accessibility issues found.")
+        print(f"URL: {url}")
+        print("All checks passed!\n")
+    
+    report = checker.generate_compliance_report('AA')
+    return {**compliance, 'report': report}
 
 @keyword("VerifyGuideline1_3_ComplianceAAA")
-def check_adaptable_accessibility_level_aaa(source=None, html_content: str = "", url: str = "") -> Dict[str, bool]:
+def check_adaptable_accessibility_level_aaa(source=None, html_content: str = "", url: str = "") -> Dict[str, Union[bool, str]]:
     """
     Check if the HTML content passes WCAG 2.1 Level AAA adaptable accessibility requirements.
     
@@ -391,7 +481,7 @@ def check_adaptable_accessibility_level_aaa(source=None, html_content: str = "",
         url: URL of the web page (for reference, used if source is not provided)
         
     Returns:
-        Dictionary with test results for each criterion and overall pass/fail status
+        Dictionary with test results for each criterion, overall pass/fail status, and compliance report
     """
     # Extract HTML if source is provided or if no HTML content is provided
     if source or not html_content:
@@ -403,14 +493,65 @@ def check_adaptable_accessibility_level_aaa(source=None, html_content: str = "",
         
         # Check if extraction was successful
         if extraction_result['status'] == 'error':
-            return {'error': extraction_result['message'], 'overall_pass': False}
+            return {'error': extraction_result['message'], 'overall_pass': False, 'report': f"Error: {extraction_result['message']}"}
         
         # Use the extracted content
         html_content = extraction_result['html']
         url = extraction_result['url'] if not url else url
     
     checker = AdaptableChecker(html_content, url)
-    return checker.check_compliance_level('AAA')
+    compliance = checker.check_compliance_level('AAA')
+    results = checker.run_all_checks()
+    
+    # Count total issues
+    total_issues = sum(len(issues) for issues in results.values())
+    
+    # Print formatted results if there are any issues
+    if total_issues > 0:
+        print("\nWCAG 2.1 Adaptable Accessibility Issues Found (Level AAA)")
+        print("===================================================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {total_issues}\n")
+        
+        # Define WCAG references for each criterion
+        wcag_refs = {
+            '1.3.1_Info_and_Relationships': "https://www.w3.org/WAI/WCAG21/Understanding/info-and-relationships.html",
+            '1.3.2_Meaningful_Sequence': "https://www.w3.org/WAI/WCAG21/Understanding/meaningful-sequence.html",
+            '1.3.3_Sensory_Characteristics': "https://www.w3.org/WAI/WCAG21/Understanding/sensory-characteristics.html",
+            '1.3.4_Orientation': "https://www.w3.org/WAI/WCAG21/Understanding/orientation.html",
+            '1.3.5_Identify_Input_Purpose': "https://www.w3.org/WAI/WCAG21/Understanding/identify-input-purpose.html",
+            '1.3.6_Identify_Purpose': "https://www.w3.org/WAI/WCAG21/Understanding/identify-purpose.html"
+        }
+        
+        for criterion, issues in results.items():
+            if issues:
+                criterion_name = criterion.replace('_', ' ')
+                wcag_link = wcag_refs.get(criterion, "#")
+                
+                print(f"\n{criterion_name} - WCAG Reference: {wcag_link}")
+                print("-" * (len(criterion_name) + 20))
+                
+                for idx, issue in enumerate(issues, 1):
+                    print(f"{idx}. Issue: {issue['issue']}")
+                    print(f"   Element: {issue['element_info']}")
+                    print(f"   Recommendation: {issue['recommendation']}\n")
+    else:
+        print("\nNo WCAG 2.1 Level AAA adaptable accessibility issues found.")
+        print(f"URL: {url}")
+        print("All checks passed!\n")
+    
+    # Add a summary of issues by criterion
+    if total_issues > 0:
+        print("\nSummary of Issues by Criterion:")
+        print("-------------------------------")
+        for criterion, issues in results.items():
+            if issues:
+                criterion_name = criterion.replace('_', ' ')
+                print(f"{criterion_name}: {len(issues)} issues")
+        print(f"\nTotal: {total_issues} issues\n")
+    
+    report = checker.generate_compliance_report('AAA')
+    return {**compliance, 'report': report}
 
 class AdaptableChecker:
     """Analyzes web content for compliance with WCAG 2.1 adaptable requirements."""
