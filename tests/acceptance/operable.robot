@@ -8,7 +8,7 @@ Library    RoboWCAG.operable.navigable
 *** Variables ***
 #Change this URL to the website you want to test, 
 #leaving this empty / removing this variable will test the current page in focus
-${URL}=    https://dequeuniversity.com/demo/mars/
+${URL}=    https://broken-workshop.dequelabs.com/
 
 *** Test Cases ***
 # High-level Compliance Tests

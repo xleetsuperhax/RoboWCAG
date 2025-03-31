@@ -7,7 +7,7 @@ Library    RoboWCAG.robust.compatible
 *** Variables ***
 #Change this URL to the website you want to test, 
 #leaving this empty / removing this variable will test the current page in focus
-${URL}=    https://www.visionaustralia.org/
+${URL}=    https://broken-workshop.dequelabs.com/
 
 *** Test Cases ***
 Verify Compatibility Compliance
