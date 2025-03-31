@@ -15,7 +15,6 @@ from RoboWCAG.perceivable.distinguishable import (
     check_text_spacing,
     check_content_on_hover_or_focus,
     analyze_distinguishable_accessibility,
-    generate_distinguishable_accessibility_report,
     check_distinguishable_level_a,
     check_distinguishable_level_aa,
     check_distinguishable_level_aaa,
