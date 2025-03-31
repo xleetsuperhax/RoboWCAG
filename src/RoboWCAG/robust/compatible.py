@@ -789,23 +789,41 @@ class CompatibilityChecker:
         
         return attribute in valid_attributes
     
-    def run_all_checks(self) -> Dict[str, List[Dict[str, Any]]]:
+    def run_all_checks(self, level: str = 'AA') -> Dict[str, List[Dict[str, Any]]]:
         """
         Run all compatibility checks and return consolidated results.
         
+        Args:
+            level: Compliance level to check ('A' or 'AA')
+            
         Returns:
             Dictionary with results for each criterion
         """
-        results = {
+        # Get all issues first
+        all_results = {
             '4.1.1_Parsing': self.check_parsing(),
             '4.1.2_Name_Role_Value': self.check_name_role_value(),
             '4.1.3_Status_Messages': self.check_status_messages()
         }
         
+        # Filter results based on level
+        results = {}
+        for criterion, issues in all_results.items():
+            # For level A, exclude 4.1.3_Status_Messages
+            if level == 'A' and criterion == '4.1.3_Status_Messages':
+                continue
+                
+            # Filter issues to only include those at the appropriate level or below
+            filtered_issues = [
+                issue for issue in issues 
+                if issue['level'] in (['A'] if level == 'A' else ['A', 'AA'])
+            ]
+            results[criterion] = filtered_issues
+        
         # Print formatted results if there are any issues
         has_issues = any(len(issues) > 0 for issues in results.values())
         if has_issues:
-            print("\nWCAG 2.1 Compatibility Issues Found")
+            print(f"\nWCAG 2.1 Compatibility Issues Found (Level {level})")
             print("===================================\n")
             
             # Define WCAG references for each criterion
@@ -848,7 +866,7 @@ class CompatibilityChecker:
         Returns:
             Dictionary with test results for each criterion and overall pass/fail status
         """
-        results = self.run_all_checks()
+        results = self.run_all_checks(level)
         compliance = {}
         
         # Define which criteria apply to each level
@@ -931,7 +949,7 @@ class CompatibilityChecker:
             Formatted compliance report as string
         """
         compliance = self.check_compliance_level(level)
-        results = self.run_all_checks()
+        results = self.run_all_checks(level)
         
         report = f"WCAG 2.1 Compatibility Level {level} Compliance Report\n"
         report += "=" * len(report) + "\n\n"
