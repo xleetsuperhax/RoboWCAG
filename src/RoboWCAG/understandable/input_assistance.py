@@ -344,7 +344,7 @@ def generate_input_assistance_report(source=None, html_content: str = "", url: s
     return checker.generate_report(include_html)
 
 @keyword("VerifyGuideline3_3_ComplianceA")
-def check_input_assistance_level_a(source=None, html_content: str = "", url: str = "", api_key: str = "") -> Dict[str, bool]:
+def check_input_assistance_level_a(source=None, html_content: str = "", url: str = "", api_key: str = "") -> Dict[str, Union[bool, str]]:
     """
     Check if the HTML content passes WCAG 2.1 Level A input assistance requirements.
     
@@ -355,7 +355,7 @@ def check_input_assistance_level_a(source=None, html_content: str = "", url: str
         api_key: Optional API key for Claude AI services
         
     Returns:
-        Dictionary with test results for each criterion and overall pass/fail status
+        Dictionary with test results for each criterion, overall pass/fail status, and compliance report
     """
     # Extract HTML if source is provided or if no HTML content is provided
     if source or not html_content:
@@ -367,17 +367,58 @@ def check_input_assistance_level_a(source=None, html_content: str = "", url: str
         
         # Check if extraction was successful
         if extraction_result['status'] == 'error':
-            return {'error': extraction_result['message'], 'overall_pass': False}
+            return {'error': extraction_result['message'], 'overall_pass': False, 'report': f"Error: {extraction_result['message']}"}
         
         # Use the extracted content
         html_content = extraction_result['html']
         url = extraction_result['url'] if not url else url
     
     checker = InputAssistanceChecker(html_content, url, api_key)
-    return checker.check_compliance_level('A')
+    compliance = checker.check_compliance_level('A')
+    results = checker.run_all_checks()
+    
+    # Filter results to only include Level A criteria
+    level_a_criteria = ['3.3.1_Error_Identification', '3.3.2_Labels_or_Instructions']
+    filtered_results = {k: v for k, v in results.items() if k in level_a_criteria}
+    
+    # Count total issues
+    total_issues = sum(len(issues) for issues in filtered_results.values())
+    
+    # Print formatted results if there are any issues
+    if total_issues > 0:
+        print("\nWCAG 2.1 Input Assistance Issues Found (Level A)")
+        print("============================================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {total_issues}\n")
+        
+        # Define WCAG references for each criterion
+        wcag_refs = {
+            '3.3.1_Error_Identification': "https://www.w3.org/WAI/WCAG21/Understanding/error-identification.html",
+            '3.3.2_Labels_or_Instructions': "https://www.w3.org/WAI/WCAG21/Understanding/labels-or-instructions.html"
+        }
+        
+        for criterion, issues in filtered_results.items():
+            if issues:
+                criterion_name = criterion.replace('_', ' ')
+                wcag_link = wcag_refs.get(criterion, "#")
+                
+                print(f"\n{criterion_name} - WCAG Reference: {wcag_link}")
+                print("-" * (len(criterion_name) + 20))
+                
+                for idx, issue in enumerate(issues, 1):
+                    print(f"{idx}. Issue: {issue['issue']}")
+                    print(f"   Element: {issue['element_info']}")
+                    print(f"   Recommendation: {issue['recommendation']}\n")
+    else:
+        print("\nNo WCAG 2.1 Level A input assistance issues found.")
+        print(f"URL: {url}")
+        print("All checks passed!\n")
+    
+    report = checker.generate_compliance_report('A')
+    return {**compliance, 'report': report}
 
 @keyword("VerifyGuideline3_3_ComplianceAA")
-def check_input_assistance_level_aa(source=None, html_content: str = "", url: str = "", api_key: str = "") -> Dict[str, bool]:
+def check_input_assistance_level_aa(source=None, html_content: str = "", url: str = "", api_key: str = "") -> Dict[str, Union[bool, str]]:
     """
     Check if the HTML content passes WCAG 2.1 Level AA input assistance requirements.
     
@@ -388,7 +429,7 @@ def check_input_assistance_level_aa(source=None, html_content: str = "", url: st
         api_key: Optional API key for Claude AI services
         
     Returns:
-        Dictionary with test results for each criterion and overall pass/fail status
+        Dictionary with test results for each criterion, overall pass/fail status, and compliance report
     """
     # Extract HTML if source is provided or if no HTML content is provided
     if source or not html_content:
@@ -400,17 +441,63 @@ def check_input_assistance_level_aa(source=None, html_content: str = "", url: st
         
         # Check if extraction was successful
         if extraction_result['status'] == 'error':
-            return {'error': extraction_result['message'], 'overall_pass': False}
+            return {'error': extraction_result['message'], 'overall_pass': False, 'report': f"Error: {extraction_result['message']}"}
         
         # Use the extracted content
         html_content = extraction_result['html']
         url = extraction_result['url'] if not url else url
     
     checker = InputAssistanceChecker(html_content, url, api_key)
-    return checker.check_compliance_level('AA')
+    compliance = checker.check_compliance_level('AA')
+    results = checker.run_all_checks()
+    
+    # Filter results to include Level A and AA criteria
+    level_aa_criteria = [
+        '3.3.1_Error_Identification', '3.3.2_Labels_or_Instructions',
+        '3.3.3_Error_Suggestion', '3.3.4_Error_Prevention_Legal'
+    ]
+    filtered_results = {k: v for k, v in results.items() if k in level_aa_criteria}
+    
+    # Count total issues
+    total_issues = sum(len(issues) for issues in filtered_results.values())
+    
+    # Print formatted results if there are any issues
+    if total_issues > 0:
+        print("\nWCAG 2.1 Input Assistance Issues Found (Level AA)")
+        print("=============================================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {total_issues}\n")
+        
+        # Define WCAG references for each criterion
+        wcag_refs = {
+            '3.3.1_Error_Identification': "https://www.w3.org/WAI/WCAG21/Understanding/error-identification.html",
+            '3.3.2_Labels_or_Instructions': "https://www.w3.org/WAI/WCAG21/Understanding/labels-or-instructions.html",
+            '3.3.3_Error_Suggestion': "https://www.w3.org/WAI/WCAG21/Understanding/error-suggestion.html",
+            '3.3.4_Error_Prevention_Legal': "https://www.w3.org/WAI/WCAG21/Understanding/error-prevention-legal-financial-data.html"
+        }
+        
+        for criterion, issues in filtered_results.items():
+            if issues:
+                criterion_name = criterion.replace('_', ' ')
+                wcag_link = wcag_refs.get(criterion, "#")
+                
+                print(f"\n{criterion_name} - WCAG Reference: {wcag_link}")
+                print("-" * (len(criterion_name) + 20))
+                
+                for idx, issue in enumerate(issues, 1):
+                    print(f"{idx}. Issue: {issue['issue']}")
+                    print(f"   Element: {issue['element_info']}")
+                    print(f"   Recommendation: {issue['recommendation']}\n")
+    else:
+        print("\nNo WCAG 2.1 Level AA input assistance issues found.")
+        print(f"URL: {url}")
+        print("All checks passed!\n")
+    
+    report = checker.generate_compliance_report('AA')
+    return {**compliance, 'report': report}
 
 @keyword("VerifyGuideline3_3_ComplianceAAA")
-def check_input_assistance_level_aaa(source=None, html_content: str = "", url: str = "", api_key: str = "") -> Dict[str, bool]:
+def check_input_assistance_level_aaa(source=None, html_content: str = "", url: str = "", api_key: str = "") -> Dict[str, Union[bool, str]]:
     """
     Check if the HTML content passes WCAG 2.1 Level AAA input assistance requirements.
     
@@ -421,7 +508,7 @@ def check_input_assistance_level_aaa(source=None, html_content: str = "", url: s
         api_key: Optional API key for Claude AI services
         
     Returns:
-        Dictionary with test results for each criterion and overall pass/fail status
+        Dictionary with test results for each criterion, overall pass/fail status, and compliance report
     """
     # Extract HTML if source is provided or if no HTML content is provided
     if source or not html_content:
@@ -433,14 +520,64 @@ def check_input_assistance_level_aaa(source=None, html_content: str = "", url: s
         
         # Check if extraction was successful
         if extraction_result['status'] == 'error':
-            return {'error': extraction_result['message'], 'overall_pass': False}
+            return {'error': extraction_result['message'], 'overall_pass': False, 'report': f"Error: {extraction_result['message']}"}
         
         # Use the extracted content
         html_content = extraction_result['html']
         url = extraction_result['url'] if not url else url
     
     checker = InputAssistanceChecker(html_content, url, api_key)
-    return checker.check_compliance_level('AAA')
+    compliance = checker.check_compliance_level('AAA')
+    results = checker.run_all_checks()
+    
+    # Count total issues
+    total_issues = sum(len(issues) for issues in results.values())
+    
+    # Print formatted results if there are any issues
+    if total_issues > 0:
+        print("\nWCAG 2.1 Input Assistance Issues Found (Level AAA)")
+        print("==============================================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {total_issues}\n")
+        
+        # Define WCAG references for each criterion
+        wcag_refs = {
+            '3.3.1_Error_Identification': "https://www.w3.org/WAI/WCAG21/Understanding/error-identification.html",
+            '3.3.2_Labels_or_Instructions': "https://www.w3.org/WAI/WCAG21/Understanding/labels-or-instructions.html",
+            '3.3.3_Error_Suggestion': "https://www.w3.org/WAI/WCAG21/Understanding/error-suggestion.html",
+            '3.3.4_Error_Prevention_Legal': "https://www.w3.org/WAI/WCAG21/Understanding/error-prevention-legal-financial-data.html",
+            '3.3.5_Help': "https://www.w3.org/WAI/WCAG21/Understanding/help.html",
+            '3.3.6_Error_Prevention_All': "https://www.w3.org/WAI/WCAG21/Understanding/error-prevention-all.html"
+        }
+        
+        for criterion, issues in results.items():
+            if issues:
+                criterion_name = criterion.replace('_', ' ')
+                wcag_link = wcag_refs.get(criterion, "#")
+                
+                print(f"\n{criterion_name} - WCAG Reference: {wcag_link}")
+                print("-" * (len(criterion_name) + 20))
+                
+                for idx, issue in enumerate(issues, 1):
+                    print(f"{idx}. Issue: {issue['issue']}")
+                    print(f"   Element: {issue['element_info']}")
+                    print(f"   Recommendation: {issue['recommendation']}\n")
+        
+        # Add a summary of issues by criterion
+        print("\nSummary of Issues by Criterion:")
+        print("-------------------------------")
+        for criterion, issues in results.items():
+            if issues:
+                criterion_name = criterion.replace('_', ' ')
+                print(f"{criterion_name}: {len(issues)} issues")
+        print(f"\nTotal: {total_issues} issues\n")
+    else:
+        print("\nNo WCAG 2.1 Level AAA input assistance issues found.")
+        print(f"URL: {url}")
+        print("All checks passed!\n")
+    
+    report = checker.generate_compliance_report('AAA')
+    return {**compliance, 'report': report}
 
 class InputAssistanceChecker:
     """Analyzes web content for compliance with WCAG 2.1 input assistance requirements."""
