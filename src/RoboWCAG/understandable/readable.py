@@ -1692,11 +1692,6 @@ if __name__ == "__main__":
                     report += "No issues found.\n"
             else:
                 report = f"Unknown criterion: {args.criterion}"
-        elif args.level:
-            report = generate_readable_accessibility_compliance_report(source=source, api_key=args.api_key, level=args.level)
-        else:
-            report = generate_readable_accessibility_report(source=source, api_key=args.api_key, include_html=args.html)
-        
         if args.output:
             with open(args.output, 'w', encoding='utf-8') as f:
                 f.write(report)
