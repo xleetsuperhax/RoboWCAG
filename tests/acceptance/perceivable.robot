@@ -5,11 +5,14 @@ Library    Browser
 Library    RoboWCAG.perceivable.text_alternatives
 Library    RoboWCAG.perceivable.adaptable
 Library    RoboWCAG.perceivable.distinguishable
+Library    OperatingSystem
+Library    base64
+
 
 *** Variables ***
 #Change this URL to the website you want to test, 
 #leaving this empty / removing this variable will test the current page in focus
-${URL}=    https://broken-workshop.dequelabs.com/
+${URL}=    https://webtestingcourse.dequecloud.com/
 # Set this to your API key if available
 ${CLAUDE_API_KEY}=    ${EMPTY}
 
@@ -30,13 +33,37 @@ Verify Distinguishable Compliance
     Run Keyword And Continue On Failure    Test Distinguishable Level AA Compliance
     Run Keyword And Continue On Failure    Test Distinguishable Level AAA Compliance
 
-# Specific Text Alternatives Criteria Tests (Guideline 1.1)
+#Test single keyword
+Test Singular Keyword
+    Run Keyword And Continue On Failure    Test Use Of Color
+
+#Image recognition image testing
+Test Image keywords
+    Run Keyword And Continue On Failure    Test Images Of Text No Exception
+    Run Keyword And Continue On Failure    Test Images Of Text
+    Run Keyword And Continue On Failure    Test Contrast Enhanced
+    Run Keyword And Continue On Failure    Test Contrast Minimum
+    Run Keyword And Continue On Failure    Test Use Of Color
+
+*** Keywords ***
+##                           ##
+##    Text Alternatives      ##
+##                           ##
+
 Test Non Text Content
     ${issues}=    Check1_1_1_NonTextContent    source=${URL}
     Log    ${issues}
     Should Be Empty    ${issues}    Non-text content issues found
 
-# Specific Adaptable Criteria Tests (Guideline 1.3)
+Test Text Alternatives Level A Compliance
+    ${compliance}=    VerifyGuideline1_1_ComplianceA    source=${URL}
+    Log    ${compliance}
+    Should Be True    ${compliance}[overall_pass]
+
+##                 ##
+##    Adaptable    ##
+##                 ##
+
 Test Info And Relationships
     ${issues}=    Check1_3_1_InfoAndRelationships    source=${URL}
     Log    ${issues}
@@ -67,9 +94,30 @@ Test Identify Purpose
     Log    ${issues}
     Should Be Empty    ${issues}    Identify purpose issues found
 
-# Specific Distinguishable Criteria Tests (Guideline 1.4)
+Test Adaptable Level A Compliance
+    ${compliance}=    VerifyGuideline1_3_ComplianceA    source=${URL}
+    Log    ${compliance}
+    Should Be True    ${compliance}[overall_pass]
+
+Test Adaptable Level AA Compliance
+    ${compliance}=    VerifyGuideline1_3_ComplianceAA    source=${URL}
+    Log    ${compliance}
+    Should Be True    ${compliance}[overall_pass]
+
+Test Adaptable Level AAA Compliance
+    ${compliance}=    VerifyGuideline1_3_ComplianceAAA    source=${URL}
+    Log    ${compliance}
+    Should Be True    ${compliance}[overall_pass]
+
+##                       ##
+##    Distinguishable    ##
+##                       ##
+
 Test Use Of Color
-    ${issues}=    Check1_4_1_UseOfColor    source=${URL}    api_key=${CLAUDE_API_KEY}
+    New Page     url=${URL}  
+    ${Screenshot}=    Take Screenshot  
+    ${issues}=    Check1_4_1_UseOfColor    api_key=${CLAUDE_API_KEY}    screenshot=${Screenshot}
+    Take Screenshot
     Log    ${issues}
     Should Be Empty    ${issues}    Use of color issues found
 
@@ -127,39 +175,6 @@ Test Content On Hover Or Focus
     ${issues}=    Check1_4_13_ContentOnHoverOrFocus    source=${URL}
     Log    ${issues}
     Should Be Empty    ${issues}    Content on hover or focus issues found
-
-*** Keywords ***
-##                           ##
-##    Text Alternatives     ##
-##                           ##
-
-Test Text Alternatives Level A Compliance
-    ${compliance}=    VerifyGuideline1_1_ComplianceA    source=${URL}
-    Log    ${compliance}
-    Should Be True    ${compliance}[overall_pass]
-
-##                 ##
-##    Adaptable    ##
-##                 ##
-
-Test Adaptable Level A Compliance
-    ${compliance}=    VerifyGuideline1_3_ComplianceA    source=${URL}
-    Log    ${compliance}
-    Should Be True    ${compliance}[overall_pass]
-
-Test Adaptable Level AA Compliance
-    ${compliance}=    VerifyGuideline1_3_ComplianceAA    source=${URL}
-    Log    ${compliance}
-    Should Be True    ${compliance}[overall_pass]
-
-Test Adaptable Level AAA Compliance
-    ${compliance}=    VerifyGuideline1_3_ComplianceAAA    source=${URL}
-    Log    ${compliance}
-    Should Be True    ${compliance}[overall_pass]
-
-##                       ##
-##    Distinguishable    ##
-##                       ##
 
 Test Distinguishable Level A Compliance
     ${compliance}=    VerifyGuideline1_4_ComplianceA    source=${URL}    api_key=${CLAUDE_API_KEY}

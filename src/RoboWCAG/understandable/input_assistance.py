@@ -582,7 +582,7 @@ class InputAssistanceChecker:
             
             # Set up the request payload
             payload = {
-                "model": "claude-3-opus-20240229",
+                "model": "claude-3-7-sonnet-20250219",
                 "max_tokens": 1000,
                 "messages": [
                     {
@@ -1648,7 +1648,7 @@ class InputAssistanceChecker:
         3. Does it avoid technical jargon?
         4. Does it point to a specific field or input that needs correction?
         
-        Your response must be a JSON object with the following structure:
+        Return ONLY a valid JSON object with the following structure, with no additional text, no code block formatting, and no explanation:
         {{
             "is_descriptive": true/false,
             "reason": "Brief explanation of why the error message is or isn't descriptive",
@@ -1704,7 +1704,7 @@ class InputAssistanceChecker:
         3. Does it suggest specific actions the user can take?
         4. Is the suggestion clear and actionable?
         
-        Your response must be a JSON object with the following structure:
+        Return ONLY a valid JSON object with the following structure, with no additional text, no code block formatting, and no explanation:
         {{
             "has_suggestion": true/false,
             "reason": "Brief explanation of why the error message does or doesn't provide sufficient suggestions",

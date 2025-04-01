@@ -929,7 +929,7 @@ class ReadableChecker:
         1. The content contains unusual words, technical jargon, idioms, or phrases used in a restricted way
         2. There is a proper mechanism for explaining these terms
         
-        Your response must be a JSON object with the following structure:
+        Return ONLY a valid JSON object with the following structure, with no additional text, no code block formatting, and no explanation:
         {{
             "contains_unusual_words": true/false,
             "unusual_terms_found": ["term1", "term2", ...],
@@ -941,10 +941,8 @@ class ReadableChecker:
             "recommendations": ["recommendation1", "recommendation2", ...]
         }}
         """
-        
         # Call Claude API
         result = self.call_claude_api(prompt, "3.1.3")
-        
         # Check for API error
         if "error" in result:
             issues.append({
@@ -1074,7 +1072,7 @@ class ReadableChecker:
         1. The content contains abbreviations or acronyms
         2. There is a proper mechanism for explaining these abbreviations
         
-        Your response must be a JSON object with the following structure:
+        Return ONLY a valid JSON object with the following structure, with no additional text, no code block formatting, and no explanation:
         {{
             "contains_abbreviations": true/false,
             "abbreviations_found": ["abbr1", "abbr2", ...],
@@ -1227,7 +1225,7 @@ class ReadableChecker:
         - Sentence complexity assessment
         - Vocabulary difficulty assessment
         
-        Your response must be a JSON object with the following structure:
+        Return ONLY a valid JSON object with the following structure, with no additional text, no code block formatting, and no explanation:
         {{
             "exceeds_lower_secondary_level": true/false,
             "estimated_grade_level": number,
@@ -1381,7 +1379,7 @@ class ReadableChecker:
         1. The content contains words where meaning is ambiguous without knowing the pronunciation
         2. If it does, whether a mechanism is available for identifying the pronunciation
         
-        Your response must be a JSON object with the following structure:
+        Return ONLY a valid JSON object with the following structure, with no additional text, no code block formatting, and no explanation:
         {{
             "contains_ambiguous_words": true/false,
             "ambiguous_words_found": ["word1", "word2", ...],
