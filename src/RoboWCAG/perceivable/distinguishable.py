@@ -517,77 +517,8 @@ def check_content_on_hover_or_focus(source=None, html_content: str = "", url: st
     checker = DistinguishableChecker(html_content, url)
     return checker.check_content_on_hover_or_focus()
 
-@keyword("Analyze1_4_Accessibility")
-def analyze_distinguishable_accessibility(source=None, html_content: str = "", url: str = "", api_key: str = "", screenshot: str = None) -> Dict[str, List[Dict[str, Any]]]:
-    """
-    Analyze distinguishable accessibility of provided HTML content.
-    
-    Args:
-        source: Source to extract HTML from (URL, file path, or browser instance)
-        html_content: HTML content to analyze (used if source is not provided)
-        url: URL of the web page (for reference, used if source is not provided)
-        api_key: Optional API key for Claude vision analysis
-        screenshot: Base64-encoded screenshot of the page (optional)
-        
-    Returns:
-        Dictionary with results for each WCAG 2.1 distinguishable accessibility criterion
-    """
-    # Extract HTML if source is provided or if no HTML content is provided
-    if source or not html_content:
-        # If source is not specified but HTML content is empty, get current page
-        if not source and not html_content:
-            extraction_result = get_current_page_html()
-        else:
-            extraction_result = extract_and_parse(source)
-        
-        # Check if extraction was successful
-        if extraction_result['status'] == 'error':
-            return {'error': extraction_result['message']}
-        
-        # Use the extracted content
-        html_content = extraction_result['html']
-        url = extraction_result['url'] if not url else url
-    
-    checker = DistinguishableChecker(html_content, url, api_key)
-    return checker.run_all_checks(screenshot)
-
-@keyword("Generate1_4_Report")
-def generate_distinguishable_accessibility_report(source=None, html_content: str = "", url: str = "", api_key: str = "", include_html: bool = False, screenshot: str = None) -> str:
-    """
-    Generate a human-readable distinguishable accessibility report.
-    
-    Args:
-        source: Source to extract HTML from (URL, file path, or browser instance)
-        html_content: HTML content to analyze (used if source is not provided)
-        url: URL of the web page (for reference, used if source is not provided)
-        api_key: Optional API key for Claude vision analysis
-        include_html: Whether to include HTML formatting in the report
-        screenshot: Base64-encoded screenshot of the page (optional)
-        
-    Returns:
-        Formatted report as string
-    """
-    # Extract HTML if source is provided or if no HTML content is provided
-    if source or not html_content:
-        # If source is not specified but HTML content is empty, get current page
-        if not source and not html_content:
-            extraction_result = get_current_page_html()
-        else:
-            extraction_result = extract_and_parse(source)
-        
-        # Check if extraction was successful
-        if extraction_result['status'] == 'error':
-            return f"Error: {extraction_result['message']}"
-        
-        # Use the extracted content
-        html_content = extraction_result['html']
-        url = extraction_result['url'] if not url else url
-    
-    checker = DistinguishableChecker(html_content, url, api_key)
-    return checker.generate_report(include_html, screenshot)
-
 @keyword("VerifyGuideline1_4_ComplianceA")
-def check_distinguishable_level_a(source=None, html_content: str = "", url: str = "", api_key: str = "", screenshot: str = None) -> Dict[str, bool]:
+def check_distinguishable_level_a(source=None, html_content: str = "", url: str = "", api_key: str = "", screenshot: str = None) -> Dict[str, Union[bool, str]]:
     """
     Check if the HTML content passes WCAG 2.1 Level A distinguishable accessibility requirements.
     
@@ -599,7 +530,7 @@ def check_distinguishable_level_a(source=None, html_content: str = "", url: str 
         screenshot: Base64-encoded screenshot of the page (optional)
         
     Returns:
-        Dictionary with test results for each criterion and overall pass/fail status
+        Dictionary with test results for each criterion, overall pass/fail status, and compliance report
     """
     # Extract HTML if source is provided or if no HTML content is provided
     if source or not html_content:
@@ -611,17 +542,59 @@ def check_distinguishable_level_a(source=None, html_content: str = "", url: str 
         
         # Check if extraction was successful
         if extraction_result['status'] == 'error':
-            return {'error': extraction_result['message'], 'overall_pass': False}
+            return {'error': extraction_result['message'], 'overall_pass': False, 'report': f"Error: {extraction_result['message']}"}
         
         # Use the extracted content
         html_content = extraction_result['html']
         url = extraction_result['url'] if not url else url
     
     checker = DistinguishableChecker(html_content, url, api_key)
-    return checker.check_compliance_level('A', screenshot)
+    compliance = checker.check_compliance_level('A', screenshot)
+    results = checker.run_all_checks(screenshot)
+    
+    # Filter results to only include Level A criteria
+    level_a_criteria = ['1.4.1_Use_of_Color', '1.4.2_Audio_Control']
+    filtered_results = {k: v for k, v in results.items() if k in level_a_criteria}
+    
+    # Count total issues
+    total_issues = sum(len(issues) for issues in filtered_results.values())
+    
+    # Print formatted results if there are any issues
+    if total_issues > 0:
+        print("\nWCAG 2.1 Distinguishable Accessibility Issues Found (Level A)")
+        print("====================================================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {total_issues}\n")
+        
+        # Define WCAG references for each criterion
+        wcag_refs = {
+            '1.4.1_Use_of_Color': "https://www.w3.org/WAI/WCAG21/Understanding/use-of-color.html",
+            '1.4.2_Audio_Control': "https://www.w3.org/WAI/WCAG21/Understanding/audio-control.html"
+        }
+        
+        for criterion, issues in filtered_results.items():
+            if issues:
+                criterion_name = criterion.replace('_', ' ')
+                wcag_link = wcag_refs.get(criterion, "#")
+                
+                print(f"\n{criterion_name} - WCAG Reference: {wcag_link}")
+                print("-" * (len(criterion_name) + 20))
+                
+                for idx, issue in enumerate(issues, 1):
+                    print(f"{idx}. Issue: {issue['issue']}")
+                    print(f"   Element: {issue['element_info']}")
+                    print(f"   Recommendation: {issue['recommendation']}\n")
+    else:
+        print("\nNo WCAG 2.1 Level A distinguishable accessibility issues found.")
+        print(f"URL: {url}")
+        print("All checks passed!\n")
+    
+    report = checker.generate_compliance_report('A', screenshot)
+    return {**compliance, 'report': report}
+
 
 @keyword("VerifyGuideline1_4_ComplianceAA")
-def check_distinguishable_level_aa(source=None, html_content: str = "", url: str = "", api_key: str = "", screenshot: str = None) -> Dict[str, bool]:
+def check_distinguishable_level_aa(source=None, html_content: str = "", url: str = "", api_key: str = "", screenshot: str = None) -> Dict[str, Union[bool, str]]:
     """
     Check if the HTML content passes WCAG 2.1 Level AA distinguishable accessibility requirements.
     
@@ -633,7 +606,7 @@ def check_distinguishable_level_aa(source=None, html_content: str = "", url: str
         screenshot: Base64-encoded screenshot of the page (optional)
         
     Returns:
-        Dictionary with test results for each criterion and overall pass/fail status
+        Dictionary with test results for each criterion, overall pass/fail status, and compliance report
     """
     # Extract HTML if source is provided or if no HTML content is provided
     if source or not html_content:
@@ -645,17 +618,69 @@ def check_distinguishable_level_aa(source=None, html_content: str = "", url: str
         
         # Check if extraction was successful
         if extraction_result['status'] == 'error':
-            return {'error': extraction_result['message'], 'overall_pass': False}
+            return {'error': extraction_result['message'], 'overall_pass': False, 'report': f"Error: {extraction_result['message']}"}
         
         # Use the extracted content
         html_content = extraction_result['html']
         url = extraction_result['url'] if not url else url
     
     checker = DistinguishableChecker(html_content, url, api_key)
-    return checker.check_compliance_level('AA', screenshot)
+    compliance = checker.check_compliance_level('AA', screenshot)
+    results = checker.run_all_checks(screenshot)
+    
+    # Filter results to include Level A and AA criteria
+    level_aa_criteria = [
+        '1.4.1_Use_of_Color', '1.4.2_Audio_Control', '1.4.3_Contrast_Minimum', 
+        '1.4.4_Resize_Text', '1.4.5_Images_of_Text', '1.4.10_Reflow',
+        '1.4.11_Non_Text_Contrast', '1.4.12_Text_Spacing', '1.4.13_Content_on_Hover_or_Focus'
+    ]
+    filtered_results = {k: v for k, v in results.items() if k in level_aa_criteria}
+    
+    # Count total issues
+    total_issues = sum(len(issues) for issues in filtered_results.values())
+    
+    # Print formatted results if there are any issues
+    if total_issues > 0:
+        print("\nWCAG 2.1 Distinguishable Accessibility Issues Found (Level AA)")
+        print("=====================================================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {total_issues}\n")
+        
+        # Define WCAG references for each criterion
+        wcag_refs = {
+            '1.4.1_Use_of_Color': "https://www.w3.org/WAI/WCAG21/Understanding/use-of-color.html",
+            '1.4.2_Audio_Control': "https://www.w3.org/WAI/WCAG21/Understanding/audio-control.html",
+            '1.4.3_Contrast_Minimum': "https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html",
+            '1.4.4_Resize_Text': "https://www.w3.org/WAI/WCAG21/Understanding/resize-text.html",
+            '1.4.5_Images_of_Text': "https://www.w3.org/WAI/WCAG21/Understanding/images-of-text.html",
+            '1.4.10_Reflow': "https://www.w3.org/WAI/WCAG21/Understanding/reflow.html",
+            '1.4.11_Non_Text_Contrast': "https://www.w3.org/WAI/WCAG21/Understanding/non-text-contrast.html",
+            '1.4.12_Text_Spacing': "https://www.w3.org/WAI/WCAG21/Understanding/text-spacing.html",
+            '1.4.13_Content_on_Hover_or_Focus': "https://www.w3.org/WAI/WCAG21/Understanding/content-on-hover-or-focus.html"
+        }
+        
+        for criterion, issues in filtered_results.items():
+            if issues:
+                criterion_name = criterion.replace('_', ' ')
+                wcag_link = wcag_refs.get(criterion, "#")
+                
+                print(f"\n{criterion_name} - WCAG Reference: {wcag_link}")
+                print("-" * (len(criterion_name) + 20))
+                
+                for idx, issue in enumerate(issues, 1):
+                    print(f"{idx}. Issue: {issue['issue']}")
+                    print(f"   Element: {issue['element_info']}")
+                    print(f"   Recommendation: {issue['recommendation']}\n")
+    else:
+        print("\nNo WCAG 2.1 Level AA distinguishable accessibility issues found.")
+        print(f"URL: {url}")
+        print("All checks passed!\n")
+    
+    report = checker.generate_compliance_report('AA', screenshot)
+    return {**compliance, 'report': report}
 
 @keyword("VerifyGuideline1_4_ComplianceAAA")
-def check_distinguishable_level_aaa(source=None, html_content: str = "", url: str = "", api_key: str = "", screenshot: str = None) -> Dict[str, bool]:
+def check_distinguishable_level_aaa(source=None, html_content: str = "", url: str = "", api_key: str = "", screenshot: str = None) -> Dict[str, Union[bool, str]]:
     """
     Check if the HTML content passes WCAG 2.1 Level AAA distinguishable accessibility requirements.
     
@@ -667,7 +692,7 @@ def check_distinguishable_level_aaa(source=None, html_content: str = "", url: st
         screenshot: Base64-encoded screenshot of the page (optional)
         
     Returns:
-        Dictionary with test results for each criterion and overall pass/fail status
+        Dictionary with test results for each criterion, overall pass/fail status, and compliance report
     """
     # Extract HTML if source is provided or if no HTML content is provided
     if source or not html_content:
@@ -679,49 +704,71 @@ def check_distinguishable_level_aaa(source=None, html_content: str = "", url: st
         
         # Check if extraction was successful
         if extraction_result['status'] == 'error':
-            return {'error': extraction_result['message'], 'overall_pass': False}
+            return {'error': extraction_result['message'], 'overall_pass': False, 'report': f"Error: {extraction_result['message']}"}
         
         # Use the extracted content
         html_content = extraction_result['html']
         url = extraction_result['url'] if not url else url
     
     checker = DistinguishableChecker(html_content, url, api_key)
-    return checker.check_compliance_level('AAA', screenshot)
-
-@keyword("Generate1_4_ComplianceReport")
-def generate_distinguishable_compliance_report(source=None, html_content: str = "", url: str = "", api_key: str = "", level: str = "A", screenshot: str = None) -> str:
-    """
-    Generate a compliance report for WCAG 2.1 distinguishable accessibility at the specified level.
+    compliance = checker.check_compliance_level('AAA', screenshot)
+    results = checker.run_all_checks(screenshot)
     
-    Args:
-        source: Source to extract HTML from (URL, file path, or browser instance)
-        html_content: HTML content to analyze (used if source is not provided)
-        url: URL of the web page (for reference, used if source is not provided)
-        api_key: Optional API key for Claude vision analysis
-        level: Compliance level to check ('A', 'AA', or 'AAA')
-        screenshot: Base64-encoded screenshot of the page (optional)
-        
-    Returns:
-        Formatted compliance report as string
-    """
-    # Extract HTML if source is provided or if no HTML content is provided
-    if source or not html_content:
-        # If source is not specified but HTML content is empty, get current page
-        if not source and not html_content:
-            extraction_result = get_current_page_html()
-        else:
-            extraction_result = extract_and_parse(source)
-        
-        # Check if extraction was successful
-        if extraction_result['status'] == 'error':
-            return f"Error: {extraction_result['message']}"
-        
-        # Use the extracted content
-        html_content = extraction_result['html']
-        url = extraction_result['url'] if not url else url
+    # Count total issues
+    total_issues = sum(len(issues) for issues in results.values())
     
-    checker = DistinguishableChecker(html_content, url, api_key)
-    return checker.generate_compliance_report(level, screenshot)
+    # Print formatted results if there are any issues
+    if total_issues > 0:
+        print("\nWCAG 2.1 Distinguishable Accessibility Issues Found (Level AAA)")
+        print("======================================================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {total_issues}\n")
+        
+        # Define WCAG references for each criterion
+        wcag_refs = {
+            '1.4.1_Use_of_Color': "https://www.w3.org/WAI/WCAG21/Understanding/use-of-color.html",
+            '1.4.2_Audio_Control': "https://www.w3.org/WAI/WCAG21/Understanding/audio-control.html",
+            '1.4.3_Contrast_Minimum': "https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html",
+            '1.4.4_Resize_Text': "https://www.w3.org/WAI/WCAG21/Understanding/resize-text.html",
+            '1.4.5_Images_of_Text': "https://www.w3.org/WAI/WCAG21/Understanding/images-of-text.html",
+            '1.4.6_Contrast_Enhanced': "https://www.w3.org/WAI/WCAG21/Understanding/contrast-enhanced.html",
+            '1.4.8_Visual_Presentation': "https://www.w3.org/WAI/WCAG21/Understanding/visual-presentation.html",
+            '1.4.9_Images_of_Text_No_Exception': "https://www.w3.org/WAI/WCAG21/Understanding/images-of-text-no-exception.html",
+            '1.4.10_Reflow': "https://www.w3.org/WAI/WCAG21/Understanding/reflow.html",
+            '1.4.11_Non_Text_Contrast': "https://www.w3.org/WAI/WCAG21/Understanding/non-text-contrast.html",
+            '1.4.12_Text_Spacing': "https://www.w3.org/WAI/WCAG21/Understanding/text-spacing.html",
+            '1.4.13_Content_on_Hover_or_Focus': "https://www.w3.org/WAI/WCAG21/Understanding/content-on-hover-or-focus.html"
+        }
+        
+        for criterion, issues in results.items():
+            if issues:
+                criterion_name = criterion.replace('_', ' ')
+                wcag_link = wcag_refs.get(criterion, "#")
+                
+                print(f"\n{criterion_name} - WCAG Reference: {wcag_link}")
+                print("-" * (len(criterion_name) + 20))
+                
+                for idx, issue in enumerate(issues, 1):
+                    print(f"{idx}. Issue: {issue['issue']}")
+                    print(f"   Element: {issue['element_info']}")
+                    print(f"   Recommendation: {issue['recommendation']}\n")
+    else:
+        print("\nNo WCAG 2.1 Level AAA distinguishable accessibility issues found.")
+        print(f"URL: {url}")
+        print("All checks passed!\n")
+    
+    # Add a summary of issues by criterion
+    if total_issues > 0:
+        print("\nSummary of Issues by Criterion:")
+        print("-------------------------------")
+        for criterion, issues in results.items():
+            if issues:
+                criterion_name = criterion.replace('_', ' ')
+                print(f"{criterion_name}: {len(issues)} issues")
+        print(f"\nTotal: {total_issues} issues\n")
+    
+    report = checker.generate_compliance_report('AAA', screenshot)
+    return {**compliance, 'report': report}
 
 class DistinguishableChecker:
     """Analyzes web content for compliance with WCAG 2.1 distinguishable requirements."""
@@ -2519,22 +2566,6 @@ if __name__ == "__main__":
                     report += "No issues found.\n"
             else:
                 report = f"Unknown criterion: {args.criterion}"
-        elif args.level:
-            # Run compliance check for specific level
-            report = generate_distinguishable_compliance_report(
-                source=source, 
-                api_key=args.api_key, 
-                level=args.level,
-                screenshot=screenshot_data
-            )
-        else:
-            # Run full analysis
-            report = generate_distinguishable_accessibility_report(
-                source=source, 
-                api_key=args.api_key, 
-                include_html=args.html,
-                screenshot=screenshot_data
-            )
         
         # Output report
         if args.output:

@@ -7,13 +7,9 @@ Library    RoboWCAG.perceivable.adaptable
 Library    RoboWCAG.perceivable.distinguishable
 
 *** Variables ***
-${URL}=    https://ttbasics.com/4G_example.html
-#https://www.york.ac.uk/teaching/cws/wws/webpage1.html
-#https://ttbasics.com/4G_example.html
-#Change this URL to the website you want to test, leaving this empty / removing this variable will test the current page in focus
-
-#IMPORTANT: Do not put quotation marks ("" or '' when defining the level (A, AA or AAA))
-${COMPLIANCE_LEVEL}=    AAA
+#Change this URL to the website you want to test, 
+#leaving this empty / removing this variable will test the current page in focus
+${URL}=    https://broken-workshop.dequelabs.com/
 # Set this to your API key if available
 ${CLAUDE_API_KEY}=    ${EMPTY}
 
@@ -21,42 +17,24 @@ ${CLAUDE_API_KEY}=    ${EMPTY}
 # High-level Compliance Tests for Guideline 1.1 - Text Alternatives
 Verify Text Alternatives Compliance
     Run Keyword And Continue On Failure    Test Text Alternatives Level A Compliance
-    Generate Text Alternatives Compliance Report
 
 # High-level Compliance Tests for Guideline 1.3 - Adaptable
 Verify Adaptable Compliance
     Run Keyword And Continue On Failure    Test Adaptable Level A Compliance
     Run Keyword And Continue On Failure    Test Adaptable Level AA Compliance
     Run Keyword And Continue On Failure    Test Adaptable Level AAA Compliance
-    Generate Adaptable Compliance Report
 
 # High-level Compliance Tests for Guideline 1.4 - Distinguishable
 Verify Distinguishable Compliance
     Run Keyword And Continue On Failure    Test Distinguishable Level A Compliance
     Run Keyword And Continue On Failure    Test Distinguishable Level AA Compliance
     Run Keyword And Continue On Failure    Test Distinguishable Level AAA Compliance
-    Generate Distinguishable Compliance Report
 
 # Specific Text Alternatives Criteria Tests (Guideline 1.1)
 Test Non Text Content
-    ${issues}=    Check1_1_1_NonTextContent    source=${URL}    api_key=${CLAUDE_API_KEY}
+    ${issues}=    Check1_1_1_NonTextContent    source=${URL}
     Log    ${issues}
     Should Be Empty    ${issues}    Non-text content issues found
-
-Test Image Alt Text
-    ${issues}=    CheckImageAltText    source=${URL}    api_key=${CLAUDE_API_KEY}
-    Log    ${issues}
-    Should Be Empty    ${issues}    Image alt text issues found
-
-Test Multimedia Alternatives
-    ${issues}=    CheckMultimediaAlternatives    source=${URL}    api_key=${CLAUDE_API_KEY}
-    Log    ${issues}
-    Should Be Empty    ${issues}    Multimedia alternatives issues found
-
-Test Iframe Alternatives
-    ${issues}=    CheckIframeAlternatives    source=${URL}    api_key=${CLAUDE_API_KEY}
-    Log    ${issues}
-    Should Be Empty    ${issues}    Iframe alternatives issues found
 
 # Specific Adaptable Criteria Tests (Guideline 1.3)
 Test Info And Relationships
@@ -160,10 +138,6 @@ Test Text Alternatives Level A Compliance
     Log    ${compliance}
     Should Be True    ${compliance}[overall_pass]
 
-Generate Text Alternatives Compliance Report
-    ${report}=    Generate1_1_ComplianceReport    source=${URL}    level=${COMPLIANCE_LEVEL}
-    Log    ${report}
-
 ##                 ##
 ##    Adaptable    ##
 ##                 ##
@@ -183,29 +157,21 @@ Test Adaptable Level AAA Compliance
     Log    ${compliance}
     Should Be True    ${compliance}[overall_pass]
 
-Generate Adaptable Compliance Report
-    ${report}=    Generate1_3_ComplianceReport    source=${URL}    level=${COMPLIANCE_LEVEL}
-    Log    ${report}
-
 ##                       ##
 ##    Distinguishable    ##
 ##                       ##
 
 Test Distinguishable Level A Compliance
-    ${compliance}=    VerifyGuideline1_4_ComplianceA    source=${URL}
+    ${compliance}=    VerifyGuideline1_4_ComplianceA    source=${URL}    api_key=${CLAUDE_API_KEY}
     Log    ${compliance}
     Should Be True    ${compliance}[overall_pass]
 
 Test Distinguishable Level AA Compliance
-    ${compliance}=    VerifyGuideline1_4_ComplianceAA    source=${URL}
+    ${compliance}=    VerifyGuideline1_4_ComplianceAA    source=${URL}    api_key=${CLAUDE_API_KEY}
     Log    ${compliance}
     Should Be True    ${compliance}[overall_pass]
 
 Test Distinguishable Level AAA Compliance
-    ${compliance}=    VerifyGuideline1_4_ComplianceAAA    source=${URL}
+    ${compliance}=    VerifyGuideline1_4_ComplianceAAA    source=${URL}    api_key=${CLAUDE_API_KEY}
     Log    ${compliance}
     Should Be True    ${compliance}[overall_pass]
-
-Generate Distinguishable Compliance Report
-    ${report}=    Generate1_4_ComplianceReport    source=${URL}    level=${COMPLIANCE_LEVEL}
-    Log    ${report}

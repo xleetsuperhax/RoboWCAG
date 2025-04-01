@@ -5,18 +5,14 @@ Library    Browser
 Library    RoboWCAG.robust.compatible
 
 *** Variables ***
-${URL}=    https://ttbasics.com/4G_example.html
-#https://www.york.ac.uk/teaching/cws/wws/webpage1.html
-#https://ttbasics.com/4G_example.html
-
-#IMPORTANT: Do not put quotation marks ("" or '' when defining the level (A or AA))
-${COMPLIANCE_LEVEL}=    AA
+#Change this URL to the website you want to test, 
+#leaving this empty / removing this variable will test the current page in focus
+${URL}=    https://broken-workshop.dequelabs.com/
 
 *** Test Cases ***
 Verify Compatibility Compliance
     Run Keyword And Continue On Failure    Test Compatible Level A Compliance
     Run Keyword And Continue On Failure    Test Compatible Level AA Compliance
-    Generate Compatible Compliance Report
 
 # Specific Compatibility Tests
 Test Parsing
@@ -44,7 +40,3 @@ Test Compatible Level AA Compliance
     ${compliance}=    VerifyGuideline4_1_ComplianceAA    source=${URL}
     Log    ${compliance}
     Should Be True    ${compliance}[overall_pass]
-
-Generate Compatible Compliance Report
-    ${report}=    Generate4_1_ComplianceReport    source=${URL}    level=${COMPLIANCE_LEVEL}
-    Log    ${report}

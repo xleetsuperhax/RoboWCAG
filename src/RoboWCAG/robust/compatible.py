@@ -19,6 +19,7 @@ from bs4 import BeautifulSoup
 from typing import Dict, List, Tuple, Optional, Any, Union, Set
 from robot.api.deco import keyword, not_keyword
 from RoboWCAG.utils.html_extractor import extract_and_parse, get_current_page_html
+from html.parser import HTMLParser
 
 # Add parent directory to sys.path to import utility modules
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -39,6 +40,21 @@ except ImportError:
     # Fallback to basic logging if utils modules are not found
     logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
     logger = logging.getLogger(__name__)
+
+class DuplicateAttributeParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.duplicate_attrs = []
+        self.current_tag = None
+        self.current_attrs = set()
+    
+    def handle_starttag(self, tag, attrs):
+        self.current_tag = tag
+        self.current_attrs = set()
+        for name, value in attrs:
+            if name in self.current_attrs:
+                self.duplicate_attrs.append((tag, name, value))
+            self.current_attrs.add(name)
 
 @keyword("Check4_1_1_Parsing")
 def check_parsing(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
@@ -73,7 +89,21 @@ def check_parsing(source=None, html_content: str = "", url: str = "") -> List[Di
         url = extraction_result['url'] if not url else url
     
     checker = CompatibilityChecker(html_content, url)
-    return checker.check_parsing()
+    issues = checker.check_parsing()
+    
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Parsing Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+    
+    return issues
 
 @keyword("Check4_1_2_NameRoleValue")
 def check_name_role_value(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
@@ -108,7 +138,21 @@ def check_name_role_value(source=None, html_content: str = "", url: str = "") ->
         url = extraction_result['url'] if not url else url
     
     checker = CompatibilityChecker(html_content, url)
-    return checker.check_name_role_value()
+    issues = checker.check_name_role_value()
+    
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Name, Role, Value Issues Found")
+        print("=====================================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+    
+    return issues
 
 @keyword("Check4_1_3_StatusMessages")
 def check_status_messages(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
@@ -143,7 +187,21 @@ def check_status_messages(source=None, html_content: str = "", url: str = "") ->
         url = extraction_result['url'] if not url else url
     
     checker = CompatibilityChecker(html_content, url)
-    return checker.check_status_messages()
+    issues = checker.check_status_messages()
+    
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Status Messages Issues Found")
+        print("====================================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+    
+    return issues
 
 @keyword("VerifyGuideline4_1_ComplianceA")
 def check_compatibility_level_a(source=None, html_content: str = "", url: str = "") -> Dict[str, bool]:
@@ -208,44 +266,6 @@ def check_compatibility_level_aa(source=None, html_content: str = "", url: str =
     
     checker = CompatibilityChecker(html_content, url)
     return checker.check_compliance_level('AA')
-
-@keyword("Generate4_1_ComplianceReport")
-def generate_compatibility_compliance_report(source=None, html_content: str = "", url: str = "", level: str = "A") -> str:
-    """
-    Generate a compliance report for WCAG 2.1 compatibility at the specified level.
-    
-    Args:
-        source: Source to extract HTML from (URL, file path, or browser instance)
-        html_content: HTML content to analyze (used if source is not provided)
-        url: URL of the web page (for reference, used if source is not provided)
-        level: Compliance level to check ('A' or 'AA')
-        
-    Returns:
-        Formatted compliance report as string with:
-        - Overall compliance status
-        - Summary of results by criterion
-        - Detailed issues with WCAG references
-        - Recommendations for fixes
-    """
-    # Extract HTML if source is provided or if no HTML content is provided
-    if source or not html_content:
-        # If source is not specified but HTML content is empty, get current page
-        if not source and not html_content:
-            extraction_result = get_current_page_html()
-        else:
-            extraction_result = extract_and_parse(source)
-        
-        # Check if extraction was successful
-        if extraction_result['status'] == 'error':
-            return f"Error: {extraction_result['message']}"
-        
-        # Use the extracted content
-        html_content = extraction_result['html']
-        url = extraction_result['url'] if not url else url
-    
-    checker = CompatibilityChecker(html_content, url)
-    return checker.generate_compliance_report(level)
-
 
 class CompatibilityChecker:
     """Analyzes web content for compliance with WCAG 2.1 compatibility requirements."""
@@ -316,18 +336,20 @@ class CompatibilityChecker:
                     'recommendation': 'Ensure each ID is unique within the document'
                 })
         
-        # Check for elements with duplicate attributes
-        for element in self.soup.find_all():
-            attributes = element.attrs
-            attribute_names = [attr.lower() for attr in attributes.keys()]
-            if len(attribute_names) != len(set(attribute_names)):
-                duplicate_attrs = [attr for attr in set(attribute_names) if attribute_names.count(attr) > 1]
+        # Check for elements with duplicate attributes using HTMLParser
+        parser = DuplicateAttributeParser()
+        parser.feed(self.html_content)
+        
+        for tag, attr_name, attr_value in parser.duplicate_attrs:
+            # Find the element in BeautifulSoup that matches this tag and attribute
+            element = self.soup.find(tag, attrs={attr_name: attr_value})
+            if element:
                 issues.append({
                     'criterion': '4.1.1',
                     'criterion_name': 'Parsing',
                     'level': 'A',
                     'element_info': str(element)[:100] + ('...' if len(str(element)) > 100 else ''),
-                    'issue': f'Element has duplicate attributes: {", ".join(duplicate_attrs)}',
+                    'issue': f'Element has duplicate attributes: {attr_name}',
                     'recommendation': 'Remove duplicate attributes from elements'
                 })
         
@@ -578,6 +600,29 @@ class CompatibilityChecker:
         potential_status_messages.extend(elements_with_role)
         potential_status_messages.extend(elements_with_live)
         
+        # Check all div elements for potential status messages based on content
+        all_divs = self.soup.find_all('div')
+        for div in all_divs:
+            # Skip if div is already in potential_status_messages
+            if div in potential_status_messages:
+                continue
+                
+            # Check text content for status message patterns
+            text_content = div.get_text().strip()
+            if text_content:
+                status_patterns = [
+                    r'success', r'error', r'fail', r'invalid', r'valid',
+                    r'saved', r'complete', r'done', r'finished',
+                    r'processing', r'loading', r'sending', r'updating',
+                    r'warning', r'alert', r'notification', r'message',
+                    r'operation completed', r'error occurred'
+                ]
+                
+                for pattern in status_patterns:
+                    if re.search(pattern, text_content, re.IGNORECASE):
+                        potential_status_messages.append(div)
+                        break
+        
         # Remove duplicates while preserving order
         seen = set()
         potential_status_messages = [x for x in potential_status_messages if not (x in seen or seen.add(x))]
@@ -606,7 +651,8 @@ class CompatibilityChecker:
                     r'success', r'error', r'fail', r'invalid', r'valid',
                     r'saved', r'complete', r'done', r'finished',
                     r'processing', r'loading', r'sending', r'updating',
-                    r'warning', r'alert', r'notification', r'message'
+                    r'warning', r'alert', r'notification', r'message',
+                    r'operation completed', r'error occurred'
                 ]
                 
                 for pattern in status_patterns:
@@ -743,18 +789,71 @@ class CompatibilityChecker:
         
         return attribute in valid_attributes
     
-    def run_all_checks(self) -> Dict[str, List[Dict[str, Any]]]:
+    def run_all_checks(self, level: str = 'AA') -> Dict[str, List[Dict[str, Any]]]:
         """
         Run all compatibility checks and return consolidated results.
         
+        Args:
+            level: Compliance level to check ('A' or 'AA')
+            
         Returns:
             Dictionary with results for each criterion
         """
-        results = {
+        # Get all issues first
+        all_results = {
             '4.1.1_Parsing': self.check_parsing(),
             '4.1.2_Name_Role_Value': self.check_name_role_value(),
             '4.1.3_Status_Messages': self.check_status_messages()
         }
+        
+        # Filter results based on level
+        results = {}
+        for criterion, issues in all_results.items():
+            # For level A, exclude 4.1.3_Status_Messages
+            if level == 'A' and criterion == '4.1.3_Status_Messages':
+                continue
+                
+            # Filter issues to only include those at the appropriate level or below
+            filtered_issues = [
+                issue for issue in issues 
+                if issue['level'] in (['A'] if level == 'A' else ['A', 'AA'])
+            ]
+            results[criterion] = filtered_issues
+        
+        # Print formatted results if there are any issues
+        has_issues = any(len(issues) > 0 for issues in results.values())
+        if has_issues:
+            print(f"\nWCAG 2.1 Compatibility Issues Found (Level {level})")
+            print("===================================\n")
+            
+            # Define WCAG references for each criterion
+            wcag_refs = {
+                '4.1.1_Parsing': "https://www.w3.org/WAI/WCAG21/Understanding/parsing.html",
+                '4.1.2_Name_Role_Value': "https://www.w3.org/WAI/WCAG21/Understanding/name-role-value.html",
+                '4.1.3_Status_Messages': "https://www.w3.org/WAI/WCAG21/Understanding/status-messages.html"
+            }
+            
+            for criterion, issues in results.items():
+                if issues:
+                    criterion_name = criterion.replace('_', ' ')
+                    wcag_link = wcag_refs.get(criterion, "#")
+                    
+                    print(f"\n{criterion_name} - WCAG Reference: {wcag_link}")
+                    print("-" * (len(criterion_name) + 20))
+                    
+                    for idx, issue in enumerate(issues, 1):
+                        print(f"{idx}. Issue: {issue['issue']}")
+                        print(f"   Element: {issue['element_info']}")
+                        print(f"   Recommendation: {issue['recommendation']}")
+                        print(f"   Level: {issue['level']}\n")
+            
+            print("\nTotal Issues Found:")
+            print("-------------------")
+            for criterion, issues in results.items():
+                if issues:
+                    criterion_name = criterion.replace('_', ' ')
+                    print(f"{criterion_name}: {len(issues)} issues")
+        
         return results
     
     def check_compliance_level(self, level: str) -> Dict[str, bool]:
@@ -767,7 +866,7 @@ class CompatibilityChecker:
         Returns:
             Dictionary with test results for each criterion and overall pass/fail status
         """
-        results = self.run_all_checks()
+        results = self.run_all_checks(level)
         compliance = {}
         
         # Define which criteria apply to each level
@@ -850,7 +949,7 @@ class CompatibilityChecker:
             Formatted compliance report as string
         """
         compliance = self.check_compliance_level(level)
-        results = self.run_all_checks()
+        results = self.run_all_checks(level)
         
         report = f"WCAG 2.1 Compatibility Level {level} Compliance Report\n"
         report += "=" * len(report) + "\n\n"
