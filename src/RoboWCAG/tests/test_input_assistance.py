@@ -3,7 +3,6 @@ from unittest.mock import patch, MagicMock
 from bs4 import BeautifulSoup
 from RoboWCAG.understandable.input_assistance import (
     InputAssistanceChecker,
-    analyze_input_assistance_accessibility,
     check_error_identification,
     check_labels_or_instructions,
     check_error_suggestion,
@@ -185,27 +184,6 @@ def test_missing_api_key():
     assert result['is_descriptive'] is None
     assert result['recommendation'] is None
 
-def test_full_analysis_with_mocked_api():
-    """Test the full analysis function with mocked API calls."""
-    html = "<form><div class='error'>Invalid input</div></form>"
-    
-    with patch('RoboWCAG.understandable.input_assistance.InputAssistanceChecker') as MockChecker:
-        instance = MockChecker.return_value
-        instance.run_all_checks.return_value = {
-            "3.3.1_Error_Identification": [],
-            "3.3.2_Labels_or_Instructions": [],
-            "overall_pass": True
-        }
-        
-        result = analyze_input_assistance_accessibility(
-            html_content=html,
-            url="http://example.com",
-            api_key="mock-key"
-        )
-        
-        assert isinstance(result, dict)
-        assert "overall_pass" in result
-
 def test_check_compliance_levels(checker):
     """Test compliance level checking."""
     # Test Level A compliance
@@ -320,32 +298,3 @@ def test_check_error_prevention_all_keyword(sample_html):
         assert isinstance(result, list)
         MockChecker.assert_called_once()
         instance.check_error_prevention_all.assert_called_once()
-
-def test_analyze_input_assistance_accessibility_keyword(sample_html):
-    """Test the analyze_input_assistance_accessibility function."""
-    with patch('RoboWCAG.understandable.input_assistance.InputAssistanceChecker') as MockChecker:
-        instance = MockChecker.return_value
-        instance.run_all_checks.return_value = {
-            "3.3.1_Error_Identification": [],
-            "3.3.2_Labels_or_Instructions": [],
-            "3.3.3_Error_Suggestion": [],
-            "3.3.4_Error_Prevention_Legal": [],
-            "3.3.5_Help": [],
-            "3.3.6_Error_Prevention_All": []
-        }
-        
-        result = analyze_input_assistance_accessibility(
-            html_content=sample_html,
-            url="http://example.com",
-            api_key="mock-key"
-        )
-        
-        assert isinstance(result, dict)
-        assert "3.3.1_Error_Identification" in result
-        assert "3.3.2_Labels_or_Instructions" in result
-        assert "3.3.3_Error_Suggestion" in result
-        assert "3.3.4_Error_Prevention_Legal" in result
-        assert "3.3.5_Help" in result
-        assert "3.3.6_Error_Prevention_All" in result
-        MockChecker.assert_called_once()
-        instance.run_all_checks.assert_called_once() 

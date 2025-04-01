@@ -11,7 +11,6 @@ from RoboWCAG.operable.navigable import (
     check_location,
     check_link_purpose_link_only,
     check_section_headings,
-    analyze_navigable_accessibility,
     check_navigable_accessibility_level_a,
     check_navigable_accessibility_level_aa,
     check_navigable_accessibility_level_aaa,
@@ -143,23 +142,6 @@ def test_check_section_headings(sample_html, url):
         assert isinstance(result, list)
         assert 'error' not in (result[0] if result else {})
 
-def test_analyze_navigable_accessibility(sample_html, url):
-    """Test the analyze_navigable_accessibility function."""
-    with patch('RoboWCAG.operable.navigable.extract_and_parse') as mock_extract:
-        mock_extract.return_value = {'status': 'success', 'html': sample_html, 'url': url}
-        
-        result = analyze_navigable_accessibility(html_content=sample_html, url=url)
-        assert isinstance(result, dict)
-        assert '2.4.1_Bypass_Blocks' in result
-        assert '2.4.2_Page_Titled' in result
-        assert '2.4.4_Link_Purpose_In_Context' in result
-        assert '2.4.5_Multiple_Ways' in result
-        assert '2.4.6_Headings_And_Labels' in result
-        assert '2.4.7_Focus_Visible' in result
-        assert '2.4.8_Location' in result
-        assert '2.4.9_Link_Purpose_Link_Only' in result
-        assert '2.4.10_Section_Headings' in result
-
 def test_check_navigable_accessibility_level_a(sample_html, url):
     """Test the check_navigable_accessibility_level_a function."""
     with patch('RoboWCAG.operable.navigable.extract_and_parse') as mock_extract:
@@ -221,21 +203,6 @@ def test_navigable_checker_class(checker):
     level_a_results = checker.check_compliance_level('A')
     assert isinstance(level_a_results, dict)
     assert 'overall_pass' in level_a_results
-
-def test_error_handling():
-    """Test error handling in various functions."""
-    with patch('RoboWCAG.operable.navigable.extract_and_parse') as mock_extract:
-        mock_extract.return_value = {'status': 'error', 'message': 'Test error'}
-        
-        # Test error handling in check_bypass_blocks
-        result = check_bypass_blocks(html_content="")
-        assert isinstance(result, list)
-        assert 'error' in result[0]
-
-        # Test error handling in analyze_navigable_accessibility
-        result = analyze_navigable_accessibility(html_content="")
-        assert isinstance(result, dict)
-        assert 'error' in result
 
 def test_html_parsing():
     """Test HTML parsing functionality."""

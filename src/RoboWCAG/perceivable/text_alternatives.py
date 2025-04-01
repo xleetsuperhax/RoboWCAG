@@ -74,39 +74,6 @@ def check_non_text_content(source=None, html_content: str = "", url: str = "", a
     checker = TextAlternativesChecker(html_content, url, api_key)
     return checker.check_non_text_content()
 
-@keyword("Analyze1_1_Accessibility")
-def analyze_text_alternatives(source=None, html_content: str = "", url: str = "", api_key: str = "") -> Dict[str, List[Dict[str, Any]]]:
-    """
-    Analyze text alternatives accessibility of provided HTML content.
-    
-    Args:
-        source: Source to extract HTML from (URL, file path, or browser instance)
-        html_content: HTML content to analyze (used if source is not provided)
-        url: URL of the web page (for reference, used if source is not provided)
-        api_key: Optional API key for external services
-        
-    Returns:
-        Dictionary with results for each aspect of WCAG 2.1 text alternatives criterion
-    """
-    # Extract HTML if source is provided or if no HTML content is provided
-    if source or not html_content:
-        # If source is not specified but HTML content is empty, get current page
-        if not source and not html_content:
-            extraction_result = get_current_page_html()
-        else:
-            extraction_result = extract_and_parse(source)
-        
-        # Check if extraction was successful
-        if extraction_result['status'] == 'error':
-            return {'error': extraction_result['message']}
-        
-        # Use the extracted content
-        html_content = extraction_result['html']
-        url = extraction_result['url'] if not url else url
-    
-    checker = TextAlternativesChecker(html_content, url, api_key)
-    return checker.run_all_checks()
-
 @keyword("VerifyGuideline1_1_ComplianceA")
 def check_text_alternatives_level_a(source=None, html_content: str = "", url: str = "", api_key: str = "") -> Dict[str, bool]:
     """

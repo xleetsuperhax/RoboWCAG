@@ -3,8 +3,6 @@ from unittest.mock import patch, MagicMock
 from bs4 import BeautifulSoup
 from RoboWCAG.perceivable.text_alternatives import (
     check_non_text_content,
-    analyze_text_alternatives,
-    generate_text_alternatives_report,
     check_text_alternatives_level_a,
     check_text_alternatives_level_aa,
     check_text_alternatives_level_aaa,
@@ -157,41 +155,6 @@ def test_check_captcha_alternatives(checker, mock_extract_response):
         if result:
             assert 'error' not in result[0]
 
-def test_analyze_text_alternatives(checker, mock_extract_response, mock_validate_response):
-    """Test the analyze_text_alternatives function."""
-    with patch('RoboWCAG.perceivable.text_alternatives.extract_and_parse') as mock_extract, \
-         patch('RoboWCAG.perceivable.text_alternatives.validate_alt_text') as mock_validate:
-        mock_extract.return_value = mock_extract_response
-        mock_validate.return_value = mock_validate_response
-        
-        result = analyze_text_alternatives(html_content=checker.html_content, url=checker.url, api_key=checker.api_key)
-        assert isinstance(result, dict)
-        assert '1.1.1_Non_Text_Content' in result
-        assert isinstance(result['1.1.1_Non_Text_Content'], list)
-        
-        # Verify that the list contains issues for different types of content
-        issues = result['1.1.1_Non_Text_Content']
-        has_image_issue = any('Image missing alt attribute' in issue['issue'] for issue in issues)
-        has_multimedia_issue = any('Audio element without apparent transcript' in issue['issue'] for issue in issues)
-        has_iframe_issue = any('Iframe missing title attribute' in issue['issue'] for issue in issues)
-        has_captcha_issue = any('CAPTCHA found without apparent alternative methods' in issue['issue'] for issue in issues)
-        
-        assert has_image_issue, "No image-related issues found"
-        assert has_multimedia_issue, "No multimedia-related issues found"
-        assert has_iframe_issue, "No iframe-related issues found"
-        assert has_captcha_issue, "No CAPTCHA-related issues found"
-
-def test_generate_text_alternatives_report(checker, mock_extract_response, mock_validate_response):
-    """Test the generate_text_alternatives_report function."""
-    with patch('RoboWCAG.perceivable.text_alternatives.extract_and_parse') as mock_extract, \
-         patch('RoboWCAG.perceivable.text_alternatives.validate_alt_text') as mock_validate:
-        mock_extract.return_value = mock_extract_response
-        mock_validate.return_value = mock_validate_response
-        
-        result = generate_text_alternatives_report(html_content=checker.html_content, url=checker.url, api_key=checker.api_key)
-        assert isinstance(result, str)
-        assert 'Text Alternatives Accessibility Report' in result
-
 def test_check_text_alternatives_level_a(checker, mock_extract_response, mock_validate_response):
     """Test the check_text_alternatives_level_a function."""
     with patch('RoboWCAG.perceivable.text_alternatives.extract_and_parse') as mock_extract, \
@@ -244,22 +207,6 @@ def test_text_alternatives_checker_class(checker):
     level_a_results = checker.check_compliance_level('A')
     assert isinstance(level_a_results, dict)
     assert 'overall_pass' in level_a_results
-
-def test_error_handling():
-    """Test error handling in various functions."""
-    with patch('RoboWCAG.perceivable.text_alternatives.extract_and_parse') as mock_extract:
-        mock_extract.return_value = {'status': 'error', 'message': 'Test error'}
-        
-        # Test error handling in check_non_text_content
-        result = check_non_text_content(html_content="")
-        assert isinstance(result, list)
-        if result:
-            assert 'error' in result[0]
-
-        # Test error handling in analyze_text_alternatives
-        result = analyze_text_alternatives(html_content="")
-        assert isinstance(result, dict)
-        assert 'error' in result
 
 def test_html_parsing():
     """Test HTML parsing functionality."""
