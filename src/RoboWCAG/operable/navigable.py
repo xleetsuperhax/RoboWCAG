@@ -456,71 +456,6 @@ def check_section_headings(source=None, html_content: str = "", url: str = "") -
     
     return issues
 
-@keyword("Analyze2_4_Accessibility")
-def analyze_navigable_accessibility(source=None, html_content: str = "", url: str = "") -> Dict[str, List[Dict[str, Any]]]:
-    """
-    Analyze navigable accessibility of provided HTML content.
-    
-    Args:
-        source: Source to extract HTML from (URL, file path, or browser instance)
-        html_content: HTML content to analyze (used if source is not provided)
-        url: URL of the web page (for reference, used if source is not provided)
-        
-    Returns:
-        Dictionary with results for each WCAG 2.1 navigable accessibility criterion
-    """
-    # Extract HTML if source is provided or if no HTML content is provided
-    if source or not html_content:
-        # If source is not specified but HTML content is empty, get current page
-        if not source and not html_content:
-            extraction_result = get_current_page_html()
-        else:
-            extraction_result = extract_and_parse(source)
-        
-        # Check if extraction was successful
-        if extraction_result['status'] == 'error':
-            return {'error': extraction_result['message']}
-        
-        # Use the extracted content
-        html_content = extraction_result['html']
-        url = extraction_result['url'] if not url else url
-    
-    checker = NavigableChecker(html_content, url)
-    return checker.run_all_checks()
-
-@keyword("Generate2_4_Report")
-def generate_navigable_accessibility_report(source=None, html_content: str = "", url: str = "", include_html: bool = False) -> str:
-    """
-    Generate a human-readable navigable accessibility report.
-    
-    Args:
-        source: Source to extract HTML from (URL, file path, or browser instance)
-        html_content: HTML content to analyze (used if source is not provided)
-        url: URL of the web page (for reference, used if source is not provided)
-        include_html: Whether to include HTML formatting in the report
-        
-    Returns:
-        Formatted report as string
-    """
-    # Extract HTML if source is provided or if no HTML content is provided
-    if source or not html_content:
-        # If source is not specified but HTML content is empty, get current page
-        if not source and not html_content:
-            extraction_result = get_current_page_html()
-        else:
-            extraction_result = extract_and_parse(source)
-        
-        # Check if extraction was successful
-        if extraction_result['status'] == 'error':
-            return f"Error: {extraction_result['message']}"
-        
-        # Use the extracted content
-        html_content = extraction_result['html']
-        url = extraction_result['url'] if not url else url
-    
-    checker = NavigableChecker(html_content, url)
-    return checker.generate_report(include_html)
-
 @keyword("VerifyGuideline2_4_ComplianceA")
 def check_navigable_accessibility_level_a(source=None, html_content: str = "", url: str = "") -> Dict[str, bool]:
     """
@@ -1454,17 +1389,6 @@ if __name__ == "__main__":
         source = args.input
         if source.lower() == 'current':
             source = None  # Will use get_current_page_html()
-            
-        if args.level:
-            report = generate_navigable_accessibility_compliance_report(source=source, level=args.level)
-        else:
-            report = generate_navigable_accessibility_report(source=source, include_html=args.html)
-        
-        if args.output:
-            with open(args.output, 'w', encoding='utf-8') as f:
-                f.write(report)
-        else:
-            print(report)
             
     except Exception as e:
         logger.error(f"Error: {e}")

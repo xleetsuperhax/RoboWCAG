@@ -517,40 +517,6 @@ def check_content_on_hover_or_focus(source=None, html_content: str = "", url: st
     checker = DistinguishableChecker(html_content, url)
     return checker.check_content_on_hover_or_focus()
 
-@keyword("Analyze1_4_Accessibility")
-def analyze_distinguishable_accessibility(source=None, html_content: str = "", url: str = "", api_key: str = "", screenshot: str = None) -> Dict[str, List[Dict[str, Any]]]:
-    """
-    Analyze distinguishable accessibility of provided HTML content.
-    
-    Args:
-        source: Source to extract HTML from (URL, file path, or browser instance)
-        html_content: HTML content to analyze (used if source is not provided)
-        url: URL of the web page (for reference, used if source is not provided)
-        api_key: Optional API key for Claude vision analysis
-        screenshot: Base64-encoded screenshot of the page (optional)
-        
-    Returns:
-        Dictionary with results for each WCAG 2.1 distinguishable accessibility criterion
-    """
-    # Extract HTML if source is provided or if no HTML content is provided
-    if source or not html_content:
-        # If source is not specified but HTML content is empty, get current page
-        if not source and not html_content:
-            extraction_result = get_current_page_html()
-        else:
-            extraction_result = extract_and_parse(source)
-        
-        # Check if extraction was successful
-        if extraction_result['status'] == 'error':
-            return {'error': extraction_result['message']}
-        
-        # Use the extracted content
-        html_content = extraction_result['html']
-        url = extraction_result['url'] if not url else url
-    
-    checker = DistinguishableChecker(html_content, url, api_key)
-    return checker.run_all_checks(screenshot)
-
 @keyword("VerifyGuideline1_4_ComplianceA")
 def check_distinguishable_level_a(source=None, html_content: str = "", url: str = "", api_key: str = "", screenshot: str = None) -> Dict[str, Union[bool, str]]:
     """
@@ -2600,22 +2566,6 @@ if __name__ == "__main__":
                     report += "No issues found.\n"
             else:
                 report = f"Unknown criterion: {args.criterion}"
-        elif args.level:
-            # Run compliance check for specific level
-            report = generate_distinguishable_compliance_report(
-                source=source, 
-                api_key=args.api_key, 
-                level=args.level,
-                screenshot=screenshot_data
-            )
-        else:
-            # Run full analysis
-            report = generate_distinguishable_accessibility_report(
-                source=source, 
-                api_key=args.api_key, 
-                include_html=args.html,
-                screenshot=screenshot_data
-            )
         
         # Output report
         if args.output:

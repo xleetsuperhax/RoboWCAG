@@ -107,41 +107,6 @@ def analyze_text_alternatives(source=None, html_content: str = "", url: str = ""
     checker = TextAlternativesChecker(html_content, url, api_key)
     return checker.run_all_checks()
 
-
-@keyword("Generate1_1_Report")
-def generate_text_alternatives_report(source=None, html_content: str = "", url: str = "", api_key: str = "", include_html: bool = False) -> str:
-    """
-    Generate a human-readable text alternatives accessibility report.
-    
-    Args:
-        source: Source to extract HTML from (URL, file path, or browser instance)
-        html_content: HTML content to analyze (used if source is not provided)
-        url: URL of the web page (for reference, used if source is not provided)
-        api_key: Optional API key for external services
-        include_html: Whether to include HTML formatting in the report
-        
-    Returns:
-        Formatted report as string
-    """
-    # Extract HTML if source is provided or if no HTML content is provided
-    if source or not html_content:
-        # If source is not specified but HTML content is empty, get current page
-        if not source and not html_content:
-            extraction_result = get_current_page_html()
-        else:
-            extraction_result = extract_and_parse(source)
-        
-        # Check if extraction was successful
-        if extraction_result['status'] == 'error':
-            return f"Error: {extraction_result['message']}"
-        
-        # Use the extracted content
-        html_content = extraction_result['html']
-        url = extraction_result['url'] if not url else url
-    
-    checker = TextAlternativesChecker(html_content, url, api_key)
-    return checker.generate_report(include_html)
-
 @keyword("VerifyGuideline1_1_ComplianceA")
 def check_text_alternatives_level_a(source=None, html_content: str = "", url: str = "", api_key: str = "") -> Dict[str, bool]:
     """
@@ -240,40 +205,6 @@ def check_text_alternatives_level_aaa(source=None, html_content: str = "", url: 
     
     checker = TextAlternativesChecker(html_content, url, api_key)
     return checker.check_compliance_level('AAA')
-
-@keyword("Generate1_1_ComplianceReport")
-def generate_text_alternatives_compliance_report(source=None, html_content: str = "", url: str = "", api_key: str = "", level: str = "A") -> str:
-    """
-    Generate a compliance report for WCAG 2.1 text alternatives accessibility.
-    
-    Args:
-        source: Source to extract HTML from (URL, file path, or browser instance)
-        html_content: HTML content to analyze (used if source is not provided)
-        url: URL of the web page (for reference, used if source is not provided)
-        api_key: Optional API key for external services
-        level: Compliance level to check ('A', 'AA', or 'AAA')
-        
-    Returns:
-        Formatted compliance report as string
-    """
-    # Extract HTML if source is provided or if no HTML content is provided
-    if source or not html_content:
-        # If source is not specified but HTML content is empty, get current page
-        if not source and not html_content:
-            extraction_result = get_current_page_html()
-        else:
-            extraction_result = extract_and_parse(source)
-        
-        # Check if extraction was successful
-        if extraction_result['status'] == 'error':
-            return f"Error: {extraction_result['message']}"
-        
-        # Use the extracted content
-        html_content = extraction_result['html']
-        url = extraction_result['url'] if not url else url
-    
-    checker = TextAlternativesChecker(html_content, url, api_key)
-    return checker.generate_compliance_report(level)
 
 @keyword("CheckImageAltText")
 def check_image_alt_text(source=None, html_content: str = "", url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
@@ -1112,10 +1043,6 @@ if __name__ == "__main__":
                     report += "No issues found.\n"
             else:
                 report = f"Unknown criterion: {args.criterion}"
-        elif args.level:
-            report = generate_text_alternatives_compliance_report(source=source, api_key=args.api_key, level=args.level)
-        else:
-            report = generate_text_alternatives_report(source=source, api_key=args.api_key, include_html=args.html)
         
         if args.output:
             with open(args.output, 'w', encoding='utf-8') as f:
