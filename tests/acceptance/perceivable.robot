@@ -31,18 +31,6 @@ Verify Distinguishable Compliance
     Run Keyword And Continue On Failure    Test Distinguishable Level AA Compliance
     Run Keyword And Continue On Failure    Test Distinguishable Level AAA Compliance
 
-#Test single keyword
-Test Singular Keyword
-    Run Keyword And Continue On Failure    Test Images Of Text
-
-#Image recognition image testing
-Test Image keywords
-    Run Keyword And Continue On Failure    Test Images Of Text No Exception
-    Run Keyword And Continue On Failure    Test Images Of Text
-    Run Keyword And Continue On Failure    Test Contrast Enhanced
-    Run Keyword And Continue On Failure    Test Contrast Minimum
-    Run Keyword And Continue On Failure    Test Use Of Color
-
 *** Keywords ***
 ##                           ##
 ##    Text Alternatives      ##
@@ -157,7 +145,7 @@ Test Reflow
     Should Be Empty    ${issues}    Reflow issues found
 
 Test Non Text Contrast
-    ${issues}=    Check1_4_11_NonTextContrast    source=${URL}
+    ${issues}=    Check1_4_11_NonTextContrast    source=${URL}    api_key=${CLAUDE_API_KEY}
     Log    ${issues}
     Should Be Empty    ${issues}    Non-text contrast issues found
 

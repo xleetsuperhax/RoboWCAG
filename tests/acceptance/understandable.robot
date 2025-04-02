@@ -24,9 +24,6 @@ Verify Input Assistance Compliance
     Run Keyword And Continue On Failure    Test Input Assistance Level AA Compliance
     Run Keyword And Continue On Failure    Test Input Assistance Level AAA Compliance
 
-Testingg InputASSIST Compliance
-    Run Keyword And Continue On Failure    Test Input Assistance Level AAA Compliance
-
 # Specific Readable (3.1) Criteria Tests
 Test Language Of Page
     ${issues}=    Check3_1_1_LanguageOfPage    source=${URL}

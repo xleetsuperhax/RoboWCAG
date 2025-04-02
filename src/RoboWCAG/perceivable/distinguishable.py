@@ -310,6 +310,17 @@ def check_use_of_color(source=None, api_key: str = "") -> List[Dict[str, Any]]:
             'recommendation': 'Check network connection and API configuration'
         })
     
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Use of Color Issues Found")
+        print("=============================\n")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+
     return issues
 
 @keyword("Check1_4_2_AudioControl")
@@ -344,7 +355,20 @@ def check_audio_control(source=None, html_content: str = "", url: str = "") -> L
         url = extraction_result['url'] if not url else url
     
     checker = DistinguishableChecker(html_content, url)
-    return checker.check_audio_control()
+    issues = checker.check_audio_control()
+
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Audio Control Issues Found")
+        print("=============================\n")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+
+    return issues
 
 @keyword("Check1_4_3_ContrastMinimum")
 def check_contrast_minimum(source=None, api_key: str = "") -> List[Dict[str, Any]]:
@@ -576,6 +600,17 @@ def check_contrast_minimum(source=None, api_key: str = "") -> List[Dict[str, Any
             'recommendation': 'Check network connection and API configuration'
         })
     
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Contrast (Minimum) Issues Found")
+        print("=============================\n")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+
     return issues
 
 @keyword("Check1_4_4_ResizeText")
@@ -609,7 +644,21 @@ def check_resize_text(source=None, html_content: str = "", url: str = "") -> Lis
         url = extraction_result['url'] if not url else url
     
     checker = DistinguishableChecker(html_content, url)
-    return checker.check_resize_text()
+    issues = checker.check_resize_text()
+
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Resize Text Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+
+    return issues
 
 @keyword("Check1_4_5_ImagesOfText")
 def check_images_of_text(source=None, api_key: str = "") -> List[Dict[str, Any]]:
@@ -841,6 +890,18 @@ def check_images_of_text(source=None, api_key: str = "") -> List[Dict[str, Any]]
             'recommendation': 'Check network connection and API configuration'
         })
     
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Images of Text Issues Found")
+        print("=============================\n")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+
+
     return issues
 
 @keyword("Check1_4_6_ContrastEnhanced")
@@ -1073,6 +1134,18 @@ def check_contrast_enhanced(source=None, api_key: str = "") -> List[Dict[str, An
             'recommendation': 'Check network connection and API configuration'
         })
     
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Color Contrast (Enhanced) Issues Found")
+        print("=============================\n")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+
+
     return issues
 
 @keyword("Check1_4_8_VisualPresentation")
@@ -1111,45 +1184,261 @@ def check_visual_presentation(source=None, html_content: str = "", url: str = ""
         url = extraction_result['url'] if not url else url
     
     checker = DistinguishableChecker(html_content, url)
-    return checker.check_visual_presentation()
+    issues = checker.check_visual_presentation()
+
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Audio Control Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+
+    return issues
 
 @keyword("Check1_4_9_ImagesOfTextNoException")
-def check_images_of_text_no_exception(source=None, html_content: str = "", url: str = "", api_key: str = "", screenshot: str = None) -> List[Dict[str, Any]]:
+def check_images_of_text_no_exception(source=None, api_key: str = "") -> List[Dict[str, Any]]:
     """
-    #API-KEY REQUIRED FOR FULL FUNCTIONALITY#
-
     Check SC 1.4.9 Images of Text (No Exception) (Level AAA)
-    Images of text are only used for pure decoration or where a particular presentation of text is essential
-    to the information being conveyed.
+    Images of text are only used for pure decoration or where a particular presentation 
+    of text is essential to the information being conveyed.
     
     Args:
-        source: Source to extract HTML from (URL, file path, or browser instance)
-        html_content: HTML content to analyze (used if source is not provided)
-        url: URL of the web page (for reference, used if source is not provided)
+        source: URL or browser instance to analyze
         api_key: API key for Claude vision analysis
-        screenshot: Base64-encoded screenshot of the page (optional)
         
     Returns:
         List of issues found
     """
-    # Extract HTML if source is provided or if no HTML content is provided
-    if source or not html_content:
-        # If source is not specified but HTML content is empty, get current page
-        if not source and not html_content:
-            extraction_result = get_current_page_html()
-        else:
-            extraction_result = extract_and_parse(source)
-        
-        # Check if extraction was successful
-        if extraction_result['status'] == 'error':
-            return [{'error': extraction_result['message']}]
-        
-        # Use the extracted content
-        html_content = extraction_result['html']
-        url = extraction_result['url'] if not url else url
+    issues = []
     
-    checker = DistinguishableChecker(html_content, url, api_key)
-    return checker.check_images_of_text_no_exception(screenshot)
+    # Check if we have necessary inputs
+    if not api_key:
+        return [{'criterion': '1.4.9', 
+                'criterion_name': 'Images of Text (No Exception)',
+                'level': 'AAA',
+                'element_info': 'Missing API key',
+                'issue': 'Claude API key is required for images of text analysis',
+                'recommendation': 'Provide a valid Claude API key to enable visual analysis'}]
+    
+    # Try to capture screenshot
+    screenshot = None
+    
+    # Check if we're in a Robot Framework context
+    try:
+        from robot.libraries.BuiltIn import BuiltIn
+        robot_context = True
+    except ImportError:
+        robot_context = False
+    
+    if robot_context:
+        try:
+            # Get the current library instance
+            builtin = BuiltIn()
+            
+            # Try Browser library first
+            try:
+                browser_lib = builtin.get_library_instance('Browser')
+                if browser_lib:
+                    # Get screenshot path
+                    screenshot_path = browser_lib.take_screenshot()
+                    with open(screenshot_path, "rb") as img_file:
+                        screenshot = base64.b64encode(img_file.read()).decode('utf-8')
+            except Exception as browser_error:
+                logger.debug(f"Could not take screenshot using Browser library: {str(browser_error)}")
+                
+            # If Browser library failed, try SeleniumLibrary
+            if not screenshot:
+                try:
+                    sel_lib = builtin.get_library_instance('SeleniumLibrary')
+                    if sel_lib:
+                        screenshot_path = sel_lib.capture_page_screenshot('temp_screenshot.png')
+                        with open(screenshot_path, "rb") as img_file:
+                            screenshot = base64.b64encode(img_file.read()).decode('utf-8')
+                except Exception as sel_error:
+                    logger.debug(f"Could not take screenshot using SeleniumLibrary: {str(sel_error)}")
+        except Exception as e:
+            logger.warning(f"Error capturing screenshot in Robot Framework context: {str(e)}")
+    
+    # If we're not in Robot Framework or the above methods failed
+    if not screenshot:
+        # If source is a URL, use requests to get it
+        if isinstance(source, str) and (source.startswith('http://') or source.startswith('https://')):
+            try:
+                import selenium.webdriver as webdriver
+                from selenium.webdriver.chrome.options import Options
+                from selenium.webdriver.chrome.service import Service
+                
+                options = Options()
+                options.add_argument('--headless')
+                options.add_argument('--window-size=1920,1080')
+                
+                driver = webdriver.Chrome(options=options)
+                driver.get(source)
+                screenshot = driver.get_screenshot_as_base64()
+                driver.quit()
+            except Exception as e:
+                logger.warning(f"Error capturing screenshot with Selenium: {str(e)}")
+                
+        # Try to handle if source is a WebDriver instance
+        elif hasattr(source, 'get_screenshot_as_base64'):
+            try:
+                screenshot = source.get_screenshot_as_base64()
+            except Exception as e:
+                logger.warning(f"Error capturing screenshot from WebDriver: {str(e)}")
+    
+    # If we still don't have a screenshot, return an error
+    if not screenshot:
+        return [{'criterion': '1.4.9', 
+                'criterion_name': 'Images of Text (No Exception)',
+                'level': 'AAA',
+                'element_info': 'Screenshot capture failed',
+                'issue': 'Unable to capture screenshot for analysis',
+                'recommendation': 'Provide a URL, active browser instance, or ensure a browser is open in Robot Framework'}]
+    
+    # Prepare the Claude API prompt specifically for WCAG 1.4.9
+    prompt = """
+    Analyze this screenshot for WCAG 1.4.9 Images of Text (No Exception) compliance.
+    
+    WCAG 1.4.9 is a stricter version of 1.4.5 that requires that images of text are ONLY used for:
+    - Pure decoration (not conveying information)
+    - Cases where the particular presentation is essential to the information being conveyed (like logos)
+    
+    Unlike 1.4.5, this criterion has NO exception for text that can be visually customized.
+    
+    Please identify ANY instances where text appears to be embedded in images rather than using HTML text, regardless of whether it might be customizable. For each issue:
+    1. Describe where in the image the text-as-image appears
+    2. Note what the text says if readable
+    3. Determine if it is purely decorative or if the particular presentation is essential
+    4. Suggest how it could be fixed
+    
+    Return ONLY a valid JSON object with the following structure, with no additional text, no code block formatting, and no explanation:
+    {
+        "text_image_issues": [
+            {
+                "location": "Description of where in the image",
+                "text_content": "The text content if readable",
+                "is_decorative_or_essential": true/false, 
+                "severity": "low/medium/high",
+                "recommendation": "Specific recommendation to fix the issue"
+            }
+        ],
+        "passes_criterion": true/false,
+        "summary": "Brief summary of overall images of text compliance"
+    }
+    """
+    
+    # Set up the API request
+    headers = {
+        "x-api-key": api_key,
+        "content-type": "application/json",
+        "anthropic-version": "2023-06-01"
+    }
+    
+    # Create the message content with both text and image
+    # Using Claude 3.7 Sonnet
+    payload = {
+        "model": "claude-3-7-sonnet-20250219",
+        "max_tokens": 1000,
+        "messages": [
+            {
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": prompt},
+                    {
+                        "type": "image", 
+                        "source": {
+                            "type": "base64", 
+                            "media_type": "image/png",
+                            "data": screenshot.split("base64,")[1] if "base64," in screenshot else screenshot
+                        }
+                    }
+                ]
+            }
+        ],
+        "temperature": 0.0
+    }
+    
+    # Make the API call
+    try:
+        response = requests.post(
+            "https://api.anthropic.com/v1/messages",
+            headers=headers,
+            json=payload
+        )
+        
+        # Check response status
+        if response.status_code == 200:
+            result = response.json()
+            # Extract the content from Claude's response
+            content = result.get("content", [{}])[0].get("text", "{}")
+            
+            try:
+                # Parse the JSON response
+                analysis = json.loads(content)
+                
+                # Convert Claude's findings to our standard format
+                text_image_issues = analysis.get("text_image_issues", [])
+                for issue in text_image_issues:
+                    # For 1.4.9, we ONLY allow decorative or essential text
+                    # So we report all issues that aren't marked as decorative or essential
+                    if not issue.get("is_decorative_or_essential", False):
+                        issues.append({
+                            'criterion': '1.4.9',
+                            'criterion_name': 'Images of Text (No Exception)',
+                            'level': 'AAA',
+                            'element_info': f"Location: {issue.get('location', 'Unknown')}, Text: {issue.get('text_content', 'Unknown')}",
+                            'issue': "Text embedded in image that is neither purely decorative nor essential",
+                            'recommendation': issue.get('recommendation', 'Replace all non-essential images of text with actual text styled with CSS')
+                        })
+                
+                # If no issues but analysis was performed, add a passing result (aka list is passed as empty)
+                if not issues and analysis.get("passes_criterion", False):
+                    issues.clear()
+            except json.JSONDecodeError:
+                issues.append({
+                    'criterion': '1.4.9',
+                    'criterion_name': 'Images of Text (No Exception)',
+                    'level': 'AAA',
+                    'element_info': 'API Response',
+                    'issue': 'Failed to parse Claude API response',
+                    'recommendation': 'Check API response format and try again'
+                })
+        else:
+            issues.append({
+                'criterion': '1.4.9',
+                'criterion_name': 'Images of Text (No Exception)',
+                'level': 'AAA',
+                'element_info': f'API Status: {response.status_code}',
+                'issue': f'Claude API request failed: {response.text}',
+                'recommendation': 'Check API key and request format'
+            })
+    except Exception as e:
+        issues.append({
+            'criterion': '1.4.9',
+            'criterion_name': 'Images of Text (No Exception)',
+            'level': 'AAA',
+            'element_info': 'API Request',
+            'issue': f'Error calling Claude API: {str(e)}',
+            'recommendation': 'Check network connection and API configuration'
+        })
+    
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Images of Text (No Exception) Issues Found")
+        print("=============================\n")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+
+    return issues
 
 @keyword("Check1_4_10_Reflow")
 def check_reflow(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
@@ -1185,45 +1474,261 @@ def check_reflow(source=None, html_content: str = "", url: str = "") -> List[Dic
         url = extraction_result['url'] if not url else url
     
     checker = DistinguishableChecker(html_content, url)
-    return checker.check_reflow()
+    issues = checker.check_reflow()
+
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Reflow Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+
+    return issues
 
 @keyword("Check1_4_11_NonTextContrast")
-def check_non_text_contrast(source=None, html_content: str = "", url: str = "", api_key: str = "", screenshot: str = None) -> List[Dict[str, Any]]:
+def check_non_text_contrast(source=None, api_key: str = "") -> List[Dict[str, Any]]:
     """
-    #API-KEY REQUIRED FOR FULL FUNCTIONALITY#
-
     Check SC 1.4.11 Non-text Contrast (Level AA)
     The visual presentation of UI components and graphical objects has a contrast ratio of at least 3:1
     against adjacent color(s).
     
     Args:
-        source: Source to extract HTML from (URL, file path, or browser instance)
-        html_content: HTML content to analyze (used if source is not provided)
-        url: URL of the web page (for reference, used if source is not provided)
+        source: URL or browser instance to analyze
         api_key: API key for Claude vision analysis
-        screenshot: Base64-encoded screenshot of the page (optional)
         
     Returns:
         List of issues found
     """
-    # Extract HTML if source is provided or if no HTML content is provided
-    if source or not html_content:
-        # If source is not specified but HTML content is empty, get current page
-        if not source and not html_content:
-            extraction_result = get_current_page_html()
-        else:
-            extraction_result = extract_and_parse(source)
-        
-        # Check if extraction was successful
-        if extraction_result['status'] == 'error':
-            return [{'error': extraction_result['message']}]
-        
-        # Use the extracted content
-        html_content = extraction_result['html']
-        url = extraction_result['url'] if not url else url
+    issues = []
     
-    checker = DistinguishableChecker(html_content, url, api_key)
-    return checker.check_non_text_contrast(screenshot)
+    # Check if we have necessary inputs
+    if not api_key:
+        return [{'criterion': '1.4.11',
+                'criterion_name': 'Non-text Contrast',
+                'level': 'AA',
+                'element_info': 'Missing API key',
+                'issue': 'Claude API key is required for non-text contrast analysis',
+                'recommendation': 'Provide a valid Claude API key to enable visual analysis'}]
+    
+    # Try to capture screenshot
+    screenshot = None
+    
+    # Check if we're in a Robot Framework context
+    try:
+        from robot.libraries.BuiltIn import BuiltIn
+        robot_context = True
+    except ImportError:
+        robot_context = False
+    
+    if robot_context:
+        try:
+            # Get the current library instance
+            builtin = BuiltIn()
+            
+            # Try Browser library first
+            try:
+                browser_lib = builtin.get_library_instance('Browser')
+                if browser_lib:
+                    # Get screenshot path
+                    screenshot_path = browser_lib.take_screenshot()
+                    with open(screenshot_path, "rb") as img_file:
+                        screenshot = base64.b64encode(img_file.read()).decode('utf-8')
+            except Exception as browser_error:
+                logger.debug(f"Could not take screenshot using Browser library: {str(browser_error)}")
+                
+            # If Browser library failed, try SeleniumLibrary
+            if not screenshot:
+                try:
+                    sel_lib = builtin.get_library_instance('SeleniumLibrary')
+                    if sel_lib:
+                        screenshot_path = sel_lib.capture_page_screenshot('temp_screenshot.png')
+                        with open(screenshot_path, "rb") as img_file:
+                            screenshot = base64.b64encode(img_file.read()).decode('utf-8')
+                except Exception as sel_error:
+                    logger.debug(f"Could not take screenshot using SeleniumLibrary: {str(sel_error)}")
+        except Exception as e:
+            logger.warning(f"Error capturing screenshot in Robot Framework context: {str(e)}")
+    
+    # If we're not in Robot Framework or the above methods failed
+    if not screenshot:
+        # If source is a URL, use requests to get it
+        if isinstance(source, str) and (source.startswith('http://') or source.startswith('https://')):
+            try:
+                import selenium.webdriver as webdriver
+                from selenium.webdriver.chrome.options import Options
+                from selenium.webdriver.chrome.service import Service
+                
+                options = Options()
+                options.add_argument('--headless')
+                options.add_argument('--window-size=1920,1080')
+                
+                driver = webdriver.Chrome(options=options)
+                driver.get(source)
+                screenshot = driver.get_screenshot_as_base64()
+                driver.quit()
+            except Exception as e:
+                logger.warning(f"Error capturing screenshot with Selenium: {str(e)}")
+                
+        # Try to handle if source is a WebDriver instance
+        elif hasattr(source, 'get_screenshot_as_base64'):
+            try:
+                screenshot = source.get_screenshot_as_base64()
+            except Exception as e:
+                logger.warning(f"Error capturing screenshot from WebDriver: {str(e)}")
+    
+    # If we still don't have a screenshot, return an error
+    if not screenshot:
+        return [{'criterion': '1.4.11',
+                'criterion_name': 'Non-text Contrast',
+                'level': 'AA',
+                'element_info': 'Screenshot capture failed',
+                'issue': 'Unable to capture screenshot for analysis',
+                'recommendation': 'Provide a URL, active browser instance, or ensure a browser is open in Robot Framework'}]
+    
+    # Prepare the Claude API prompt specifically for WCAG 1.4.11
+    prompt = """
+    Analyze this screenshot for WCAG 1.4.11 Non-text Contrast compliance.
+    
+    For WCAG 1.4.11, the visual presentation of the following components must have a contrast ratio of at least 3:1 against adjacent colors:
+    
+    1. User Interface Components:
+       - Visual information required to identify UI components and states (except for inactive components)
+       - This includes form controls, buttons, focus indicators, and component boundaries
+    
+    2. Graphical Objects:
+       - Parts of graphics required to understand the content
+       - This includes charts, graphs, icons, and other visual elements that convey information
+    
+    Please identify any UI components or graphical objects that fail to meet this contrast requirement. For each issue:
+    1. Describe where in the image the component or graphic appears
+    2. Describe what type of UI element or graphic it is (button, icon, chart element, etc.)
+    3. Estimate the actual contrast ratio if possible
+    4. Provide a specific recommendation to fix the issue
+    
+    Return ONLY a valid JSON object with the following structure, with no additional text, no code block formatting, and no explanation:
+    {
+        "non_text_contrast_issues": [
+            {
+                "location": "Description of where in the image",
+                "element_type": "Type of element (button, icon, chart, etc.)",
+                "estimated_ratio": "2:1", 
+                "severity": "low/medium/high",
+                "recommendation": "Specific recommendation to fix the issue"
+            }
+        ],
+        "passes_criterion": true/false,
+        "summary": "Brief summary of overall non-text contrast compliance"
+    }
+    
+    If you cannot perform the analysis properly for any reason, return a JSON with an "error" field explaining why.
+    """
+    
+    # Set up the API request
+    headers = {
+        "x-api-key": api_key,
+        "content-type": "application/json",
+        "anthropic-version": "2023-06-01"
+    }
+    
+    # Create the message content with both text and image
+    payload = {
+        "model": "claude-3-7-sonnet-20250219",
+        "max_tokens": 1000,
+        "messages": [
+            {
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": prompt},
+                    {
+                        "type": "image", 
+                        "source": {
+                            "type": "base64", 
+                            "media_type": "image/png",
+                            "data": screenshot.split("base64,")[1] if "base64," in screenshot else screenshot
+                        }
+                    }
+                ]
+            }
+        ],
+        "temperature": 0.0
+    }
+    
+    # Make the API call
+    try:
+        response = requests.post(
+            "https://api.anthropic.com/v1/messages",
+            headers=headers,
+            json=payload
+        )
+        
+        # Check response status
+        if response.status_code == 200:
+            result = response.json()
+            # Extract the content from Claude's response
+            content = result.get("content", [{}])[0].get("text", "{}")
+            
+            try:
+                # Parse the JSON response
+                analysis = json.loads(content)
+                
+                # Convert Claude's findings to our standard format
+                non_text_contrast_issues = analysis.get("non_text_contrast_issues", [])
+                for issue in non_text_contrast_issues:
+                    issues.append({
+                        'criterion': '1.4.11',
+                        'criterion_name': 'Non-text Contrast',
+                        'level': 'AA',
+                        'element_info': f"Location: {issue.get('location', 'Unknown')}, Element: {issue.get('element_type', 'Unknown')}",
+                        'issue': f"UI component or graphical object with estimated contrast ratio of {issue.get('estimated_ratio', 'unknown')} (below required 3:1)",
+                        'recommendation': issue.get('recommendation', 'Increase contrast to at least 3:1 against adjacent colors')
+                    })
+                
+                # If no issues but analysis was performed, add a passing result (aka empty list is passed)
+                if not issues and analysis.get("passes_criterion", False):
+                    issues.clear()
+            except json.JSONDecodeError:
+                issues.append({
+                    'criterion': '1.4.11',
+                    'criterion_name': 'Non-text Contrast',
+                    'level': 'AA',
+                    'element_info': 'API Response',
+                    'issue': 'Failed to parse Claude API response',
+                    'recommendation': 'Check API response format and try again'
+                })
+        else:
+            issues.append({
+                'criterion': '1.4.11',
+                'criterion_name': 'Non-text Contrast',
+                'level': 'AA',
+                'element_info': f'API Status: {response.status_code}',
+                'issue': f'Claude API request failed: {response.text}',
+                'recommendation': 'Check API key and request format'
+            })
+    except Exception as e:
+        issues.append({
+            'criterion': '1.4.11',
+            'criterion_name': 'Non-text Contrast',
+            'level': 'AA',
+            'element_info': 'API Request',
+            'issue': f'Error calling Claude API: {str(e)}',
+            'recommendation': 'Check network connection and API configuration'
+        })
+    
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Non Text Contrast Issues Found")
+        print("=============================\n")
+        print(f"Total issues found: {len(issues)}\n")
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+
+    return issues
 
 @keyword("Check1_4_12_TextSpacing")
 def check_text_spacing(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
@@ -1299,7 +1804,20 @@ def check_content_on_hover_or_focus(source=None, html_content: str = "", url: st
         url = extraction_result['url'] if not url else url
     
     checker = DistinguishableChecker(html_content, url)
-    return checker.check_content_on_hover_or_focus()
+    issues = checker.check_content_on_hover_or_focus()
+
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Reflow Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+
+    return issues
 
 @keyword("VerifyGuideline1_4_ComplianceA")
 def check_distinguishable_level_a(source=None, html_content: str = "", url: str = "", api_key: str = "", screenshot: str = None) -> Dict[str, Union[bool, str]]:
