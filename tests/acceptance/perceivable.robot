@@ -5,8 +5,6 @@ Library    Browser
 Library    RoboWCAG.perceivable.text_alternatives
 Library    RoboWCAG.perceivable.adaptable
 Library    RoboWCAG.perceivable.distinguishable
-Library    OperatingSystem
-Library    base64
 
 
 *** Variables ***
@@ -35,7 +33,7 @@ Verify Distinguishable Compliance
 
 #Test single keyword
 Test Singular Keyword
-    Run Keyword And Continue On Failure    Test Use Of Color
+    Run Keyword And Continue On Failure    Test Images Of Text
 
 #Image recognition image testing
 Test Image keywords
@@ -113,11 +111,8 @@ Test Adaptable Level AAA Compliance
 ##    Distinguishable    ##
 ##                       ##
 
-Test Use Of Color
-    New Page     url=${URL}  
-    ${Screenshot}=    Take Screenshot  
-    ${issues}=    Check1_4_1_UseOfColor    api_key=${CLAUDE_API_KEY}    screenshot=${Screenshot}
-    Take Screenshot
+Test Use Of Color 
+    ${issues}=    Check1_4_1_UseOfColor    source=${URL}    api_key=${CLAUDE_API_KEY}
     Log    ${issues}
     Should Be Empty    ${issues}    Use of color issues found
 
