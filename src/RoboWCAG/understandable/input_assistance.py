@@ -97,7 +97,21 @@ def check_error_identification(source=None, html_content: str = "", url: str = "
         url = extraction_result['url'] if not url else url
     
     checker = InputAssistanceChecker(html_content, url, api_key)
-    return checker.check_error_identification()
+    issues = checker.check_error_identification()
+
+     # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Error Identification Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+
+    return issues
 
 @keyword("Check3_3_2_LabelsOrInstructions")
 def check_labels_or_instructions(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
@@ -130,7 +144,21 @@ def check_labels_or_instructions(source=None, html_content: str = "", url: str =
         url = extraction_result['url'] if not url else url
     
     checker = InputAssistanceChecker(html_content, url)
-    return checker.check_labels_or_instructions()
+    issues = checker.check_labels_or_instructions()
+
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Labels or Instructions Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+
+    return issues
 
 @keyword("Check3_3_3_ErrorSuggestion")
 def check_error_suggestion(source=None, html_content: str = "", url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
@@ -168,7 +196,21 @@ def check_error_suggestion(source=None, html_content: str = "", url: str = "", a
         url = extraction_result['url'] if not url else url
     
     checker = InputAssistanceChecker(html_content, url, api_key)
-    return checker.check_error_suggestion()
+    issues = checker.check_error_suggestion()
+
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Error Suggestion Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+
+    return issues
 
 @keyword("Check3_3_4_ErrorPreventionLegal")
 def check_error_prevention_legal(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
@@ -205,7 +247,21 @@ def check_error_prevention_legal(source=None, html_content: str = "", url: str =
         url = extraction_result['url'] if not url else url
     
     checker = InputAssistanceChecker(html_content, url)
-    return checker.check_error_prevention_legal()
+    issues = checker.check_error_prevention_legal()
+
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Error Prevention (Legal) Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+
+    return issues
 
 @keyword("Check3_3_5_Help")
 def check_help(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
@@ -238,7 +294,21 @@ def check_help(source=None, html_content: str = "", url: str = "") -> List[Dict[
         url = extraction_result['url'] if not url else url
     
     checker = InputAssistanceChecker(html_content, url)
-    return checker.check_help()
+    issues = checker.check_help()
+
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Help Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+
+    return issues
 
 @keyword("Check3_3_6_ErrorPreventionAll")
 def check_error_prevention_all(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
@@ -274,7 +344,21 @@ def check_error_prevention_all(source=None, html_content: str = "", url: str = "
         url = extraction_result['url'] if not url else url
     
     checker = InputAssistanceChecker(html_content, url)
-    return checker.check_error_prevention_all()
+    issues = checker.check_error_prevention_all()
+
+     # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Error Prevention (All) Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+
+    return issues
 
 @keyword("VerifyGuideline3_3_ComplianceA")
 def check_input_assistance_level_a(source=None, html_content: str = "", url: str = "", api_key: str = "") -> Dict[str, Union[bool, str]]:
@@ -582,7 +666,7 @@ class InputAssistanceChecker:
             
             # Set up the request payload
             payload = {
-                "model": "claude-3-opus-20240229",
+                "model": "claude-3-7-sonnet-20250219",
                 "max_tokens": 1000,
                 "messages": [
                     {
@@ -1648,7 +1732,7 @@ class InputAssistanceChecker:
         3. Does it avoid technical jargon?
         4. Does it point to a specific field or input that needs correction?
         
-        Your response must be a JSON object with the following structure:
+        Return ONLY a valid JSON object with the following structure, with no additional text, no code block formatting, and no explanation:
         {{
             "is_descriptive": true/false,
             "reason": "Brief explanation of why the error message is or isn't descriptive",
@@ -1704,7 +1788,7 @@ class InputAssistanceChecker:
         3. Does it suggest specific actions the user can take?
         4. Is the suggestion clear and actionable?
         
-        Your response must be a JSON object with the following structure:
+        Return ONLY a valid JSON object with the following structure, with no additional text, no code block formatting, and no explanation:
         {{
             "has_suggestion": true/false,
             "reason": "Brief explanation of why the error message does or doesn't provide sufficient suggestions",

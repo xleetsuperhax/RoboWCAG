@@ -8,7 +8,7 @@ Library    RoboWCAG.understandable.input_assistance
 *** Variables ***
 #Change this URL to the website you want to test, 
 #leaving this empty / removing this variable will test the current page in focus
-${URL}=    https://broken-workshop.dequelabs.com/
+${URL}=    https://fake-university.com/
 # Set this to your API key if available
 ${CLAUDE_API_KEY}=    ${EMPTY}
 

@@ -90,7 +90,21 @@ def check_language_of_page(source=None, html_content: str = "", url: str = "", a
         url = extraction_result['url'] if not url else url
     
     checker = ReadableChecker(html_content, url, api_key)
-    return checker.check_language_of_page()
+    issues = checker.check_language_of_page()
+
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Language of Page Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+    
+    return issues
 
 @keyword("Check3_1_2_LanguageOfParts")
 def check_language_of_parts(source=None, html_content: str = "", url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
@@ -124,7 +138,21 @@ def check_language_of_parts(source=None, html_content: str = "", url: str = "", 
         url = extraction_result['url'] if not url else url
     
     checker = ReadableChecker(html_content, url, api_key)
-    return checker.check_language_of_parts()
+    issues = checker.check_language_of_parts()
+
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Language of Parts Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+
+    return issues
 
 @keyword("Check3_1_3_UnusualWords")
 def check_unusual_words(source=None, html_content: str = "", url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
@@ -161,7 +189,21 @@ def check_unusual_words(source=None, html_content: str = "", url: str = "", api_
         url = extraction_result['url'] if not url else url
     
     checker = ReadableChecker(html_content, url, api_key)
-    return checker.check_unusual_words()
+    issues = checker.check_unusual_words()
+
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Unusual Words Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+
+    return issues
 
 @keyword("Check3_1_4_Abbreviations")
 def check_abbreviations(source=None, html_content: str = "", url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
@@ -197,7 +239,21 @@ def check_abbreviations(source=None, html_content: str = "", url: str = "", api_
         url = extraction_result['url'] if not url else url
     
     checker = ReadableChecker(html_content, url, api_key)
-    return checker.check_abbreviations()
+    issues = checker.check_abbreviations()
+
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Abbreviations Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+
+    return issues
 
 @keyword("Check3_1_5_ReadingLevel")
 def check_reading_level(source=None, html_content: str = "", url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
@@ -234,7 +290,21 @@ def check_reading_level(source=None, html_content: str = "", url: str = "", api_
         url = extraction_result['url'] if not url else url
     
     checker = ReadableChecker(html_content, url, api_key)
-    return checker.check_reading_level()
+    issues = checker.check_reading_level()
+
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Reading Level Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+
+    return issues
 
 @keyword("Check3_1_6_Pronunciation")
 def check_pronunciation(source=None, html_content: str = "", url: str = "", api_key: str = "") -> List[Dict[str, Any]]:
@@ -271,7 +341,21 @@ def check_pronunciation(source=None, html_content: str = "", url: str = "", api_
         url = extraction_result['url'] if not url else url
     
     checker = ReadableChecker(html_content, url, api_key)
-    return checker.check_pronunciation()
+    issues = checker.check_pronunciation()
+
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Pronounciation Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+
+    return issues
 
 @keyword("VerifyGuideline3_1_ComplianceA")
 def check_readable_accessibility_level_a(source=None, html_content: str = "", url: str = "", api_key: str = "") -> Dict[str, Union[bool, str]]:
@@ -727,7 +811,7 @@ class ReadableChecker:
                     'issue': f'Potentially invalid language code format: "{lang_code}"',
                     'recommendation': 'Use a valid BCP 47 language tag (e.g., "en", "en-US", "fr")'
                 })
-        
+                
         return issues
         
     def check_language_of_parts(self) -> List[Dict[str, Any]]:
@@ -929,7 +1013,7 @@ class ReadableChecker:
         1. The content contains unusual words, technical jargon, idioms, or phrases used in a restricted way
         2. There is a proper mechanism for explaining these terms
         
-        Your response must be a JSON object with the following structure:
+        Return ONLY a valid JSON object with the following structure, with no additional text, no code block formatting, and no explanation:
         {{
             "contains_unusual_words": true/false,
             "unusual_terms_found": ["term1", "term2", ...],
@@ -941,10 +1025,8 @@ class ReadableChecker:
             "recommendations": ["recommendation1", "recommendation2", ...]
         }}
         """
-        
         # Call Claude API
         result = self.call_claude_api(prompt, "3.1.3")
-        
         # Check for API error
         if "error" in result:
             issues.append({
@@ -1074,7 +1156,7 @@ class ReadableChecker:
         1. The content contains abbreviations or acronyms
         2. There is a proper mechanism for explaining these abbreviations
         
-        Your response must be a JSON object with the following structure:
+        Return ONLY a valid JSON object with the following structure, with no additional text, no code block formatting, and no explanation:
         {{
             "contains_abbreviations": true/false,
             "abbreviations_found": ["abbr1", "abbr2", ...],
@@ -1227,7 +1309,7 @@ class ReadableChecker:
         - Sentence complexity assessment
         - Vocabulary difficulty assessment
         
-        Your response must be a JSON object with the following structure:
+        Return ONLY a valid JSON object with the following structure, with no additional text, no code block formatting, and no explanation:
         {{
             "exceeds_lower_secondary_level": true/false,
             "estimated_grade_level": number,
@@ -1381,7 +1463,7 @@ class ReadableChecker:
         1. The content contains words where meaning is ambiguous without knowing the pronunciation
         2. If it does, whether a mechanism is available for identifying the pronunciation
         
-        Your response must be a JSON object with the following structure:
+        Return ONLY a valid JSON object with the following structure, with no additional text, no code block formatting, and no explanation:
         {{
             "contains_ambiguous_words": true/false,
             "ambiguous_words_found": ["word1", "word2", ...],

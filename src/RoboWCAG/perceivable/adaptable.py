@@ -79,7 +79,21 @@ def check_info_and_relationships(source=None, html_content: str = "", url: str =
         url = extraction_result['url'] if not url else url
     
     checker = AdaptableChecker(html_content, url)
-    return checker.check_info_and_relationships()
+    issues = checker.check_info_and_relationships()
+
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Info And Relationships Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+
+    return issues
 
 @keyword("Check1_3_2_MeaningfulSequence")
 def check_meaningful_sequence(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
@@ -113,7 +127,21 @@ def check_meaningful_sequence(source=None, html_content: str = "", url: str = ""
         url = extraction_result['url'] if not url else url
     
     checker = AdaptableChecker(html_content, url)
-    return checker.check_meaningful_sequence()
+    issues = checker.check_meaningful_sequence()
+
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Meaningful Sequence Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+            
+    return issues
 
 @keyword("Check1_3_3_SensoryCharacteristics")
 def check_sensory_characteristics(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
@@ -147,7 +175,21 @@ def check_sensory_characteristics(source=None, html_content: str = "", url: str 
         url = extraction_result['url'] if not url else url
     
     checker = AdaptableChecker(html_content, url)
-    return checker.check_sensory_characteristics()
+    issues = checker.check_sensory_characteristics()
+
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Sensory Characteristics Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+            
+    return issues
 
 @keyword("Check1_3_4_Orientation")
 def check_orientation(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
@@ -181,7 +223,21 @@ def check_orientation(source=None, html_content: str = "", url: str = "") -> Lis
         url = extraction_result['url'] if not url else url
     
     checker = AdaptableChecker(html_content, url)
-    return checker.check_orientation()
+    issues = checker.check_orientation()
+
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Orientation Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+
+    return issues
 
 @keyword("Check1_3_5_InputPurpose")
 def check_identify_input_purpose(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
@@ -215,7 +271,21 @@ def check_identify_input_purpose(source=None, html_content: str = "", url: str =
         url = extraction_result['url'] if not url else url
     
     checker = AdaptableChecker(html_content, url)
-    return checker.check_identify_input_purpose()
+    issues = checker.check_identify_input_purpose()
+
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Input Purpose Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+
+    return issues
 
 @keyword("Check1_3_6_IdentifyPurpose")
 def check_identify_purpose(source=None, html_content: str = "", url: str = "") -> List[Dict[str, Any]]:
@@ -249,7 +319,21 @@ def check_identify_purpose(source=None, html_content: str = "", url: str = "") -
         url = extraction_result['url'] if not url else url
     
     checker = AdaptableChecker(html_content, url)
-    return checker.check_identify_purpose()
+    issues = checker.check_identify_purpose()
+
+    # Print formatted results if there are any issues
+    if issues:
+        print("\nWCAG 2.1 Identify Purpose Issues Found")
+        print("=============================\n")
+        print(f"URL: {url}")
+        print(f"Total issues found: {len(issues)}\n")
+        
+        for idx, issue in enumerate(issues, 1):
+            print(f"{idx}. Issue: {issue['issue']}")
+            print(f"   Element: {issue['element_info']}")
+            print(f"   Recommendation: {issue['recommendation']}\n")
+
+    return issues
 
 @keyword("VerifyGuideline1_3_ComplianceA")
 
