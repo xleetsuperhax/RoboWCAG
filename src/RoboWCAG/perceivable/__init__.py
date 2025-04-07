@@ -13,17 +13,72 @@ Guidelines:
 
 # Import all guideline modules for easy access
 try:
-    from . import text_alternatives
-    from . import time_based_media
-    from . import adaptable
-    from . import distinguishable
+    from .text_alternatives import (
+        check_non_text_content,
+        check_text_alternatives_level_a,
+        check_text_alternatives_level_aa,
+        check_text_alternatives_level_aaa
+    )
+    from .time_based_media import time_based_media
+    from .adaptable import (
+        check_info_and_relationships,
+        check_meaningful_sequence,
+        check_sensory_characteristics,
+        check_orientation,
+        check_identify_input_purpose,
+        check_identify_purpose,
+        check_adaptable_accessibility_level_a,
+        check_adaptable_accessibility_level_aa,
+        check_adaptable_accessibility_level_aaa
+    )
+    from .distinguishable import (
+        check_use_of_color,
+        check_audio_control,
+        check_contrast_minimum,
+        check_resize_text,
+        check_images_of_text,
+        check_contrast_enhanced,
+        check_visual_presentation,
+        check_images_of_text_no_exception,
+        check_reflow,
+        check_non_text_contrast,
+        check_text_spacing,
+        check_content_on_hover_or_focus,
+        check_distinguishable_level_a,
+        check_distinguishable_level_aa,
+        check_distinguishable_level_aaa
+    )
 
     # Define available modules for documentation
     __all__ = [
-        'text_alternatives',
-        'time_based_media',
-        'adaptable',
-        'distinguishable'
+        'check_non_text_content',
+        'check_text_alternatives_level_a',
+        'check_text_alternatives_level_aa',
+        'check_text_alternatives_level_aaa',
+        'check_info_and_relationships',
+        'check_meaningful_sequence',
+        'check_sensory_characteristics',
+        'check_orientation',
+        'check_identify_input_purpose',
+        'check_identify_purpose',
+        'check_adaptable_accessibility_level_a',
+        'check_adaptable_accessibility_level_aa',
+        'check_adaptable_accessibility_level_aaa',
+        'check_use_of_color',
+        'check_audio_control',
+        'check_contrast_minimum',
+        'check_resize_text',
+        'check_images_of_text',
+        'check_contrast_enhanced',
+        'check_visual_presentation',
+        'check_images_of_text_no_exception',
+        'check_reflow',
+        'check_non_text_contrast',
+        'check_text_spacing',
+        'check_content_on_hover_or_focus',
+        'check_distinguishable_level_a',
+        'check_distinguishable_level_aa',
+        'check_distinguishable_level_aaa'
     ]
 except ImportError as e:
     # Handle case where not all modules are implemented yet

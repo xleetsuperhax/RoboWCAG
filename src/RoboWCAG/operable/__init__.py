@@ -13,9 +13,11 @@ Guidelines:
 
 # Import all guideline modules for easy access
 try:
-    from .keyboard_accessible import (
+    from .keyboard_accessible import    (
     check_keyboard_operable,
     check_no_keyboard_trap,
+    check_keyboard_no_exception,
+    check_character_key_shortcuts,
     check_keyboard_accessibility_level_a,
     check_keyboard_accessibility_level_aa,
     check_keyboard_accessibility_level_aaa
@@ -24,17 +26,12 @@ try:
     __all__ = [
     'check_keyboard_operable',
     'check_no_keyboard_trap',
+    'check_keyboard_no_exception',
+    'check_character_key_shortcuts',
     'check_keyboard_accessibility_level_a',
     'check_keyboard_accessibility_level_aa',
     'check_keyboard_accessibility_level_aaa'
 ]
-    
-    # Check if newer WCAG 2.1 specific guideline is available
-    try:
-        from . import input_modalities
-        __all__.append('input_modalities')
-    except ImportError:
-        pass
         
 except ImportError as e:
     # Handle case where not all modules are implemented yet

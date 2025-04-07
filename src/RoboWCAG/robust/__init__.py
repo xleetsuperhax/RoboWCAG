@@ -10,10 +10,22 @@ Guidelines:
 
 # Import the guideline module
 try:
-    from . import compatible
+    from .compatible import (
+        check_parsing,
+        check_name_role_value,
+        check_status_messages,
+        check_compatibility_level_a,
+        check_compatibility_level_aa
+    )
     
     # Define available modules for documentation
-    __all__ = ['compatible']
+    __all__ = [
+        'check_parsing',
+        'check_name_role_value',
+        'check_status_messages',
+        'check_compatibility_level_a',
+        'check_compatibility_level_aa'
+        ]
 except ImportError as e:
     # Handle case where the module is not implemented yet
     import warnings
