@@ -17,7 +17,7 @@ if os.path.exists(readme_path):
         long_description = f.read()
 
 setup(
-    name='robowcag',  # Lower case is preferred for package names
+    name='robotframework-robowcag',  # Lower case is preferred for package names
     version=__version__,
     description='A library for testing web content against WCAG 2.1 accessibility guidelines',
     long_description=long_description,

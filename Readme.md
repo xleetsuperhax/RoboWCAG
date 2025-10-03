@@ -26,22 +26,6 @@ pip install -e .
 
 ## Quick Start
 
-### Python API
-
-```python
-from WCAGLibrary.operable import keyboard_accessible
-
-# Analyze a web page
-html_content = """<html><body><div onclick="doSomething()">Click me</div></body></html>"""
-results = keyboard_accessible.analyze_keyboard_accessibility(html_content)
-
-# Generate a report
-report = keyboard_accessible.generate_accessibility_report(html_content, include_html=True)
-print(report)
-```
-
-### Robot Framework
-
 ```robotframework
 *** Settings ***
 Library    RoboWCAG.operable.keyboard_accessible
@@ -51,7 +35,7 @@ Library    RoboWCAG.operable.navigable
 Test Keyboard Accessibility Level A
     ${html}=    Get Page HTML    https://example.com
     ${compliance}=    Check Keyboard Accessibility Level A    ${html}
-    Should Be True    ${compliance}[overall_pass]
+    Should Be True    ${compliance}
 ```
 
 ## Structure
