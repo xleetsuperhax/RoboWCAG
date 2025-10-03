@@ -5,4 +5,4 @@ playwright-log.txt
 playwright-log*
 *.pyc
 *__pycache__
-src/RoboWCAG.egg-info/
+*.egg-info

@@ -31,75 +31,7 @@ Verify Distinguishable Compliance
     Run Keyword And Continue On Failure    Test Distinguishable Level AA Compliance
     Run Keyword And Continue On Failure    Test Distinguishable Level AAA Compliance
 
-*** Keywords ***
-##                           ##
-##    Text Alternatives      ##
-##                           ##
-
-Test Non Text Content
-    ${issues}=    Check1_1_1_NonTextContent    source=${URL}
-    Log    ${issues}
-    Should Be Empty    ${issues}    Non-text content issues found
-
-Test Text Alternatives Level A Compliance
-    ${compliance}=    VerifyGuideline1_1_ComplianceA    source=${URL}
-    Log    ${compliance}
-    Should Be True    ${compliance}[overall_pass]
-
-##                 ##
-##    Adaptable    ##
-##                 ##
-
-Test Info And Relationships
-    ${issues}=    Check1_3_1_InfoAndRelationships    source=${URL}
-    Log    ${issues}
-    Should Be Empty    ${issues}    Info and relationships issues found
-
-Test Meaningful Sequence
-    ${issues}=    Check1_3_2_MeaningfulSequence    source=${URL}
-    Log    ${issues}
-    Should Be Empty    ${issues}    Meaningful sequence issues found
-
-Test Sensory Characteristics
-    ${issues}=    Check1_3_3_SensoryCharacteristics    source=${URL}
-    Log    ${issues}
-    Should Be Empty    ${issues}    Sensory characteristics issues found
-
-Test Orientation
-    ${issues}=    Check1_3_4_Orientation    source=${URL}
-    Log    ${issues}
-    Should Be Empty    ${issues}    Orientation issues found
-
-Test Input Purpose
-    ${issues}=    Check1_3_5_InputPurpose    source=${URL}
-    Log    ${issues}
-    Should Be Empty    ${issues}    Input purpose issues found
-
-Test Identify Purpose
-    ${issues}=    Check1_3_6_IdentifyPurpose    source=${URL}
-    Log    ${issues}
-    Should Be Empty    ${issues}    Identify purpose issues found
-
-Test Adaptable Level A Compliance
-    ${compliance}=    VerifyGuideline1_3_ComplianceA    source=${URL}
-    Log    ${compliance}
-    Should Be True    ${compliance}[overall_pass]
-
-Test Adaptable Level AA Compliance
-    ${compliance}=    VerifyGuideline1_3_ComplianceAA    source=${URL}
-    Log    ${compliance}
-    Should Be True    ${compliance}[overall_pass]
-
-Test Adaptable Level AAA Compliance
-    ${compliance}=    VerifyGuideline1_3_ComplianceAAA    source=${URL}
-    Log    ${compliance}
-    Should Be True    ${compliance}[overall_pass]
-
-##                       ##
-##    Distinguishable    ##
-##                       ##
-
-Test Use Of Color 
+Test Use Of Color
     ${issues}=    Check1_4_1_UseOfColor    source=${URL}    api_key=${CLAUDE_API_KEY}
     Log    ${issues}
     Should Be Empty    ${issues}    Use of color issues found
@@ -158,6 +90,77 @@ Test Content On Hover Or Focus
     ${issues}=    Check1_4_13_ContentOnHoverOrFocus    source=${URL}
     Log    ${issues}
     Should Be Empty    ${issues}    Content on hover or focus issues found
+
+
+Test Info And Relationships
+    ${issues}=    Check1_3_1_InfoAndRelationships    source=${URL}
+    Log    ${issues}
+    Should Be Empty    ${issues}    Info and relationships issues found
+
+Test Meaningful Sequence
+    ${issues}=    Check1_3_2_MeaningfulSequence    source=${URL}
+    Log    ${issues}
+    Should Be Empty    ${issues}    Meaningful sequence issues found
+
+Test Sensory Characteristics
+    ${issues}=    Check1_3_3_SensoryCharacteristics    source=${URL}
+    Log    ${issues}
+    Should Be Empty    ${issues}    Sensory characteristics issues found
+
+Test Orientation
+    ${issues}=    Check1_3_4_Orientation    source=${URL}
+    Log    ${issues}
+    Should Be Empty    ${issues}    Orientation issues found
+
+Test Input Purpose
+    ${issues}=    Check1_3_5_InputPurpose    source=${URL}
+    Log    ${issues}
+    Should Be Empty    ${issues}    Input purpose issues found
+
+Test Identify Purpose
+    ${issues}=    Check1_3_6_IdentifyPurpose    source=${URL}
+    Log    ${issues}
+    Should Be Empty    ${issues}    Identify purpose issues found
+
+*** Keywords ***
+##                           ##
+##    Text Alternatives      ##
+##                           ##
+
+Test Non Text Content
+    ${issues}=    Check1_1_1_NonTextContent    source=${URL}
+    Log    ${issues}
+    Should Be Empty    ${issues}    Non-text content issues found
+
+Test Text Alternatives Level A Compliance
+    ${compliance}=    VerifyGuideline1_1_ComplianceA    source=${URL}
+    Log    ${compliance}
+    Should Be True    ${compliance}[overall_pass]
+
+##                 ##
+##    Adaptable    ##
+##                 ##
+
+
+Test Adaptable Level A Compliance
+    ${compliance}=    VerifyGuideline1_3_ComplianceA    source=${URL}
+    Log    ${compliance}
+    Should Be True    ${compliance}[overall_pass]
+
+Test Adaptable Level AA Compliance
+    ${compliance}=    VerifyGuideline1_3_ComplianceAA    source=${URL}
+    Log    ${compliance}
+    Should Be True    ${compliance}[overall_pass]
+
+Test Adaptable Level AAA Compliance
+    ${compliance}=    VerifyGuideline1_3_ComplianceAAA    source=${URL}
+    Log    ${compliance}
+    Should Be True    ${compliance}[overall_pass]
+
+##                       ##
+##    Distinguishable    ##
+##                       ##
+
 
 Test Distinguishable Level A Compliance
     ${compliance}=    VerifyGuideline1_4_ComplianceA    source=${URL}    api_key=${CLAUDE_API_KEY}
