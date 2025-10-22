@@ -13,10 +13,10 @@ RoboWCAG is organized according to the four main WCAG principles:
 
 ## Quick Start
 
-### Installation
+### Installation (not yet functional)
 
 ```bash
-pip install robotframework-robowcag
+pip install robotframework-robowcag 
 ```
 
 ### Basic Usage
@@ -36,27 +36,6 @@ Check Keyboard Accessibility
 
 Check Color Contrast
     Check1_4_3_ContrastMinimum    url=https://example.com
-```
-
-### Running Examples from Source
-
-If you're working with the repository source code (not the installed package), you need to ensure Python can find the RoboWCAG module:
-
-**Option 1: Use the helper script (recommended)**
-```bash
-./run_examples.sh examples/robust.robot
-./run_examples.sh examples/perceivable.robot
-```
-
-**Option 2: Set PYTHONPATH manually**
-```bash
-PYTHONPATH=src robot examples/robust.robot
-```
-
-**Option 3: Install in development mode**
-```bash
-pip install -e .
-robot examples/robust.robot
 ```
 
 ## Compliance Levels
