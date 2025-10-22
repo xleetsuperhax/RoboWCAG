@@ -1,19 +1,8 @@
-# Robot Framework output files
-output.xml
-log.html
-report.html
+*.xml
+*.html
 playwright-log.txt
-playwright-log*
-
-# Test artifacts
 *.png
-
-# Python
+playwright-log*
 *.pyc
 *__pycache__
 *.egg-info
-
-# Keep libspec files for IDE support
-!*.libspec
-!src/RoboWCAG/*.xml
-!src/RoboWCAG/*.html
