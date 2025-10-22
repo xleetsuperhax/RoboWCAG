@@ -32,14 +32,189 @@ from . import understandable
 from . import robust
 from . import utils
 
-# Define a list of all available modules for documentation purposes
+# Re-export all keyword functions from submodules for direct access
+# This allows users to simply use "Library    RoboWCAG" in Robot Framework
+
+# Import from perceivable
+from .perceivable import (
+    # Text alternatives
+    check_non_text_content,
+    check_text_alternatives_level_a,
+    check_text_alternatives_level_aa,
+    check_text_alternatives_level_aaa,
+    # Adaptable
+    check_info_and_relationships,
+    check_meaningful_sequence,
+    check_sensory_characteristics,
+    check_orientation,
+    check_identify_input_purpose,
+    check_identify_purpose,
+    check_adaptable_accessibility_level_a,
+    check_adaptable_accessibility_level_aa,
+    check_adaptable_accessibility_level_aaa,
+    # Distinguishable
+    check_use_of_color,
+    check_audio_control,
+    check_contrast_minimum,
+    check_resize_text,
+    check_images_of_text,
+    check_contrast_enhanced,
+    check_visual_presentation,
+    check_images_of_text_no_exception,
+    check_reflow,
+    check_non_text_contrast,
+    check_text_spacing,
+    check_content_on_hover_or_focus,
+    check_distinguishable_level_a,
+    check_distinguishable_level_aa,
+    check_distinguishable_level_aaa
+)
+
+# Import from operable
+from .operable import (
+    # Keyboard accessible
+    check_keyboard_operable,
+    check_no_keyboard_trap,
+    check_keyboard_no_exception,
+    check_character_key_shortcuts,
+    check_keyboard_accessibility_level_a,
+    check_keyboard_accessibility_level_aa,
+    check_keyboard_accessibility_level_aaa,
+    # Navigable
+    check_bypass_blocks,
+    check_page_titled,
+    check_link_purpose_in_context,
+    check_multiple_ways,
+    check_headings_and_labels,
+    check_focus_visible,
+    check_location,
+    check_link_purpose_link_only,
+    check_section_headings,
+    check_navigable_accessibility_level_a,
+    check_navigable_accessibility_level_aa,
+    check_navigable_accessibility_level_aaa
+)
+
+# Import from understandable
+from .understandable import (
+    # Readable
+    check_language_of_page,
+    check_language_of_parts,
+    check_unusual_words,
+    check_abbreviations,
+    check_reading_level,
+    check_pronunciation,
+    check_readable_accessibility_level_a,
+    check_readable_accessibility_level_aa,
+    check_readable_accessibility_level_aaa,
+    # Input assistance
+    check_error_identification,
+    check_labels_or_instructions,
+    check_error_suggestion,
+    check_error_prevention_legal,
+    check_help,
+    check_error_prevention_all,
+    check_input_assistance_level_a,
+    check_input_assistance_level_aa,
+    check_input_assistance_level_aaa
+)
+
+# Import from robust
+from .robust import (
+    check_parsing,
+    check_name_role_value,
+    check_status_messages,
+    check_compatibility_level_a,
+    check_compatibility_level_aa
+)
+
+# Define a list of all available modules and functions for documentation purposes
 __all__ = [
+    # Modules
     'perceivable',
     'operable',
     'understandable',
     'robust',
     'utils',
-    '__version__'
+    '__version__',
+    # Perceivable - Text alternatives
+    'check_non_text_content',
+    'check_text_alternatives_level_a',
+    'check_text_alternatives_level_aa',
+    'check_text_alternatives_level_aaa',
+    # Perceivable - Adaptable
+    'check_info_and_relationships',
+    'check_meaningful_sequence',
+    'check_sensory_characteristics',
+    'check_orientation',
+    'check_identify_input_purpose',
+    'check_identify_purpose',
+    'check_adaptable_accessibility_level_a',
+    'check_adaptable_accessibility_level_aa',
+    'check_adaptable_accessibility_level_aaa',
+    # Perceivable - Distinguishable
+    'check_use_of_color',
+    'check_audio_control',
+    'check_contrast_minimum',
+    'check_resize_text',
+    'check_images_of_text',
+    'check_contrast_enhanced',
+    'check_visual_presentation',
+    'check_images_of_text_no_exception',
+    'check_reflow',
+    'check_non_text_contrast',
+    'check_text_spacing',
+    'check_content_on_hover_or_focus',
+    'check_distinguishable_level_a',
+    'check_distinguishable_level_aa',
+    'check_distinguishable_level_aaa',
+    # Operable - Keyboard accessible
+    'check_keyboard_operable',
+    'check_no_keyboard_trap',
+    'check_keyboard_no_exception',
+    'check_character_key_shortcuts',
+    'check_keyboard_accessibility_level_a',
+    'check_keyboard_accessibility_level_aa',
+    'check_keyboard_accessibility_level_aaa',
+    # Operable - Navigable
+    'check_bypass_blocks',
+    'check_page_titled',
+    'check_link_purpose_in_context',
+    'check_multiple_ways',
+    'check_headings_and_labels',
+    'check_focus_visible',
+    'check_location',
+    'check_link_purpose_link_only',
+    'check_section_headings',
+    'check_navigable_accessibility_level_a',
+    'check_navigable_accessibility_level_aa',
+    'check_navigable_accessibility_level_aaa',
+    # Understandable - Readable
+    'check_language_of_page',
+    'check_language_of_parts',
+    'check_unusual_words',
+    'check_abbreviations',
+    'check_reading_level',
+    'check_pronunciation',
+    'check_readable_accessibility_level_a',
+    'check_readable_accessibility_level_aa',
+    'check_readable_accessibility_level_aaa',
+    # Understandable - Input assistance
+    'check_error_identification',
+    'check_labels_or_instructions',
+    'check_error_suggestion',
+    'check_error_prevention_legal',
+    'check_help',
+    'check_error_prevention_all',
+    'check_input_assistance_level_a',
+    'check_input_assistance_level_aa',
+    'check_input_assistance_level_aaa',
+    # Robust - Compatible
+    'check_parsing',
+    'check_name_role_value',
+    'check_status_messages',
+    'check_compatibility_level_a',
+    'check_compatibility_level_aa'
 ]
 
 def get_guidelines():

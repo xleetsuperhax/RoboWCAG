@@ -19,7 +19,8 @@ try:
         check_text_alternatives_level_aa,
         check_text_alternatives_level_aaa
     )
-    from .time_based_media import time_based_media
+    # Note: time_based_media is not implemented yet
+    # from .time_based_media import time_based_media
     from .adaptable import (
         check_info_and_relationships,
         check_meaningful_sequence,
