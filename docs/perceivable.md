@@ -10,7 +10,10 @@ Provide text alternatives for any non-text content so that it can be changed int
 
 All non-text content that is presented to the user has a text alternative that serves the equivalent purpose.
 
-#### Robot Framework Keyword
+
+#### Robot Framework Keywords
+
+##### Main Check Function
 
 ```robot
 Check1_1_1_NonTextContent
@@ -20,17 +23,21 @@ Check1_1_1_NonTextContent
 Check1_1_1_NonTextContent    url=https://example.com
 ```
 
-#### What It Checks
+##### Specialized Check Functions which comprise Check1_1_1NonTextContent
 
-- Images without alt text
-- Images with empty or inadequate alt text
-- Iframes without title attributes
-- Canvas elements without accessible alternatives
-- Object and embed elements without alternatives
-- SVG elements without titles or descriptions
-- Images with suspicious alt text patterns
+```robot
+# Check only images
+CheckImageAltText    url=https://example.com
 
----
+# Check multimedia (audio/video)
+CheckMultimediaAlternatives    url=https://example.com
+
+# Check iframes
+CheckIframeAlternatives    url=https://example.com
+
+# Check CAPTCHA implementations
+CheckCaptchaAlternatives    url=https://example.com
+```
 
 ## Guideline 1.3: Adaptable
 
@@ -155,13 +162,13 @@ Check1_3_6_IdentifyPurpose    url=https://example.com
 
 ```robot
 # Check all Level A criteria for Adaptable
-CheckAdaptableAccessibilityLevelA    url=https://example.com
+VerifyGuideline1_3_ComplianceA    url=https://example.com
 
 # Check all Level AA criteria for Adaptable (includes A)
-CheckAdaptableAccessibilityLevelAA    url=https://example.com
+VerifyGuideline1_3_ComplianceAA   url=https://example.com
 
 # Check all Level AAA criteria for Adaptable (includes A and AA)
-CheckAdaptableAccessibilityLevelAAA    url=https://example.com
+VerifyGuideline1_3_ComplianceAA    url=https://example.com
 ```
 
 ---
@@ -373,13 +380,13 @@ Check1_4_13_ContentOnHoverOrFocus    url=https://example.com
 
 ```robot
 # Check all Level A criteria for Distinguishable
-CheckDistinguishableLevelA    url=https://example.com
+VerifyGuideline1_4_ComplianceA    url=https://example.com    api_key=${API_KEY}
 
 # Check all Level AA criteria for Distinguishable (includes A)
-CheckDistinguishableLevelAA    url=https://example.com    api_key=${API_KEY}
+VerifyGuideline1_4_ComplianceAA    url=https://example.com    api_key=${API_KEY}
 
 # Check all Level AAA criteria for Distinguishable (includes A and AA)
-CheckDistinguishableLevelAAA    url=https://example.com    api_key=${API_KEY}
+VerifyGuideline1_4_ComplianceAAA    url=https://example.com    api_key=${API_KEY}
 ```
 
 ---

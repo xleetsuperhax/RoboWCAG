@@ -87,10 +87,10 @@ Check4_1_3_StatusMessages    url=https://example.com
 
 ```robot
 # Check all Level A criteria for Compatible
-CheckCompatibleLevelA    url=https://example.com
+VerifyGuideline4_1_ComplianceA    url=https://example.com
 
 # Check all Level AA criteria for Compatible (includes A)
-CheckCompatibleLevelAA    url=https://example.com
+VerifyGuideline4_1_ComplianceAA    url=https://example.com
 ```
 
 ## Return Format
