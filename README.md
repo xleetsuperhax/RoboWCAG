@@ -88,10 +88,6 @@ Seamlessly integrates with Robot Framework for test automation
 - Utility modules for common operations
 - Extensible for custom checks
 
-## Support
-
-For issues, questions, or contributions, please visit the [GitHub repository](https://github.com/xleetsuperhax/RoboWCAG).
-
 ## License
 
 MIT License - See LICENSE file for details
