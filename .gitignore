@@ -6,3 +6,6 @@ playwright-log*
 *.pyc
 *__pycache__
 *.egg-info
+
+# Keep libspec file for PyCharm IDE support
+!src/RoboWCAG/*.libspec
