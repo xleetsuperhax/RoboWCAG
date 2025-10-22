@@ -2,7 +2,7 @@
 Documentation     Test for WCAG 2.1 Robust criteria (Guideline 4.1 - Compatible)
 
 Library    Browser
-Library    RoboWCAG.robust.compatible
+Library    RoboWCAG
 
 *** Variables ***
 #Change this URL to the website you want to test, 

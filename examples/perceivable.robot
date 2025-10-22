@@ -2,9 +2,7 @@
 Documentation     Test for WCAG 2.1 Perceivable criteria (Guideline 1.1 to 1.4)
 
 Library    Browser
-Library    RoboWCAG.perceivable.text_alternatives
-Library    RoboWCAG.perceivable.adaptable
-Library    RoboWCAG.perceivable.distinguishable
+Library    RoboWCAG
 
 
 *** Variables ***

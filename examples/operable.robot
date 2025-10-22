@@ -2,9 +2,6 @@
 Documentation     Test for WCAG 2.1 Operable criteria
 
 Library    Browser
-#Library    RoboWCAG.operable.keyboard_accessible
-#Library    RoboWCAG.operable.navigable
-
 Library    RoboWCAG
 
 *** Variables ***

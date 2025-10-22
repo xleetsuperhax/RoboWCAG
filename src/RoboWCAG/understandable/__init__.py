@@ -23,7 +23,8 @@ try:
         check_readable_accessibility_level_aaa
 
     )
-    from .predictable import predictable
+    # Note: predictable is not implemented yet
+    # from .predictable import predictable
     from .input_assistance import (
         check_error_identification,
         check_labels_or_instructions,

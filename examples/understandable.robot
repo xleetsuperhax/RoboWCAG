@@ -2,8 +2,7 @@
 Documentation     Test for WCAG 2.1 Understandable criteria (3.1 Readable and 3.3 Input Assistance)
 
 Library    Browser
-Library    RoboWCAG.understandable.readable
-Library    RoboWCAG.understandable.input_assistance
+Library    RoboWCAG
 
 *** Variables ***
 #Change this URL to the website you want to test, 
