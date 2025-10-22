@@ -1,6 +1,6 @@
 # RoboWCAG Documentation
 
-Welcome to the RoboWCAG documentation! RoboWCAG is a comprehensive Robot Framework-library for testing web content against the Web Content Accessibility Guidelines (WCAG) 2.1 standard.
+Welcome to the RoboWCAG! RoboWCAG is a comprehensive Robot Framework-library for testing web content against the Web Content Accessibility Guidelines (WCAG) 2.1 standard.
 
 ## Overview
 
@@ -59,10 +59,10 @@ Without API keys, RoboWCAG will still perform basic checks but some advanced fea
 
 ## Documentation Structure
 
-- **[Perceivable Guidelines](perceivable.md)** - Text alternatives, time-based media, adaptability, and distinguishability
-- **[Operable Guidelines](operable.md)** - Keyboard accessibility, timing, seizures, navigation, and input modalities
-- **[Understandable Guidelines](understandable.md)** - Readability, predictability, and input assistance
-- **[Robust Guidelines](robust.md)** - Compatibility with assistive technologies
+- **[Perceivable Guidelines](docs/perceivable.md)** - Text alternatives, time-based media, adaptability, and distinguishability
+- **[Operable Guidelines](docs/operable.md)** - Keyboard accessibility, timing, seizures, navigation, and input modalities
+- **[Understandable Guidelines](docs/understandable.md)** - Readability, predictability, and input assistance
+- **[Robust Guidelines](docs/robust.md)** - Compatibility with assistive technologies
 
 ## Key Features
 

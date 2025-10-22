@@ -117,7 +117,7 @@ pip uninstall robotframework-robowcag
 
 After installation:
 
-1. Read the [Main Documentation](README.md)
+1. Read the [Main Documentation](../README.md)
 2. Review [Perceivable Guidelines](perceivable.md)
 3. Review [Operable Guidelines](operable.md)
 4. Review [Understandable Guidelines](understandable.md)
