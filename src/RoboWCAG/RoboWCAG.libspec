@@ -1,0 +1,2421 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<keywordspec name="RoboWCAG" type="LIBRARY" format="HTML" scope="GLOBAL" generated="2025-10-22T19:49:20+00:00" specversion="6" source="/home/user/RoboWCAG/src/RoboWCAG/__init__.py" lineno="1">
+<version>1.0.0</version>
+<doc>&lt;p&gt;RoboWCAG for Web Accessibility Testing&lt;/p&gt;
+&lt;p&gt;This library provides tools for testing web content against the Web Content Accessibility Guidelines (WCAG) 2.1 standard. It is organized according to the four main principles:&lt;/p&gt;
+&lt;p&gt;1. Perceivable: Information and user interface components must be presentable to users in ways they can perceive. 2. Operable: User interface components and navigation must be operable. 3. Understandable: Information and the operation of the user interface must be understandable. 4. Robust: Content must be robust enough that it can be interpreted by a wide variety of user agents, including assistive technologies.&lt;/p&gt;
+&lt;p&gt;Each module provides functions to test specific success criteria within these principles.&lt;/p&gt;</doc>
+<tags>
+</tags>
+<inits>
+</inits>
+<keywords>
+<kw name="Check1_1_1_NonTextContent" source="/home/user/RoboWCAG/src/RoboWCAG/perceivable/text_alternatives.py" lineno="43">
+<arguments repr="source=None, html_content: str = , url: str = , api_key: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="api_key: str = ">
+<name>api_key</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 1.1.1 Non-text Content (Level A) All non-text content that is presented to the user has a text alternative that serves the equivalent purpose.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided) api_key: Optional API key for external services&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 1.1.1 Non-text Content (Level A) All non-text content that is presented to the user has a text alternative  that serves the equivalent purpose.</shortdoc>
+</kw>
+<kw name="Check1_3_1_InfoAndRelationships" source="/home/user/RoboWCAG/src/RoboWCAG/perceivable/adaptable.py" lineno="51">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 1.3.1 Info and Relationships (Level A) Information, structure, and relationships conveyed through presentation can be programmatically determined or are available in text.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 1.3.1 Info and Relationships (Level A) Information, structure, and relationships conveyed through presentation can be programmatically determined or are available in text.</shortdoc>
+</kw>
+<kw name="Check1_3_2_MeaningfulSequence" source="/home/user/RoboWCAG/src/RoboWCAG/perceivable/adaptable.py" lineno="99">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 1.3.2 Meaningful Sequence (Level A) When the sequence in which content is presented affects its meaning, a correct reading sequence can be programmatically determined.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 1.3.2 Meaningful Sequence (Level A) When the sequence in which content is presented affects its meaning, a correct reading sequence can be programmatically determined.</shortdoc>
+</kw>
+<kw name="Check1_3_3_SensoryCharacteristics" source="/home/user/RoboWCAG/src/RoboWCAG/perceivable/adaptable.py" lineno="147">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 1.3.3 Sensory Characteristics (Level A) Instructions for understanding and operating content do not rely solely on sensory characteristics such as shape, color, size, visual location, orientation, or sound.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 1.3.3 Sensory Characteristics (Level A) Instructions for understanding and operating content do not rely solely on sensory characteristics such as shape, color, size, visual location, orientation, or sound.</shortdoc>
+</kw>
+<kw name="Check1_3_4_Orientation" source="/home/user/RoboWCAG/src/RoboWCAG/perceivable/adaptable.py" lineno="195">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 1.3.4 Orientation (Level AA) Content does not restrict its view and operation to a single display orientation, such as portrait or landscape, unless a specific display orientation is essential.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 1.3.4 Orientation (Level AA) Content does not restrict its view and operation to a single display orientation, such as portrait or landscape, unless a specific display orientation is essential.</shortdoc>
+</kw>
+<kw name="Check1_3_5_InputPurpose" source="/home/user/RoboWCAG/src/RoboWCAG/perceivable/adaptable.py" lineno="243">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 1.3.5 Identify Input Purpose (Level AA) The purpose of each input field collecting information about the user can be programmatically determined.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 1.3.5 Identify Input Purpose (Level AA) The purpose of each input field collecting information about the user can be programmatically determined.</shortdoc>
+</kw>
+<kw name="Check1_3_6_IdentifyPurpose" source="/home/user/RoboWCAG/src/RoboWCAG/perceivable/adaptable.py" lineno="291">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 1.3.6 Identify Purpose (Level AAA) The purpose of user interface components, icons, and regions can be programmatically determined.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 1.3.6 Identify Purpose (Level AAA) The purpose of user interface components, icons, and regions can be programmatically determined.</shortdoc>
+</kw>
+<kw name="Check1_4_10_Reflow" source="/home/user/RoboWCAG/src/RoboWCAG/perceivable/distinguishable.py" lineno="1444">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 1.4.10 Reflow (Level AA) Content can be presented without loss of information or functionality, and without requiring scrolling in two dimensions for:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Vertical scrolling content at a width equivalent to 320 CSS pixels&lt;/li&gt;
+&lt;li&gt;Horizontal scrolling content at a height equivalent to 256 CSS pixels&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 1.4.10 Reflow (Level AA) Content can be presented without loss of information or functionality, and without requiring scrolling in two dimensions for: - Vertical scrolling content at a width equivalent to 320 CSS pixels - Horizontal scrolling content at a height equivalent to 256 CSS pixels</shortdoc>
+</kw>
+<kw name="Check1_4_11_NonTextContrast" source="/home/user/RoboWCAG/src/RoboWCAG/perceivable/distinguishable.py" lineno="1493">
+<arguments repr="source=None, api_key: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="api_key: str = ">
+<name>api_key</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 1.4.11 Non-text Contrast (Level AA) The visual presentation of UI components and graphical objects has a contrast ratio of at least 3:1 against adjacent color(s).&lt;/p&gt;
+&lt;p&gt;Args: source: URL or browser instance to analyze api_key: API key for Claude vision analysis&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 1.4.11 Non-text Contrast (Level AA) The visual presentation of UI components and graphical objects has a contrast ratio of at least 3:1 against adjacent color(s).</shortdoc>
+</kw>
+<kw name="Check1_4_12_TextSpacing" source="/home/user/RoboWCAG/src/RoboWCAG/perceivable/distinguishable.py" lineno="1734">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 1.4.12 Text Spacing (Level AA) In content implemented using markup languages that support the following text style properties, no loss of content or functionality occurs by setting all of the following and by changing no other style property:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Line height (line spacing) to at least 1.5 times the font size&lt;/li&gt;
+&lt;li&gt;Spacing following paragraphs to at least 2 times the font size&lt;/li&gt;
+&lt;li&gt;Letter spacing (tracking) to at least 0.12 times the font size&lt;/li&gt;
+&lt;li&gt;Word spacing to at least 0.16 times the font size&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 1.4.12 Text Spacing (Level AA) In content implemented using markup languages that support the following text style properties, no loss of content or functionality occurs by setting all of the following and by changing no other style property: - Line height (line spacing) to at least 1.5 times the font size - Spacing following paragraphs to at least 2 times the font size - Letter spacing (tracking) to at least 0.12 times the font size - Word spacing to at least 0.16 times the font size</shortdoc>
+</kw>
+<kw name="Check1_4_13_ContentOnHoverOrFocus" source="/home/user/RoboWCAG/src/RoboWCAG/perceivable/distinguishable.py" lineno="1773">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 1.4.13 Content on Hover or Focus (Level AA) Where receiving and then removing pointer hover or keyboard focus triggers additional content to become visible and then hidden, the following are true:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Dismissible: A mechanism is available to dismiss the additional content without moving pointer hover or keyboard focus&lt;/li&gt;
+&lt;li&gt;Hoverable: If pointer hover can trigger the additional content, then the pointer can be moved over the additional content without the additional content disappearing&lt;/li&gt;
+&lt;li&gt;Persistent: The additional content remains visible until the hover or focus trigger is removed, the user dismisses it, or its information is no longer valid&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 1.4.13 Content on Hover or Focus (Level AA) Where receiving and then removing pointer hover or keyboard focus triggers additional content to become visible and then hidden, the following are true: - Dismissible: A mechanism is available to dismiss the additional content without moving pointer hover or keyboard focus - Hoverable: If pointer hover can trigger the additional content, then the pointer can be moved over the additional content without the additional content disappearing - Persistent: The additional content remains visible until the hover or focus trigger is removed, the user dismisses it, or its information is no longer valid</shortdoc>
+</kw>
+<kw name="Check1_4_1_UseOfColor" source="/home/user/RoboWCAG/src/RoboWCAG/perceivable/distinguishable.py" lineno="75">
+<arguments repr="source=None, api_key: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="api_key: str = ">
+<name>api_key</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 1.4.1 Use of Color (Level A) Color is not used as the only visual means of conveying information, indicating an action, prompting a response, or distinguishing a visual element.&lt;/p&gt;
+&lt;p&gt;Args: source: URL or browser instance to analyze api_key: API key for Claude vision analysis&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 1.4.1 Use of Color (Level A) Color is not used as the only visual means of conveying information, indicating an action, prompting a response, or distinguishing a visual element.</shortdoc>
+</kw>
+<kw name="Check1_4_2_AudioControl" source="/home/user/RoboWCAG/src/RoboWCAG/perceivable/distinguishable.py" lineno="327">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 1.4.2 Audio Control (Level A) If any audio plays automatically for more than 3 seconds, either a mechanism is available to pause or stop the audio, or a mechanism is available to control audio volume independently from the overall system volume level.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 1.4.2 Audio Control (Level A) If any audio plays automatically for more than 3 seconds, either a mechanism is available to pause or stop the audio, or a mechanism is available to control audio volume independently from the overall system volume level.</shortdoc>
+</kw>
+<kw name="Check1_4_3_ContrastMinimum" source="/home/user/RoboWCAG/src/RoboWCAG/perceivable/distinguishable.py" lineno="374">
+<arguments repr="source=None, api_key: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="api_key: str = ">
+<name>api_key</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 1.4.3 Contrast (Minimum) (Level AA) The visual presentation of text and images of text has a contrast ratio of at least 4.5:1, except for:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Large Text: At least 3:1&lt;/li&gt;
+&lt;li&gt;Incidental: Text that is part of an inactive UI component, pure decoration, or not visible to anyone&lt;/li&gt;
+&lt;li&gt;Logotypes: Text that is part of a logo or brand name&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Args: source: URL or browser instance to analyze api_key: API key for Claude vision analysis&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 1.4.3 Contrast (Minimum) (Level AA) The visual presentation of text and images of text has a contrast ratio of at least 4.5:1, except for: - Large Text: At least 3:1 - Incidental: Text that is part of an inactive UI component, pure decoration, or not visible to anyone - Logotypes: Text that is part of a logo or brand name</shortdoc>
+</kw>
+<kw name="Check1_4_4_ResizeText" source="/home/user/RoboWCAG/src/RoboWCAG/perceivable/distinguishable.py" lineno="617">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 1.4.4 Resize Text (Level AA) Text can be resized without assistive technology up to 200 percent without loss of content or functionality.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 1.4.4 Resize Text (Level AA) Text can be resized without assistive technology up to 200 percent without loss of content or functionality.</shortdoc>
+</kw>
+<kw name="Check1_4_5_ImagesOfText" source="/home/user/RoboWCAG/src/RoboWCAG/perceivable/distinguishable.py" lineno="664">
+<arguments repr="source=None, api_key: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="api_key: str = ">
+<name>api_key</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 1.4.5 Images of Text (Level AA) If the technologies being used can achieve the visual presentation, text is used to convey information rather than images of text except for:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Customizable: The image of text can be visually customized to the user's requirements&lt;/li&gt;
+&lt;li&gt;Essential: A particular presentation of text is essential to the information being conveyed&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Args: source: URL or browser instance to analyze api_key: API key for Claude vision analysis&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 1.4.5 Images of Text (Level AA) If the technologies being used can achieve the visual presentation, text is used to convey  information rather than images of text except for: - Customizable: The image of text can be visually customized to the user's requirements - Essential: A particular presentation of text is essential to the information being conveyed</shortdoc>
+</kw>
+<kw name="Check1_4_6_ContrastEnhanced" source="/home/user/RoboWCAG/src/RoboWCAG/perceivable/distinguishable.py" lineno="908">
+<arguments repr="source=None, api_key: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="api_key: str = ">
+<name>api_key</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 1.4.6 Contrast (Enhanced) (Level AAA) The visual presentation of text and images of text has a contrast ratio of at least 7:1, except for:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Large Text: At least 4.5:1&lt;/li&gt;
+&lt;li&gt;Incidental: Text that is part of an inactive UI component, pure decoration, or not visible to anyone&lt;/li&gt;
+&lt;li&gt;Logotypes: Text that is part of a logo or brand name&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Args: source: URL or browser instance to analyze api_key: API key for Claude vision analysis&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 1.4.6 Contrast (Enhanced) (Level AAA) The visual presentation of text and images of text has a contrast ratio of at least 7:1, except for: - Large Text: At least 4.5:1 - Incidental: Text that is part of an inactive UI component, pure decoration, or not visible to anyone - Logotypes: Text that is part of a logo or brand name</shortdoc>
+</kw>
+<kw name="Check1_4_8_VisualPresentation" source="/home/user/RoboWCAG/src/RoboWCAG/perceivable/distinguishable.py" lineno="1152">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 1.4.8 Visual Presentation (Level AAA) For the visual presentation of blocks of text, a mechanism is available to achieve:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Foreground and background colors can be selected by the user&lt;/li&gt;
+&lt;li&gt;Width is no more than 80 characters (40 if CJK)&lt;/li&gt;
+&lt;li&gt;Text is not justified&lt;/li&gt;
+&lt;li&gt;Line spacing is at least space-and-a-half&lt;/li&gt;
+&lt;li&gt;Text can be resized without assistive technology up to 200 percent&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 1.4.8 Visual Presentation (Level AAA) For the visual presentation of blocks of text, a mechanism is available to achieve: - Foreground and background colors can be selected by the user - Width is no more than 80 characters (40 if CJK) - Text is not justified - Line spacing is at least space-and-a-half - Text can be resized without assistive technology up to 200 percent</shortdoc>
+</kw>
+<kw name="Check1_4_9_ImagesOfTextNoException" source="/home/user/RoboWCAG/src/RoboWCAG/perceivable/distinguishable.py" lineno="1204">
+<arguments repr="source=None, api_key: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="api_key: str = ">
+<name>api_key</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 1.4.9 Images of Text (No Exception) (Level AAA) Images of text are only used for pure decoration or where a particular presentation of text is essential to the information being conveyed.&lt;/p&gt;
+&lt;p&gt;Args: source: URL or browser instance to analyze api_key: API key for Claude vision analysis&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 1.4.9 Images of Text (No Exception) (Level AAA) Images of text are only used for pure decoration or where a particular presentation  of text is essential to the information being conveyed.</shortdoc>
+</kw>
+<kw name="Check2_1_1_KeyboardOperable" source="/home/user/RoboWCAG/src/RoboWCAG/operable/keyboard_accessible.py" lineno="30">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 2.1.1 Keyboard (Level A) All functionality is operable through a keyboard interface without requiring specific timings for individual keystrokes.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 2.1.1 Keyboard (Level A) All functionality is operable through a keyboard interface without requiring  specific timings for individual keystrokes.</shortdoc>
+</kw>
+<kw name="Check2_1_2_KeyboardTrap" source="/home/user/RoboWCAG/src/RoboWCAG/operable/keyboard_accessible.py" lineno="80">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 2.1.2 No Keyboard Trap (Level A) Ensure that keyboard focus can be moved away from a component using the keyboard.&lt;/p&gt;
+&lt;p&gt;Note: This check provides guidance but requires manual testing to confirm.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 2.1.2 No Keyboard Trap (Level A) Ensure that keyboard focus can be moved away from a component using the keyboard.</shortdoc>
+</kw>
+<kw name="Check2_1_3_KeyboardNoException" source="/home/user/RoboWCAG/src/RoboWCAG/operable/keyboard_accessible.py" lineno="130">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 2.1.3 Keyboard (No Exception) (Level AAA) All functionality is available via keyboard with no exceptions.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 2.1.3 Keyboard (No Exception) (Level AAA) All functionality is available via keyboard with no exceptions.</shortdoc>
+</kw>
+<kw name="Check2_1_4_CharacterKeyShortcuts" source="/home/user/RoboWCAG/src/RoboWCAG/operable/keyboard_accessible.py" lineno="178">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 2.1.4 Character Key Shortcuts (Level A) If a keyboard shortcut uses only letter, punctuation, number, or symbol characters, then at least one of the following is true:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Turn off: A mechanism is available to turn the shortcut off&lt;/li&gt;
+&lt;li&gt;Remap: A mechanism is available to remap the shortcut&lt;/li&gt;
+&lt;li&gt;Active only on focus: The keyboard shortcut is only active when the component has focus&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 2.1.4 Character Key Shortcuts (Level A) If a keyboard shortcut uses only letter, punctuation, number, or symbol characters, then at least one of the following is true: - Turn off: A mechanism is available to turn the shortcut off - Remap: A mechanism is available to remap the shortcut - Active only on focus: The keyboard shortcut is only active when the component has focus</shortdoc>
+</kw>
+<kw name="Check2_4_10_SectionHeadings" source="/home/user/RoboWCAG/src/RoboWCAG/operable/navigable.py" lineno="413">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 2.4.10 Section Headings (Level AAA) Section headings are used to organize the content.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 2.4.10 Section Headings (Level AAA) Section headings are used to organize the content.</shortdoc>
+</kw>
+<kw name="Check2_4_1_BypassBlocks" source="/home/user/RoboWCAG/src/RoboWCAG/operable/navigable.py" lineno="34">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 2.4.1 Bypass Blocks (Level A) A mechanism is available to bypass blocks of content that are repeated on multiple web pages.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 2.4.1 Bypass Blocks (Level A) A mechanism is available to bypass blocks of content that are repeated on multiple web pages.</shortdoc>
+</kw>
+<kw name="Check2_4_2_PageTitle" source="/home/user/RoboWCAG/src/RoboWCAG/operable/navigable.py" lineno="81">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 2.4.2 Page Titled (Level A) Web pages have titles that describe topic or purpose.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 2.4.2 Page Titled (Level A) Web pages have titles that describe topic or purpose.</shortdoc>
+</kw>
+<kw name="Check2_4_4_LinkPurposeInContext" source="/home/user/RoboWCAG/src/RoboWCAG/operable/navigable.py" lineno="128">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 2.4.4 Link Purpose (In Context) (Level A) The purpose of each link can be determined from the link text alone or from the link text together with its programmatically determined link context.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 2.4.4 Link Purpose (In Context) (Level A) The purpose of each link can be determined from the link text alone or from the link text together with its programmatically determined link context.</shortdoc>
+</kw>
+<kw name="Check2_4_5_MultipleWays" source="/home/user/RoboWCAG/src/RoboWCAG/operable/navigable.py" lineno="176">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 2.4.5 Multiple Ways (Level AA) More than one way is available to locate a web page within a set of web pages except where the Web Page is the result of, or a step in, a process.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 2.4.5 Multiple Ways (Level AA) More than one way is available to locate a web page within a set of web pages except where the Web Page is the result of, or a step in, a process.</shortdoc>
+</kw>
+<kw name="Check2_4_6_HeadingsAndLabels" source="/home/user/RoboWCAG/src/RoboWCAG/operable/navigable.py" lineno="224">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 2.4.6 Headings and Labels (Level AA) Headings and labels describe topic or purpose.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 2.4.6 Headings and Labels (Level AA) Headings and labels describe topic or purpose.</shortdoc>
+</kw>
+<kw name="Check2_4_7_FocusVisible" source="/home/user/RoboWCAG/src/RoboWCAG/operable/navigable.py" lineno="271">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 2.4.7 Focus Visible (Level AA) Any keyboard operable user interface has a mode of operation where the keyboard focus indicator is visible.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found (warning, as this requires human verification)&lt;/p&gt;</doc>
+<shortdoc>Check SC 2.4.7 Focus Visible (Level AA) Any keyboard operable user interface has a mode of operation where the keyboard focus indicator is visible.</shortdoc>
+</kw>
+<kw name="Check2_4_8_Location" source="/home/user/RoboWCAG/src/RoboWCAG/operable/navigable.py" lineno="319">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 2.4.8 Location (Level AAA) Information about the user's location within a set of web pages is available.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 2.4.8 Location (Level AAA) Information about the user's location within a set of web pages is available.</shortdoc>
+</kw>
+<kw name="Check2_4_9_LinkPurposeLinkOnly" source="/home/user/RoboWCAG/src/RoboWCAG/operable/navigable.py" lineno="366">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 2.4.9 Link Purpose (Link Only) (Level AAA) A mechanism is available to allow the purpose of each link to be identified from link text alone.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 2.4.9 Link Purpose (Link Only) (Level AAA) A mechanism is available to allow the purpose of each link to be identified from link text alone.</shortdoc>
+</kw>
+<kw name="Check3_1_1_LanguageOfPage" source="/home/user/RoboWCAG/src/RoboWCAG/understandable/readable.py" lineno="62">
+<arguments repr="source=None, html_content: str = , url: str = , api_key: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="api_key: str = ">
+<name>api_key</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 3.1.1 Language of Page (Level A) The default human language of each web page can be programmatically determined.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided) api_key: Optional API key for Claude AI services&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 3.1.1 Language of Page (Level A) The default human language of each web page can be programmatically determined.</shortdoc>
+</kw>
+<kw name="Check3_1_2_LanguageOfParts" source="/home/user/RoboWCAG/src/RoboWCAG/understandable/readable.py" lineno="110">
+<arguments repr="source=None, html_content: str = , url: str = , api_key: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="api_key: str = ">
+<name>api_key</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 3.1.2 Language of Parts (Level AA) The human language of each passage or phrase in the content can be programmatically determined.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided) api_key: Optional API key for Claude AI services&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 3.1.2 Language of Parts (Level AA) The human language of each passage or phrase in the content can be programmatically determined.</shortdoc>
+</kw>
+<kw name="Check3_1_3_UnusualWords" source="/home/user/RoboWCAG/src/RoboWCAG/understandable/readable.py" lineno="158">
+<arguments repr="source=None, html_content: str = , url: str = , api_key: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="api_key: str = ">
+<name>api_key</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;#API-KEY REQUIRED FOR FULL FUNCTIONALITY#&lt;/p&gt;
+&lt;p&gt;Check SC 3.1.3 Unusual Words (Level AAA) A mechanism is available for identifying specific definitions of words or phrases used in an unusual or restricted way, including idioms and jargon.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided) api_key: API key for Claude AI services&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>#API-KEY REQUIRED FOR FULL FUNCTIONALITY#</shortdoc>
+</kw>
+<kw name="Check3_1_4_Abbreviations" source="/home/user/RoboWCAG/src/RoboWCAG/understandable/readable.py" lineno="209">
+<arguments repr="source=None, html_content: str = , url: str = , api_key: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="api_key: str = ">
+<name>api_key</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;#API-KEY REQUIRED FOR FULL FUNCTIONALITY#&lt;/p&gt;
+&lt;p&gt;Check SC 3.1.4 Abbreviations (Level AAA) A mechanism is available for identifying the expanded form or meaning of abbreviations.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided) api_key: API key for Claude AI services&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>#API-KEY REQUIRED FOR FULL FUNCTIONALITY#</shortdoc>
+</kw>
+<kw name="Check3_1_5_ReadingLevel" source="/home/user/RoboWCAG/src/RoboWCAG/understandable/readable.py" lineno="259">
+<arguments repr="source=None, html_content: str = , url: str = , api_key: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="api_key: str = ">
+<name>api_key</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;#API-KEY REQUIRED FOR FULL FUNCTIONALITY#&lt;/p&gt;
+&lt;p&gt;Check SC 3.1.5 Reading Level (Level AAA) When text requires reading ability more advanced than the lower secondary education level, supplemental content or an alternative version is available.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided) api_key: API key for Claude AI services&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>#API-KEY REQUIRED FOR FULL FUNCTIONALITY#</shortdoc>
+</kw>
+<kw name="Check3_1_6_Pronunciation" source="/home/user/RoboWCAG/src/RoboWCAG/understandable/readable.py" lineno="310">
+<arguments repr="source=None, html_content: str = , url: str = , api_key: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="api_key: str = ">
+<name>api_key</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;#API-KEY REQUIRED FOR FULL FUNCTIONALITY#&lt;/p&gt;
+&lt;p&gt;Check SC 3.1.6 Pronunciation (Level AAA) A mechanism is available for identifying specific pronunciation of words where meaning is ambiguous without knowing the pronunciation.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided) api_key: API key for Claude AI services&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>#API-KEY REQUIRED FOR FULL FUNCTIONALITY#</shortdoc>
+</kw>
+<kw name="Check3_3_1_ErrorIdentification" source="/home/user/RoboWCAG/src/RoboWCAG/understandable/input_assistance.py" lineno="66">
+<arguments repr="source=None, html_content: str = , url: str = , api_key: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="api_key: str = ">
+<name>api_key</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;#API-KEY REQUIRED FOR FULL FUNCTIONALITY#&lt;/p&gt;
+&lt;p&gt;Check SC 3.3.1 Error Identification (Level A) If an input error is automatically detected, the item that is in error is identified and the error is described to the user in text.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided) api_key: Optional API key for Claude AI services (for deeper error analysis)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>#API-KEY REQUIRED FOR FULL FUNCTIONALITY#</shortdoc>
+</kw>
+<kw name="Check3_3_2_LabelsOrInstructions" source="/home/user/RoboWCAG/src/RoboWCAG/understandable/input_assistance.py" lineno="117">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 3.3.2 Labels or Instructions (Level A) Labels or instructions are provided when content requires user input.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 3.3.2 Labels or Instructions (Level A) Labels or instructions are provided when content requires user input.</shortdoc>
+</kw>
+<kw name="Check3_3_3_ErrorSuggestion" source="/home/user/RoboWCAG/src/RoboWCAG/understandable/input_assistance.py" lineno="164">
+<arguments repr="source=None, html_content: str = , url: str = , api_key: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="api_key: str = ">
+<name>api_key</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;#API-KEY REQUIRED FOR FULL FUNCTIONALITY#&lt;/p&gt;
+&lt;p&gt;Check SC 3.3.3 Error Suggestion (Level AA) If an input error is automatically detected and suggestions for correction are known, then the suggestions are provided to the user, unless it would jeopardize the security or purpose of the content.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided) api_key: Optional API key for Claude AI services (for analyzing error suggestion quality)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>#API-KEY REQUIRED FOR FULL FUNCTIONALITY#</shortdoc>
+</kw>
+<kw name="Check3_3_4_ErrorPreventionLegal" source="/home/user/RoboWCAG/src/RoboWCAG/understandable/input_assistance.py" lineno="216">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 3.3.4 Error Prevention (Legal, Financial, Data) (Level AA) For web pages that cause legal commitments or financial transactions, or that modify or delete user-controllable data, at least one of these is true:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Submissions are reversible&lt;/li&gt;
+&lt;li&gt;Data entered is checked for errors and user can correct them&lt;/li&gt;
+&lt;li&gt;A confirmation is available before final submission&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 3.3.4 Error Prevention (Legal, Financial, Data) (Level AA) For web pages that cause legal commitments or financial transactions, or that modify or delete user-controllable data, at least one of these is true: - Submissions are reversible - Data entered is checked for errors and user can correct them - A confirmation is available before final submission</shortdoc>
+</kw>
+<kw name="Check3_3_5_Help" source="/home/user/RoboWCAG/src/RoboWCAG/understandable/input_assistance.py" lineno="267">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 3.3.5 Help (Level AAA) Context-sensitive help is available.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 3.3.5 Help (Level AAA) Context-sensitive help is available.</shortdoc>
+</kw>
+<kw name="Check3_3_6_ErrorPreventionAll" source="/home/user/RoboWCAG/src/RoboWCAG/understandable/input_assistance.py" lineno="314">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 3.3.6 Error Prevention (All) (Level AAA) For web pages that require the user to submit information, at least one of these is true:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Submissions are reversible&lt;/li&gt;
+&lt;li&gt;Data entered is checked for errors and user can correct them&lt;/li&gt;
+&lt;li&gt;A confirmation is available before final submission&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 3.3.6 Error Prevention (All) (Level AAA) For web pages that require the user to submit information, at least one of these is true: - Submissions are reversible - Data entered is checked for errors and user can correct them - A confirmation is available before final submission</shortdoc>
+</kw>
+<kw name="Check4_1_1_Parsing" source="/home/user/RoboWCAG/src/RoboWCAG/robust/compatible.py" lineno="60">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 4.1.1 Parsing (Level A) In content implemented using markup languages, elements have complete start and end tags, elements are nested according to their specifications, elements do not contain duplicate attributes, and any IDs are unique, except where the specifications allow these features.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 4.1.1 Parsing (Level A) In content implemented using markup languages, elements have complete start and end tags, elements are nested according to their specifications, elements do not contain duplicate  attributes, and any IDs are unique, except where the specifications allow these features.</shortdoc>
+</kw>
+<kw name="Check4_1_2_NameRoleValue" source="/home/user/RoboWCAG/src/RoboWCAG/robust/compatible.py" lineno="109">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 4.1.2 Name, Role, Value (Level A) For all user interface components, the name and role can be programmatically determined; states, properties, and values can be programmatically set; and notification of changes to these items is available to user agents, including assistive technologies.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 4.1.2 Name, Role, Value (Level A) For all user interface components, the name and role can be programmatically determined; states, properties, and values can be programmatically set; and notification of changes to these items is available to user agents, including assistive technologies.</shortdoc>
+</kw>
+<kw name="Check4_1_3_StatusMessages" source="/home/user/RoboWCAG/src/RoboWCAG/robust/compatible.py" lineno="158">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="List" typedoc="list">
+<type name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Any" typedoc="Any"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check SC 4.1.3 Status Messages (Level AA) In content implemented using markup languages, status messages can be programmatically determined through role or properties such that they can be presented to the user by assistive technologies without receiving focus.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: List of issues found&lt;/p&gt;</doc>
+<shortdoc>Check SC 4.1.3 Status Messages (Level AA) In content implemented using markup languages, status messages can be programmatically determined through role or properties such that they can be presented to the user by assistive technologies without receiving focus.</shortdoc>
+</kw>
+<kw name="VerifyGuideline1_1_ComplianceA" source="/home/user/RoboWCAG/src/RoboWCAG/perceivable/text_alternatives.py" lineno="78">
+<arguments repr="source=None, html_content: str = , url: str = , api_key: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="api_key: str = ">
+<name>api_key</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="bool" typedoc="boolean"/>
+</returntype>
+<doc>&lt;p&gt;Check if the HTML content passes WCAG 2.1 Level A text alternatives accessibility requirements.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided) api_key: Optional API key for external services&lt;/p&gt;
+&lt;p&gt;Returns: Dictionary with test results for each criterion and overall pass/fail status&lt;/p&gt;</doc>
+<shortdoc>Check if the HTML content passes WCAG 2.1 Level A text alternatives accessibility requirements.</shortdoc>
+</kw>
+<kw name="VerifyGuideline1_1_ComplianceAA" source="/home/user/RoboWCAG/src/RoboWCAG/perceivable/text_alternatives.py" lineno="111">
+<arguments repr="source=None, html_content: str = , url: str = , api_key: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="api_key: str = ">
+<name>api_key</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="bool" typedoc="boolean"/>
+</returntype>
+<doc>&lt;p&gt;Check if the HTML content passes WCAG 2.1 Level AA text alternatives accessibility requirements.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided) api_key: Optional API key for external services&lt;/p&gt;
+&lt;p&gt;Returns: Dictionary with test results for each criterion and overall pass/fail status&lt;/p&gt;</doc>
+<shortdoc>Check if the HTML content passes WCAG 2.1 Level AA text alternatives accessibility requirements.</shortdoc>
+</kw>
+<kw name="VerifyGuideline1_1_ComplianceAAA" source="/home/user/RoboWCAG/src/RoboWCAG/perceivable/text_alternatives.py" lineno="144">
+<arguments repr="source=None, html_content: str = , url: str = , api_key: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="api_key: str = ">
+<name>api_key</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="bool" typedoc="boolean"/>
+</returntype>
+<doc>&lt;p&gt;Check if the HTML content passes WCAG 2.1 Level AAA text alternatives accessibility requirements.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided) api_key: Optional API key for external services&lt;/p&gt;
+&lt;p&gt;Returns: Dictionary with test results for each criterion and overall pass/fail status&lt;/p&gt;</doc>
+<shortdoc>Check if the HTML content passes WCAG 2.1 Level AAA text alternatives accessibility requirements.</shortdoc>
+</kw>
+<kw name="VerifyGuideline1_3_ComplianceA" source="/home/user/RoboWCAG/src/RoboWCAG/perceivable/adaptable.py" lineno="340">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Union" union="true">
+<type name="bool" typedoc="boolean"/>
+<type name="str" typedoc="string"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check if the HTML content passes WCAG 2.1 Level A adaptable accessibility requirements.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: Dictionary with test results for each criterion, overall pass/fail status, and compliance report&lt;/p&gt;</doc>
+<shortdoc>Check if the HTML content passes WCAG 2.1 Level A adaptable accessibility requirements.</shortdoc>
+</kw>
+<kw name="VerifyGuideline1_3_ComplianceAA" source="/home/user/RoboWCAG/src/RoboWCAG/perceivable/adaptable.py" lineno="414">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Union" union="true">
+<type name="bool" typedoc="boolean"/>
+<type name="str" typedoc="string"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check if the HTML content passes WCAG 2.1 Level AA adaptable accessibility requirements.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: Dictionary with test results for each criterion, overall pass/fail status, and compliance report&lt;/p&gt;</doc>
+<shortdoc>Check if the HTML content passes WCAG 2.1 Level AA adaptable accessibility requirements.</shortdoc>
+</kw>
+<kw name="VerifyGuideline1_3_ComplianceAAA" source="/home/user/RoboWCAG/src/RoboWCAG/perceivable/adaptable.py" lineno="493">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Union" union="true">
+<type name="bool" typedoc="boolean"/>
+<type name="str" typedoc="string"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check if the HTML content passes WCAG 2.1 Level AAA adaptable accessibility requirements.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: Dictionary with test results for each criterion, overall pass/fail status, and compliance report&lt;/p&gt;</doc>
+<shortdoc>Check if the HTML content passes WCAG 2.1 Level AAA adaptable accessibility requirements.</shortdoc>
+</kw>
+<kw name="VerifyGuideline1_4_ComplianceA" source="/home/user/RoboWCAG/src/RoboWCAG/perceivable/distinguishable.py" lineno="1823">
+<arguments repr="source=None, html_content: str = , url: str = , api_key: str = , screenshot: str = None">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="api_key: str = ">
+<name>api_key</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="screenshot: str = None">
+<name>screenshot</name>
+<type name="str" typedoc="string"/>
+<default>None</default>
+</arg>
+</arguments>
+<returntype name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Union" union="true">
+<type name="bool" typedoc="boolean"/>
+<type name="str" typedoc="string"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check if the HTML content passes WCAG 2.1 Level A distinguishable accessibility requirements.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided) api_key: Optional API key for Claude vision analysis screenshot: Base64-encoded screenshot of the page (optional)&lt;/p&gt;
+&lt;p&gt;Returns: Dictionary with test results for each criterion, overall pass/fail status, and compliance report&lt;/p&gt;</doc>
+<shortdoc>Check if the HTML content passes WCAG 2.1 Level A distinguishable accessibility requirements.</shortdoc>
+</kw>
+<kw name="VerifyGuideline1_4_ComplianceAA" source="/home/user/RoboWCAG/src/RoboWCAG/perceivable/distinguishable.py" lineno="1899">
+<arguments repr="source=None, html_content: str = , url: str = , api_key: str = , screenshot: str = None">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="api_key: str = ">
+<name>api_key</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="screenshot: str = None">
+<name>screenshot</name>
+<type name="str" typedoc="string"/>
+<default>None</default>
+</arg>
+</arguments>
+<returntype name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Union" union="true">
+<type name="bool" typedoc="boolean"/>
+<type name="str" typedoc="string"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check if the HTML content passes WCAG 2.1 Level AA distinguishable accessibility requirements.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided) api_key: Optional API key for Claude vision analysis screenshot: Base64-encoded screenshot of the page (optional)&lt;/p&gt;
+&lt;p&gt;Returns: Dictionary with test results for each criterion, overall pass/fail status, and compliance report&lt;/p&gt;</doc>
+<shortdoc>Check if the HTML content passes WCAG 2.1 Level AA distinguishable accessibility requirements.</shortdoc>
+</kw>
+<kw name="VerifyGuideline1_4_ComplianceAAA" source="/home/user/RoboWCAG/src/RoboWCAG/perceivable/distinguishable.py" lineno="1985">
+<arguments repr="source=None, html_content: str = , url: str = , api_key: str = , screenshot: str = None">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="api_key: str = ">
+<name>api_key</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="screenshot: str = None">
+<name>screenshot</name>
+<type name="str" typedoc="string"/>
+<default>None</default>
+</arg>
+</arguments>
+<returntype name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Union" union="true">
+<type name="bool" typedoc="boolean"/>
+<type name="str" typedoc="string"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check if the HTML content passes WCAG 2.1 Level AAA distinguishable accessibility requirements.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided) api_key: Optional API key for Claude vision analysis screenshot: Base64-encoded screenshot of the page (optional)&lt;/p&gt;
+&lt;p&gt;Returns: Dictionary with test results for each criterion, overall pass/fail status, and compliance report&lt;/p&gt;</doc>
+<shortdoc>Check if the HTML content passes WCAG 2.1 Level AAA distinguishable accessibility requirements.</shortdoc>
+</kw>
+<kw name="VerifyGuideline2_1_ComplianceA" source="/home/user/RoboWCAG/src/RoboWCAG/operable/keyboard_accessible.py" lineno="230">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="bool" typedoc="boolean"/>
+</returntype>
+<doc>&lt;p&gt;Check if the HTML content passes WCAG 2.1 Level A keyboard accessibility requirements.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: Dictionary with test results for each criterion and overall pass/fail status&lt;/p&gt;</doc>
+<shortdoc>Check if the HTML content passes WCAG 2.1 Level A keyboard accessibility requirements.</shortdoc>
+</kw>
+<kw name="VerifyGuideline2_1_ComplianceAA" source="/home/user/RoboWCAG/src/RoboWCAG/operable/keyboard_accessible.py" lineno="310">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="bool" typedoc="boolean"/>
+</returntype>
+<doc>&lt;p&gt;Check if the HTML content passes WCAG 2.1 Level AA keyboard accessibility requirements.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: Dictionary with test results for each criterion and overall pass/fail status&lt;/p&gt;</doc>
+<shortdoc>Check if the HTML content passes WCAG 2.1 Level AA keyboard accessibility requirements.</shortdoc>
+</kw>
+<kw name="VerifyGuideline2_1_ComplianceAAA" source="/home/user/RoboWCAG/src/RoboWCAG/operable/keyboard_accessible.py" lineno="390">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="bool" typedoc="boolean"/>
+</returntype>
+<doc>&lt;p&gt;Check if the HTML content passes WCAG 2.1 Level AAA keyboard accessibility requirements.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: Dictionary with test results for each criterion and overall pass/fail status&lt;/p&gt;</doc>
+<shortdoc>Check if the HTML content passes WCAG 2.1 Level AAA keyboard accessibility requirements.</shortdoc>
+</kw>
+<kw name="VerifyGuideline2_4_ComplianceA" source="/home/user/RoboWCAG/src/RoboWCAG/operable/navigable.py" lineno="460">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="bool" typedoc="boolean"/>
+</returntype>
+<doc>&lt;p&gt;Check if the HTML content passes WCAG 2.1 Level A navigable requirements.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: Dictionary with test results for each criterion and overall pass/fail status&lt;/p&gt;</doc>
+<shortdoc>Check if the HTML content passes WCAG 2.1 Level A navigable requirements.</shortdoc>
+</kw>
+<kw name="VerifyGuideline2_4_ComplianceAA" source="/home/user/RoboWCAG/src/RoboWCAG/operable/navigable.py" lineno="536">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="bool" typedoc="boolean"/>
+</returntype>
+<doc>&lt;p&gt;Check if the HTML content passes WCAG 2.1 Level AA navigable requirements.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: Dictionary with test results for each criterion and overall pass/fail status&lt;/p&gt;</doc>
+<shortdoc>Check if the HTML content passes WCAG 2.1 Level AA navigable requirements.</shortdoc>
+</kw>
+<kw name="VerifyGuideline2_4_ComplianceAAA" source="/home/user/RoboWCAG/src/RoboWCAG/operable/navigable.py" lineno="618">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="bool" typedoc="boolean"/>
+</returntype>
+<doc>&lt;p&gt;Check if the HTML content passes WCAG 2.1 Level AAA navigable requirements.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: Dictionary with test results for each criterion and overall pass/fail status&lt;/p&gt;</doc>
+<shortdoc>Check if the HTML content passes WCAG 2.1 Level AAA navigable requirements.</shortdoc>
+</kw>
+<kw name="VerifyGuideline3_1_ComplianceA" source="/home/user/RoboWCAG/src/RoboWCAG/understandable/readable.py" lineno="361">
+<arguments repr="source=None, html_content: str = , url: str = , api_key: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="api_key: str = ">
+<name>api_key</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Union" union="true">
+<type name="bool" typedoc="boolean"/>
+<type name="str" typedoc="string"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check if the HTML content passes WCAG 2.1 Level A readable accessibility requirements.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided) api_key: Optional API key for Claude AI services&lt;/p&gt;
+&lt;p&gt;Returns: Dictionary with test results for each criterion, overall pass/fail status, and compliance report&lt;/p&gt;</doc>
+<shortdoc>Check if the HTML content passes WCAG 2.1 Level A readable accessibility requirements.</shortdoc>
+</kw>
+<kw name="VerifyGuideline3_1_ComplianceAA" source="/home/user/RoboWCAG/src/RoboWCAG/understandable/readable.py" lineno="434">
+<arguments repr="source=None, html_content: str = , url: str = , api_key: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="api_key: str = ">
+<name>api_key</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Union" union="true">
+<type name="bool" typedoc="boolean"/>
+<type name="str" typedoc="string"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check if the HTML content passes WCAG 2.1 Level AA readable accessibility requirements.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided) api_key: Optional API key for Claude AI services&lt;/p&gt;
+&lt;p&gt;Returns: Dictionary with test results for each criterion, overall pass/fail status, and compliance report&lt;/p&gt;</doc>
+<shortdoc>Check if the HTML content passes WCAG 2.1 Level AA readable accessibility requirements.</shortdoc>
+</kw>
+<kw name="VerifyGuideline3_1_ComplianceAAA" source="/home/user/RoboWCAG/src/RoboWCAG/understandable/readable.py" lineno="508">
+<arguments repr="source=None, html_content: str = , url: str = , api_key: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="api_key: str = ">
+<name>api_key</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Union" union="true">
+<type name="bool" typedoc="boolean"/>
+<type name="str" typedoc="string"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check if the HTML content passes WCAG 2.1 Level AAA readable accessibility requirements.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided) api_key: Optional API key for Claude AI services&lt;/p&gt;
+&lt;p&gt;Returns: Dictionary with test results for each criterion, overall pass/fail status, and compliance report&lt;/p&gt;</doc>
+<shortdoc>Check if the HTML content passes WCAG 2.1 Level AAA readable accessibility requirements.</shortdoc>
+</kw>
+<kw name="VerifyGuideline3_3_ComplianceA" source="/home/user/RoboWCAG/src/RoboWCAG/understandable/input_assistance.py" lineno="364">
+<arguments repr="source=None, html_content: str = , url: str = , api_key: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="api_key: str = ">
+<name>api_key</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Union" union="true">
+<type name="bool" typedoc="boolean"/>
+<type name="str" typedoc="string"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check if the HTML content passes WCAG 2.1 Level A input assistance requirements.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided) api_key: Optional API key for Claude AI services&lt;/p&gt;
+&lt;p&gt;Returns: Dictionary with test results for each criterion, overall pass/fail status, and compliance report&lt;/p&gt;</doc>
+<shortdoc>Check if the HTML content passes WCAG 2.1 Level A input assistance requirements.</shortdoc>
+</kw>
+<kw name="VerifyGuideline3_3_ComplianceAA" source="/home/user/RoboWCAG/src/RoboWCAG/understandable/input_assistance.py" lineno="438">
+<arguments repr="source=None, html_content: str = , url: str = , api_key: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="api_key: str = ">
+<name>api_key</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Union" union="true">
+<type name="bool" typedoc="boolean"/>
+<type name="str" typedoc="string"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check if the HTML content passes WCAG 2.1 Level AA input assistance requirements.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided) api_key: Optional API key for Claude AI services&lt;/p&gt;
+&lt;p&gt;Returns: Dictionary with test results for each criterion, overall pass/fail status, and compliance report&lt;/p&gt;</doc>
+<shortdoc>Check if the HTML content passes WCAG 2.1 Level AA input assistance requirements.</shortdoc>
+</kw>
+<kw name="VerifyGuideline3_3_ComplianceAAA" source="/home/user/RoboWCAG/src/RoboWCAG/understandable/input_assistance.py" lineno="517">
+<arguments repr="source=None, html_content: str = , url: str = , api_key: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="api_key: str = ">
+<name>api_key</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="Union" union="true">
+<type name="bool" typedoc="boolean"/>
+<type name="str" typedoc="string"/>
+</type>
+</returntype>
+<doc>&lt;p&gt;Check if the HTML content passes WCAG 2.1 Level AAA input assistance requirements.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided) api_key: Optional API key for Claude AI services&lt;/p&gt;
+&lt;p&gt;Returns: Dictionary with test results for each criterion, overall pass/fail status, and compliance report&lt;/p&gt;</doc>
+<shortdoc>Check if the HTML content passes WCAG 2.1 Level AAA input assistance requirements.</shortdoc>
+</kw>
+<kw name="VerifyGuideline4_1_ComplianceA" source="/home/user/RoboWCAG/src/RoboWCAG/robust/compatible.py" lineno="207">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="bool" typedoc="boolean"/>
+</returntype>
+<doc>&lt;p&gt;Check if the HTML content passes WCAG 2.1 Level A compatibility requirements.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: Dictionary with test results for each criterion and overall pass/fail status&lt;/p&gt;</doc>
+<shortdoc>Check if the HTML content passes WCAG 2.1 Level A compatibility requirements.</shortdoc>
+</kw>
+<kw name="VerifyGuideline4_1_ComplianceAA" source="/home/user/RoboWCAG/src/RoboWCAG/robust/compatible.py" lineno="239">
+<arguments repr="source=None, html_content: str = , url: str = ">
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="source=None">
+<name>source</name>
+<default>None</default>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="html_content: str = ">
+<name>html_content</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+<arg kind="POSITIONAL_OR_NAMED" required="false" repr="url: str = ">
+<name>url</name>
+<type name="str" typedoc="string"/>
+<default/>
+</arg>
+</arguments>
+<returntype name="Dict" typedoc="dictionary">
+<type name="str" typedoc="string"/>
+<type name="bool" typedoc="boolean"/>
+</returntype>
+<doc>&lt;p&gt;Check if the HTML content passes WCAG 2.1 Level AA compatibility requirements.&lt;/p&gt;
+&lt;p&gt;Args: source: Source to extract HTML from (URL, file path, or browser instance) html_content: HTML content to analyze (used if source is not provided) url: URL of the web page (for reference, used if source is not provided)&lt;/p&gt;
+&lt;p&gt;Returns: Dictionary with test results for each criterion and overall pass/fail status&lt;/p&gt;</doc>
+<shortdoc>Check if the HTML content passes WCAG 2.1 Level AA compatibility requirements.</shortdoc>
+</kw>
+</keywords>
+<typedocs>
+<type name="Any" type="Standard">
+<doc>&lt;p&gt;Any value is accepted. No conversion is done.&lt;/p&gt;</doc>
+<accepts>
+<type>Any</type>
+</accepts>
+<usages>
+<usage>Check1_1_1_NonTextContent</usage>
+<usage>Check1_3_1_InfoAndRelationships</usage>
+<usage>Check1_3_2_MeaningfulSequence</usage>
+<usage>Check1_3_3_SensoryCharacteristics</usage>
+<usage>Check1_3_4_Orientation</usage>
+<usage>Check1_3_5_InputPurpose</usage>
+<usage>Check1_3_6_IdentifyPurpose</usage>
+<usage>Check1_4_10_Reflow</usage>
+<usage>Check1_4_11_NonTextContrast</usage>
+<usage>Check1_4_12_TextSpacing</usage>
+<usage>Check1_4_13_ContentOnHoverOrFocus</usage>
+<usage>Check1_4_1_UseOfColor</usage>
+<usage>Check1_4_2_AudioControl</usage>
+<usage>Check1_4_3_ContrastMinimum</usage>
+<usage>Check1_4_4_ResizeText</usage>
+<usage>Check1_4_5_ImagesOfText</usage>
+<usage>Check1_4_6_ContrastEnhanced</usage>
+<usage>Check1_4_8_VisualPresentation</usage>
+<usage>Check1_4_9_ImagesOfTextNoException</usage>
+<usage>Check2_1_1_KeyboardOperable</usage>
+<usage>Check2_1_2_KeyboardTrap</usage>
+<usage>Check2_1_3_KeyboardNoException</usage>
+<usage>Check2_1_4_CharacterKeyShortcuts</usage>
+<usage>Check2_4_10_SectionHeadings</usage>
+<usage>Check2_4_1_BypassBlocks</usage>
+<usage>Check2_4_2_PageTitle</usage>
+<usage>Check2_4_4_LinkPurposeInContext</usage>
+<usage>Check2_4_5_MultipleWays</usage>
+<usage>Check2_4_6_HeadingsAndLabels</usage>
+<usage>Check2_4_7_FocusVisible</usage>
+<usage>Check2_4_8_Location</usage>
+<usage>Check2_4_9_LinkPurposeLinkOnly</usage>
+<usage>Check3_1_1_LanguageOfPage</usage>
+<usage>Check3_1_2_LanguageOfParts</usage>
+<usage>Check3_1_3_UnusualWords</usage>
+<usage>Check3_1_4_Abbreviations</usage>
+<usage>Check3_1_5_ReadingLevel</usage>
+<usage>Check3_1_6_Pronunciation</usage>
+<usage>Check3_3_1_ErrorIdentification</usage>
+<usage>Check3_3_2_LabelsOrInstructions</usage>
+<usage>Check3_3_3_ErrorSuggestion</usage>
+<usage>Check3_3_4_ErrorPreventionLegal</usage>
+<usage>Check3_3_5_Help</usage>
+<usage>Check3_3_6_ErrorPreventionAll</usage>
+<usage>Check4_1_1_Parsing</usage>
+<usage>Check4_1_2_NameRoleValue</usage>
+<usage>Check4_1_3_StatusMessages</usage>
+</usages>
+</type>
+<type name="boolean" type="Standard">
+<doc>&lt;p&gt;Strings &lt;code&gt;TRUE&lt;/code&gt;, &lt;code&gt;YES&lt;/code&gt;, &lt;code&gt;ON&lt;/code&gt; and &lt;code&gt;1&lt;/code&gt; are converted to Boolean &lt;code&gt;True&lt;/code&gt;, the empty string as well as strings &lt;code&gt;FALSE&lt;/code&gt;, &lt;code&gt;NO&lt;/code&gt;, &lt;code&gt;OFF&lt;/code&gt; and &lt;code&gt;0&lt;/code&gt; are converted to Boolean &lt;code&gt;False&lt;/code&gt;, and the string &lt;code&gt;NONE&lt;/code&gt; is converted to the Python &lt;code&gt;None&lt;/code&gt; object. Other strings and other accepted values are passed as-is, allowing keywords to handle them specially if needed. All string comparisons are case-insensitive.&lt;/p&gt;
+&lt;p&gt;Examples: &lt;code&gt;TRUE&lt;/code&gt; (converted to &lt;code&gt;True&lt;/code&gt;), &lt;code&gt;off&lt;/code&gt; (converted to &lt;code&gt;False&lt;/code&gt;), &lt;code&gt;example&lt;/code&gt; (used as-is)&lt;/p&gt;</doc>
+<accepts>
+<type>string</type>
+<type>integer</type>
+<type>float</type>
+<type>None</type>
+</accepts>
+<usages>
+<usage>VerifyGuideline1_1_ComplianceA</usage>
+<usage>VerifyGuideline1_1_ComplianceAA</usage>
+<usage>VerifyGuideline1_1_ComplianceAAA</usage>
+<usage>VerifyGuideline1_3_ComplianceA</usage>
+<usage>VerifyGuideline1_3_ComplianceAA</usage>
+<usage>VerifyGuideline1_3_ComplianceAAA</usage>
+<usage>VerifyGuideline1_4_ComplianceA</usage>
+<usage>VerifyGuideline1_4_ComplianceAA</usage>
+<usage>VerifyGuideline1_4_ComplianceAAA</usage>
+<usage>VerifyGuideline2_1_ComplianceA</usage>
+<usage>VerifyGuideline2_1_ComplianceAA</usage>
+<usage>VerifyGuideline2_1_ComplianceAAA</usage>
+<usage>VerifyGuideline2_4_ComplianceA</usage>
+<usage>VerifyGuideline2_4_ComplianceAA</usage>
+<usage>VerifyGuideline2_4_ComplianceAAA</usage>
+<usage>VerifyGuideline3_1_ComplianceA</usage>
+<usage>VerifyGuideline3_1_ComplianceAA</usage>
+<usage>VerifyGuideline3_1_ComplianceAAA</usage>
+<usage>VerifyGuideline3_3_ComplianceA</usage>
+<usage>VerifyGuideline3_3_ComplianceAA</usage>
+<usage>VerifyGuideline3_3_ComplianceAAA</usage>
+<usage>VerifyGuideline4_1_ComplianceA</usage>
+<usage>VerifyGuideline4_1_ComplianceAA</usage>
+</usages>
+</type>
+<type name="dictionary" type="Standard">
+<doc>&lt;p&gt;Strings must be Python &lt;a href="https://docs.python.org/library/stdtypes.html#dict"&gt;dictionary&lt;/a&gt; literals. They are converted to actual dictionaries using the &lt;a href="https://docs.python.org/library/ast.html#ast.literal_eval"&gt;ast.literal_eval&lt;/a&gt; function. They can contain any values &lt;code&gt;ast.literal_eval&lt;/code&gt; supports, including dictionaries and other containers.&lt;/p&gt;
+&lt;p&gt;If the type has nested types like &lt;code&gt;dict[str, int]&lt;/code&gt;, items are converted to those types automatically. This in new in Robot Framework 6.0.&lt;/p&gt;
+&lt;p&gt;Examples: &lt;code&gt;{'a': 1, 'b': 2}&lt;/code&gt;, &lt;code&gt;{'key': 1, 'nested': {'key': 2}}&lt;/code&gt;&lt;/p&gt;</doc>
+<accepts>
+<type>string</type>
+<type>Mapping</type>
+</accepts>
+<usages>
+<usage>Check1_1_1_NonTextContent</usage>
+<usage>Check1_3_1_InfoAndRelationships</usage>
+<usage>Check1_3_2_MeaningfulSequence</usage>
+<usage>Check1_3_3_SensoryCharacteristics</usage>
+<usage>Check1_3_4_Orientation</usage>
+<usage>Check1_3_5_InputPurpose</usage>
+<usage>Check1_3_6_IdentifyPurpose</usage>
+<usage>Check1_4_10_Reflow</usage>
+<usage>Check1_4_11_NonTextContrast</usage>
+<usage>Check1_4_12_TextSpacing</usage>
+<usage>Check1_4_13_ContentOnHoverOrFocus</usage>
+<usage>Check1_4_1_UseOfColor</usage>
+<usage>Check1_4_2_AudioControl</usage>
+<usage>Check1_4_3_ContrastMinimum</usage>
+<usage>Check1_4_4_ResizeText</usage>
+<usage>Check1_4_5_ImagesOfText</usage>
+<usage>Check1_4_6_ContrastEnhanced</usage>
+<usage>Check1_4_8_VisualPresentation</usage>
+<usage>Check1_4_9_ImagesOfTextNoException</usage>
+<usage>Check2_1_1_KeyboardOperable</usage>
+<usage>Check2_1_2_KeyboardTrap</usage>
+<usage>Check2_1_3_KeyboardNoException</usage>
+<usage>Check2_1_4_CharacterKeyShortcuts</usage>
+<usage>Check2_4_10_SectionHeadings</usage>
+<usage>Check2_4_1_BypassBlocks</usage>
+<usage>Check2_4_2_PageTitle</usage>
+<usage>Check2_4_4_LinkPurposeInContext</usage>
+<usage>Check2_4_5_MultipleWays</usage>
+<usage>Check2_4_6_HeadingsAndLabels</usage>
+<usage>Check2_4_7_FocusVisible</usage>
+<usage>Check2_4_8_Location</usage>
+<usage>Check2_4_9_LinkPurposeLinkOnly</usage>
+<usage>Check3_1_1_LanguageOfPage</usage>
+<usage>Check3_1_2_LanguageOfParts</usage>
+<usage>Check3_1_3_UnusualWords</usage>
+<usage>Check3_1_4_Abbreviations</usage>
+<usage>Check3_1_5_ReadingLevel</usage>
+<usage>Check3_1_6_Pronunciation</usage>
+<usage>Check3_3_1_ErrorIdentification</usage>
+<usage>Check3_3_2_LabelsOrInstructions</usage>
+<usage>Check3_3_3_ErrorSuggestion</usage>
+<usage>Check3_3_4_ErrorPreventionLegal</usage>
+<usage>Check3_3_5_Help</usage>
+<usage>Check3_3_6_ErrorPreventionAll</usage>
+<usage>Check4_1_1_Parsing</usage>
+<usage>Check4_1_2_NameRoleValue</usage>
+<usage>Check4_1_3_StatusMessages</usage>
+<usage>VerifyGuideline1_1_ComplianceA</usage>
+<usage>VerifyGuideline1_1_ComplianceAA</usage>
+<usage>VerifyGuideline1_1_ComplianceAAA</usage>
+<usage>VerifyGuideline1_3_ComplianceA</usage>
+<usage>VerifyGuideline1_3_ComplianceAA</usage>
+<usage>VerifyGuideline1_3_ComplianceAAA</usage>
+<usage>VerifyGuideline1_4_ComplianceA</usage>
+<usage>VerifyGuideline1_4_ComplianceAA</usage>
+<usage>VerifyGuideline1_4_ComplianceAAA</usage>
+<usage>VerifyGuideline2_1_ComplianceA</usage>
+<usage>VerifyGuideline2_1_ComplianceAA</usage>
+<usage>VerifyGuideline2_1_ComplianceAAA</usage>
+<usage>VerifyGuideline2_4_ComplianceA</usage>
+<usage>VerifyGuideline2_4_ComplianceAA</usage>
+<usage>VerifyGuideline2_4_ComplianceAAA</usage>
+<usage>VerifyGuideline3_1_ComplianceA</usage>
+<usage>VerifyGuideline3_1_ComplianceAA</usage>
+<usage>VerifyGuideline3_1_ComplianceAAA</usage>
+<usage>VerifyGuideline3_3_ComplianceA</usage>
+<usage>VerifyGuideline3_3_ComplianceAA</usage>
+<usage>VerifyGuideline3_3_ComplianceAAA</usage>
+<usage>VerifyGuideline4_1_ComplianceA</usage>
+<usage>VerifyGuideline4_1_ComplianceAA</usage>
+</usages>
+</type>
+<type name="list" type="Standard">
+<doc>&lt;p&gt;Strings must be Python &lt;a href="https://docs.python.org/library/stdtypes.html#list"&gt;list&lt;/a&gt; literals. They are converted to actual lists using the &lt;a href="https://docs.python.org/library/ast.html#ast.literal_eval"&gt;ast.literal_eval&lt;/a&gt; function. They can contain any values &lt;code&gt;ast.literal_eval&lt;/code&gt; supports, including lists and other containers.&lt;/p&gt;
+&lt;p&gt;If the type has nested types like &lt;code&gt;list[int]&lt;/code&gt;, items are converted to those types automatically. This in new in Robot Framework 6.0.&lt;/p&gt;
+&lt;p&gt;Examples: &lt;code&gt;['one', 'two']&lt;/code&gt;, &lt;code&gt;[('one', 1), ('two', 2)]&lt;/code&gt;&lt;/p&gt;</doc>
+<accepts>
+<type>string</type>
+<type>Sequence</type>
+</accepts>
+<usages>
+<usage>Check1_1_1_NonTextContent</usage>
+<usage>Check1_3_1_InfoAndRelationships</usage>
+<usage>Check1_3_2_MeaningfulSequence</usage>
+<usage>Check1_3_3_SensoryCharacteristics</usage>
+<usage>Check1_3_4_Orientation</usage>
+<usage>Check1_3_5_InputPurpose</usage>
+<usage>Check1_3_6_IdentifyPurpose</usage>
+<usage>Check1_4_10_Reflow</usage>
+<usage>Check1_4_11_NonTextContrast</usage>
+<usage>Check1_4_12_TextSpacing</usage>
+<usage>Check1_4_13_ContentOnHoverOrFocus</usage>
+<usage>Check1_4_1_UseOfColor</usage>
+<usage>Check1_4_2_AudioControl</usage>
+<usage>Check1_4_3_ContrastMinimum</usage>
+<usage>Check1_4_4_ResizeText</usage>
+<usage>Check1_4_5_ImagesOfText</usage>
+<usage>Check1_4_6_ContrastEnhanced</usage>
+<usage>Check1_4_8_VisualPresentation</usage>
+<usage>Check1_4_9_ImagesOfTextNoException</usage>
+<usage>Check2_1_1_KeyboardOperable</usage>
+<usage>Check2_1_2_KeyboardTrap</usage>
+<usage>Check2_1_3_KeyboardNoException</usage>
+<usage>Check2_1_4_CharacterKeyShortcuts</usage>
+<usage>Check2_4_10_SectionHeadings</usage>
+<usage>Check2_4_1_BypassBlocks</usage>
+<usage>Check2_4_2_PageTitle</usage>
+<usage>Check2_4_4_LinkPurposeInContext</usage>
+<usage>Check2_4_5_MultipleWays</usage>
+<usage>Check2_4_6_HeadingsAndLabels</usage>
+<usage>Check2_4_7_FocusVisible</usage>
+<usage>Check2_4_8_Location</usage>
+<usage>Check2_4_9_LinkPurposeLinkOnly</usage>
+<usage>Check3_1_1_LanguageOfPage</usage>
+<usage>Check3_1_2_LanguageOfParts</usage>
+<usage>Check3_1_3_UnusualWords</usage>
+<usage>Check3_1_4_Abbreviations</usage>
+<usage>Check3_1_5_ReadingLevel</usage>
+<usage>Check3_1_6_Pronunciation</usage>
+<usage>Check3_3_1_ErrorIdentification</usage>
+<usage>Check3_3_2_LabelsOrInstructions</usage>
+<usage>Check3_3_3_ErrorSuggestion</usage>
+<usage>Check3_3_4_ErrorPreventionLegal</usage>
+<usage>Check3_3_5_Help</usage>
+<usage>Check3_3_6_ErrorPreventionAll</usage>
+<usage>Check4_1_1_Parsing</usage>
+<usage>Check4_1_2_NameRoleValue</usage>
+<usage>Check4_1_3_StatusMessages</usage>
+</usages>
+</type>
+<type name="string" type="Standard">
+<doc>&lt;p&gt;All arguments are converted to Unicode strings.&lt;/p&gt;</doc>
+<accepts>
+<type>Any</type>
+</accepts>
+<usages>
+<usage>Check1_1_1_NonTextContent</usage>
+<usage>Check1_3_1_InfoAndRelationships</usage>
+<usage>Check1_3_2_MeaningfulSequence</usage>
+<usage>Check1_3_3_SensoryCharacteristics</usage>
+<usage>Check1_3_4_Orientation</usage>
+<usage>Check1_3_5_InputPurpose</usage>
+<usage>Check1_3_6_IdentifyPurpose</usage>
+<usage>Check1_4_10_Reflow</usage>
+<usage>Check1_4_11_NonTextContrast</usage>
+<usage>Check1_4_12_TextSpacing</usage>
+<usage>Check1_4_13_ContentOnHoverOrFocus</usage>
+<usage>Check1_4_1_UseOfColor</usage>
+<usage>Check1_4_2_AudioControl</usage>
+<usage>Check1_4_3_ContrastMinimum</usage>
+<usage>Check1_4_4_ResizeText</usage>
+<usage>Check1_4_5_ImagesOfText</usage>
+<usage>Check1_4_6_ContrastEnhanced</usage>
+<usage>Check1_4_8_VisualPresentation</usage>
+<usage>Check1_4_9_ImagesOfTextNoException</usage>
+<usage>Check2_1_1_KeyboardOperable</usage>
+<usage>Check2_1_2_KeyboardTrap</usage>
+<usage>Check2_1_3_KeyboardNoException</usage>
+<usage>Check2_1_4_CharacterKeyShortcuts</usage>
+<usage>Check2_4_10_SectionHeadings</usage>
+<usage>Check2_4_1_BypassBlocks</usage>
+<usage>Check2_4_2_PageTitle</usage>
+<usage>Check2_4_4_LinkPurposeInContext</usage>
+<usage>Check2_4_5_MultipleWays</usage>
+<usage>Check2_4_6_HeadingsAndLabels</usage>
+<usage>Check2_4_7_FocusVisible</usage>
+<usage>Check2_4_8_Location</usage>
+<usage>Check2_4_9_LinkPurposeLinkOnly</usage>
+<usage>Check3_1_1_LanguageOfPage</usage>
+<usage>Check3_1_2_LanguageOfParts</usage>
+<usage>Check3_1_3_UnusualWords</usage>
+<usage>Check3_1_4_Abbreviations</usage>
+<usage>Check3_1_5_ReadingLevel</usage>
+<usage>Check3_1_6_Pronunciation</usage>
+<usage>Check3_3_1_ErrorIdentification</usage>
+<usage>Check3_3_2_LabelsOrInstructions</usage>
+<usage>Check3_3_3_ErrorSuggestion</usage>
+<usage>Check3_3_4_ErrorPreventionLegal</usage>
+<usage>Check3_3_5_Help</usage>
+<usage>Check3_3_6_ErrorPreventionAll</usage>
+<usage>Check4_1_1_Parsing</usage>
+<usage>Check4_1_2_NameRoleValue</usage>
+<usage>Check4_1_3_StatusMessages</usage>
+<usage>VerifyGuideline1_1_ComplianceA</usage>
+<usage>VerifyGuideline1_1_ComplianceAA</usage>
+<usage>VerifyGuideline1_1_ComplianceAAA</usage>
+<usage>VerifyGuideline1_3_ComplianceA</usage>
+<usage>VerifyGuideline1_3_ComplianceAA</usage>
+<usage>VerifyGuideline1_3_ComplianceAAA</usage>
+<usage>VerifyGuideline1_4_ComplianceA</usage>
+<usage>VerifyGuideline1_4_ComplianceAA</usage>
+<usage>VerifyGuideline1_4_ComplianceAAA</usage>
+<usage>VerifyGuideline2_1_ComplianceA</usage>
+<usage>VerifyGuideline2_1_ComplianceAA</usage>
+<usage>VerifyGuideline2_1_ComplianceAAA</usage>
+<usage>VerifyGuideline2_4_ComplianceA</usage>
+<usage>VerifyGuideline2_4_ComplianceAA</usage>
+<usage>VerifyGuideline2_4_ComplianceAAA</usage>
+<usage>VerifyGuideline3_1_ComplianceA</usage>
+<usage>VerifyGuideline3_1_ComplianceAA</usage>
+<usage>VerifyGuideline3_1_ComplianceAAA</usage>
+<usage>VerifyGuideline3_3_ComplianceA</usage>
+<usage>VerifyGuideline3_3_ComplianceAA</usage>
+<usage>VerifyGuideline3_3_ComplianceAAA</usage>
+<usage>VerifyGuideline4_1_ComplianceA</usage>
+<usage>VerifyGuideline4_1_ComplianceAA</usage>
+</usages>
+</type>
+</typedocs>
+</keywordspec>
